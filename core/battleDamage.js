@@ -9,15 +9,22 @@ const { addStatus, tickStatuses } = require("../systems/statusEffects");
 function createBattleDamageRuntime({ state, events, say, effectiveStat, formation, queueTriggeredReinforcements, getPassiveHooks, getSummonDestroyed, getSkillSet }) {
   const applyTargetDamage = (target, amount, damageType, sourceActor = null, metadata = {}) => {
     const beforeHp = target.hp;
+    const reductionPercent = Math.max(0, ...Object.values(target.statuses || {})
+      .filter((status) => !status.requiresSourceAlive ||
+        state.actors.some((unit) => unit.id === status.sourceId && unit.alive))
+      .map((status) => Number(status.damageReductionPercent) || 0));
+    const adjustedAmount = Math.max(0, Math.floor(amount * (1 - Math.min(90, reductionPercent) / 100)));
     let absorbedAmount = 0;
     const shieldBefore = target.shields.reduce((sum, shield) => sum + shield.value, 0);
     const reflectionPercent = metadata.kind === "direct" && metadata.allowReflection !== false &&
       sourceActor && sourceActor.side !== target.side
-      ? Math.max(0, ...Object.values(target.statuses || {}).map((status) => status.damageReflectionPercent || 0))
+      ? Math.max(0, ...Object.values(target.statuses || {})
+        .filter((status) => !status.reflectOnlyWhileShielded || target.shields.length > 0)
+        .map((status) => status.damageReflectionPercent || 0))
       : 0;
     const hpLoss = applyDamage(
       target,
-      amount,
+      adjustedAmount,
       say,
       (downedActor, defeatStatuses, damageMeta) => {
         absorbedAmount = damageMeta?.absorbedAmount || 0;
@@ -40,7 +47,45 @@ function createBattleDamageRuntime({ state, events, say, effectiveStat, formatio
     );
     if (target.alive) {
       const afterShield = target.shields.reduce((sum, shield) => sum + shield.value, 0);
-      absorbedAmount = Math.max(0, Math.min(amount, shieldBefore - afterShield));
+      absorbedAmount = Math.max(0, Math.min(adjustedAmount, shieldBefore - afterShield));
+    }
+    const afterShield = target.shields.reduce((sum, shield) => sum + shield.value, 0);
+    const shieldWasBroken = shieldBefore > 0 && afterShield <= 0;
+    if (sourceActor && sourceActor.side !== target.side) {
+      for (const status of Object.values(target.statuses || {})) {
+        if (status.slowAttackerPercent && shieldBefore > 0 && afterShield > 0) {
+          addStatus(sourceActor, "frostguard_slow", {
+            stat: "SPD", amount: -Math.abs(status.slowAttackerPercent), turns: 1, debuff: true,
+          });
+        }
+        if (status.meleeRetaliationMultiplier && metadata.actionType === "basic" &&
+          shieldBefore > 0 && afterShield > 0) {
+          const owner = state.actors.find((unit) => unit.id === status.sourceId && unit.alive);
+          if (owner) {
+            const base = Math.floor(effectiveStat(owner, status.meleeRetaliationStat || "MPow") * status.meleeRetaliationMultiplier);
+            if (base > 0) {
+              const retaliated = mitigateReflectedDamage(
+                sourceActor, base, status.meleeRetaliationElement || "Nature", effectiveStat, owner,
+              );
+              applyTargetDamage(sourceActor, retaliated, status.meleeRetaliationElement || "Nature", owner, {
+                kind: "reflected", allowReflection: false,
+              });
+            }
+          }
+        }
+        if (shieldWasBroken && status.shieldBreakDamage > 0) {
+          const owner = state.actors.find((unit) => unit.id === status.shieldBreakSourceId && unit.alive) || target;
+          applyTargetDamage(
+            sourceActor, status.shieldBreakDamage, status.shieldBreakDamageType || "Radiant", owner,
+            { kind: "reflected", allowReflection: false },
+          );
+        }
+        if (shieldWasBroken && status.freezeEnemiesOnShieldBreak) {
+          for (const foe of state.actors.filter((unit) => unit.alive && unit.side === sourceActor.side)) {
+            addStatus(foe, "frostguard_freeze", { turns: 1, skipTurn: true, debuff: true });
+          }
+        }
+      }
     }
     const actualHpLoss = Math.max(0, beforeHp - target.hp);
     if (actualHpLoss > 0 && sourceActor && sourceActor.side !== target.side) {
@@ -59,9 +104,10 @@ function createBattleDamageRuntime({ state, events, say, effectiveStat, formatio
       damageType: damageType || "Unspecified",
     });
     if (getPassiveHooks().onDamageTaken) {
-      getPassiveHooks().onDamageTaken(target, amount, damageType, hpLoss, {
+      getPassiveHooks().onDamageTaken(target, adjustedAmount, damageType, hpLoss, {
         kind: metadata.kind || "direct", sourceId: sourceActor?.id || null,
         actionType: metadata.actionType || null, skillKey: metadata.skillKey || null,
+        absorbedAmount,
       });
     }
     if (getPassiveHooks().onDamageDealt && sourceActor && (metadata.kind || "direct") === "direct") {
@@ -72,8 +118,12 @@ function createBattleDamageRuntime({ state, events, say, effectiveStat, formatio
 
     // Reflection is based on post-mitigation damage before the recipient's shields.
     // Reflected damage is mitigated by the original attacker's defenses, and cannot reflect again.
-    if (reflectionPercent > 0 && sourceActor?.alive && amount > 0) {
-      const reflectedBase = Math.floor(amount * reflectionPercent / 100);
+    for (const [statusId, status] of Object.entries(target.statuses || {})) {
+      if (metadata.kind === "direct" && status.consumeOnDirectHit) delete target.statuses[statusId];
+    }
+
+    if (reflectionPercent > 0 && sourceActor?.alive && adjustedAmount > 0) {
+      const reflectedBase = Math.floor(adjustedAmount * reflectionPercent / 100);
       if (reflectedBase <= 0) return hpLoss;
       const reflectedDamage = mitigateReflectedDamage(sourceActor, reflectedBase, damageType || "Physical", effectiveStat, target);
       say(`${target.name} reflects ${reflectedDamage} damage back to ${sourceActor.name}!`);

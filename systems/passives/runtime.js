@@ -88,11 +88,15 @@ function createRuntime(context) {
     for (const actor of state.actors) {
       actor.enemySkillTargetedThisRound = false;
       actor.targetedByAllyId = null;
+      if (actor.alive) passiveRegistry.dispatch(actor, "roundStart", { round: state.round });
     }
   }
 
   function onUnitDefeated(unit, statuses = {}) {
     processUnitDefeatedStatusReactions(unit, statuses, { alive, state });
+    for (const actor of state.actors) {
+      if (actor.alive) passiveRegistry.dispatch(actor, "unitDefeated", { unit, statuses });
+    }
     // Owner-linked summons cannot remain as orphaned active units after their
     // owner is incapacitated. This is dismissal, not summon destruction: no
     // onDestroyed burst or owner-destroyed reaction is dispatched.

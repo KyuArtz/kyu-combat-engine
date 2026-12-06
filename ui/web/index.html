@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10131c" />
+    <title>Combat Lab — Combat Simulation</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#"
+          ><span class="brand-mark">⌘</span
+          ><span>COMBAT LAB <small>SIMULATION & ANALYSIS</small></span></a
+        >
+        <div class="top-meta">
+          <span class="engine-dot"></span> COMBAT ENGINE <b>0.1.8</b
+          ><span class="divider"></span><span id="connection">CONNECTING</span>
+        </div>
+      </header>
+      <main>
+        <section id="lobby" class="screen">
+          <div class="hero">
+            <div class="eyebrow">COMBAT SIMULATION LAB · CONTENT PROFILE</div>
+            <h1>Configure your <em>simulation.</em></h1>
+            <p>
+              Configure a roster, test abilities, and observe combat resolution
+              turn by turn.
+            </p>
+            <div class="profile-control">
+              <label for="profile-select">CONTENT PROFILE</label
+              ><select
+                id="profile-select"
+                aria-label="Choose content profile"
+              ></select
+              ><span id="profile-description">Loading profile metadata…</span>
+            </div>
+            <div class="hero-rule">
+              <span></span> SIMULATION SETUP <span></span>
+            </div>
+          </div>
+          <div class="lobby-layout">
+            <section class="roster-panel">
+              <div class="section-head">
+                <div>
+                  <div class="eyebrow">AVAILABLE CHARACTERS</div>
+                  <h2>Character roster <small id="roster-count">14</small></h2>
+                </div>
+                <div class="filter-wrap">
+                  <select id="faction-filter">
+                    <option value="all">All factions</option>
+                  </select>
+                </div>
+              </div>
+              <div id="roster-grid" class="roster-grid"></div>
+            </section>
+            <aside class="deployment-panel">
+              <div class="eyebrow">CONFIGURABLE DEPLOYMENT</div>
+              <h2>Deployment <span id="selected-count">0 / 5</span></h2>
+              <div class="deployment-config">
+                <label
+                  >ACTIVE SLOTS<select id="active-slots">
+                    <option value="1">1 Active</option>
+                    <option value="2">2 Active</option>
+                    <option value="3" selected>3 Active</option>
+                    <option value="4">4 Active</option>
+                    <option value="5">5 Active</option>
+                  </select></label
+                ><label
+                  >RESERVE SLOTS<select id="reserve-slots">
+                    <option value="0">0 Reserve</option>
+                    <option value="1">1 Reserve</option>
+                    <option value="2" selected>2 Reserve</option>
+                    <option value="3">3 Reserve</option>
+                    <option value="4">4 Reserve</option>
+                  </select></label
+                >
+              </div>
+              <div id="deployment-summary" class="deployment-summary">
+                3 active · 2 reserve · 5 total
+              </div>
+              <div id="selected-list" class="selected-list">
+                <div class="empty-slot">SELECT ACTIVE <span>01</span></div>
+                <div class="empty-slot">SELECT ACTIVE <span>02</span></div>
+                <div class="empty-slot">SELECT ACTIVE <span>03</span></div>
+                <div class="empty-slot">SELECT RESERVE <span>04</span></div>
+                <div class="empty-slot">SELECT RESERVE <span>05</span></div>
+              </div>
+              <div class="deploy-note">
+                <span>✧</span>
+                <p>
+                  Selected characters deploy in order: active slots first, then
+                  reserve queue. Unselected characters stay out of this battle.
+                </p>
+              </div>
+              <label class="seed-label" for="seed"
+                >BATTLE SEED
+                <input
+                  id="seed"
+                  type="number"
+                  placeholder="Random"
+                  value="20261130" /></label
+              ><button id="start-battle" class="primary-button" disabled>
+                START SIMULATION <span>→</span>
+              </button>
+              <div class="deployment-foot">
+                PROFILE ENCOUNTER <b>STANDARD OPPONENTS</b>
+              </div>
+            </aside>
+          </div>
+          <section class="batch-panel" id="batch-panel">
+            <div class="batch-panel-head">
+              <div>
+                <div class="eyebrow">REPEATABLE TESTING</div>
+                <h2>Multi-battle analysis</h2>
+                <p>
+                  Run seeded batches against the active profile to compare
+                  outcomes and performance trends.
+                </p>
+              </div>
+              <span class="batch-badge">HEADLESS</span>
+            </div>
+            <div class="batch-controls">
+              <label
+                >BATTLES
+                <input
+                  id="batch-count"
+                  type="number"
+                  min="1"
+                  max="250"
+                  value="10" /></label
+              ><label
+                >START SEED
+                <input id="batch-seed" type="number" value="20261201" /></label
+              ><label
+                >POLICY
+                <select id="batch-policy">
+                  <option value="ai">Random actions vs enemy AI</option>
+                  <option value="ai-basic">Basic attacks vs enemy AI</option>
+                  <option value="random">Random actions, both sides</option>
+                  <option value="basic">Basic attacks, both sides</option>
+                </select></label
+              ><button id="run-batch" class="primary-button" type="button">
+                RUN BATCH <span>→</span>
+              </button>
+            </div>
+            <div id="batch-status" class="batch-status">No batch run yet.</div>
+            <div id="batch-results" class="batch-results"></div>
+          </section>
+          <section class="composition-panel" id="composition-panel">
+            <div class="composition-panel-head">
+              <div>
+                <div class="eyebrow">TEAM EXPERIMENTS</div>
+                <h2>Formation &amp; team composition analysis</h2>
+                <p>
+                  Select a candidate pool, then compare every possible team
+                  within the test limit using the same seed range and policy.
+                </p>
+              </div>
+              <span class="batch-badge">COMPARATIVE</span>
+            </div>
+            <div class="composition-pool-head">
+              <label
+                >Candidate characters
+                <small>Select 3–10 to form the comparison pool</small></label
+              ><span id="composition-selected-count">0 selected</span>
+            </div>
+            <div id="composition-pool" class="composition-pool"></div>
+            <div class="composition-controls">
+              <label
+                >TEAM SIZE<select id="composition-team-size">
+                  <option value="2">2 characters</option>
+                  <option value="3" selected>3 characters</option>
+                  <option value="4">4 characters</option>
+                  <option value="5">5 characters</option>
+                </select></label
+              ><label
+                >BATTLES / TEAM<input
+                  id="composition-battles"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value="3" /></label
+              ><label
+                >START SEED<input
+                  id="composition-seed"
+                  type="number"
+                  value="20261201" /></label
+              ><label
+                >POLICY<select id="composition-policy">
+                  <option value="ai">Random actions vs enemy AI</option>
+                  <option value="ai-basic">Basic attacks vs enemy AI</option>
+                  <option value="random">Random actions, both sides</option>
+                  <option value="basic">Basic attacks, both sides</option>
+                </select></label
+              ><button
+                id="run-compositions"
+                class="primary-button"
+                type="button"
+              >
+                ANALYZE TEAMS <span>→</span>
+              </button>
+            </div>
+            <div id="composition-status" class="batch-status">
+              No composition analysis yet.
+            </div>
+            <div id="composition-results" class="composition-results"></div>
+          </section>
+          <section class="experiment-import-panel" id="experiment-import-panel">
+            <div class="batch-panel-head">
+              <div>
+                <div class="eyebrow">PORTABLE EXPERIMENTS</div>
+                <h2>Import &amp; compare previous runs</h2>
+                <p>
+                  Import a validated experiment JSON file. If a matching run is
+                  available in this session, compare its metrics.
+                </p>
+              </div>
+              <span class="batch-badge">JSON</span>
+            </div>
+            <div class="experiment-import-controls">
+              <label
+                >EXPERIMENT FILE
+                <input
+                  id="experiment-import-file"
+                  type="file"
+                  accept="application/json,.json" /></label
+              ><button
+                id="compare-imported"
+                class="primary-button"
+                type="button"
+                disabled
+              >
+                COMPARE WITH LATEST <span>→</span>
+              </button>
+            </div>
+            <div id="experiment-import-status" class="batch-status">
+              No experiment imported.
+            </div>
+            <pre
+              id="experiment-compare-results"
+              class="experiment-compare-results"
+            ></pre>
+          </section>
+        </section>
+        <section id="battle" class="screen battle-screen hidden">
+          <div class="battle-heading compact-heading">
+            <div>
+              <div class="eyebrow">SIMULATION</div>
+              <h1>Combat <em>Simulation</em></h1>
+            </div>
+            <div class="battle-state">
+              <small>ROUND <b id="round-number">1</b></small>
+            </div>
+          </div>
+          <div class="arena compact-arena">
+            <div class="arena-grid"></div>
+            <div class="arena-topline">
+              <span>TEAM A</span><span>VS</span><span>TEAM B</span>
+            </div>
+            <div class="combatants">
+              <div id="ally-side" class="combat-side ally-side"></div>
+              <div class="versus-mark">✦</div>
+              <div id="enemy-side" class="combat-side enemy-side"></div>
+            </div>
+            <div class="arena-bottom">
+              <span id="seed-display">SEED —</span>
+            </div>
+          </div>
+          <div class="battle-dock-layout">
+            <section class="command-dock">
+              <div class="dock-head">
+                <div>
+                  <div class="eyebrow">COMMAND INTERFACE</div>
+                  <h2 id="turn-title">Awaiting initiative</h2>
+                </div>
+                <div class="dock-tools">
+                  <div class="log-toggle-holder">
+                    <button
+                      id="log-toggle"
+                      class="mini-button"
+                      type="button"
+                      aria-expanded="false"
+                      aria-controls="combat-log-panel"
+                      aria-label="Show battle log"
+                    >
+                      <span class="log-toggle-label">BATTLE LOG</span
+                      ><span class="log-toggle-icon" aria-hidden="true"
+                        >＋</span
+                      >
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id="command-prompt" class="command-prompt">
+                CLICK AN ENEMY TO BASIC ATTACK
+              </div>
+              <div id="action-area" class="action-area">
+                <div class="waiting">The battle is assembling…</div>
+              </div>
+              <div id="target-area" class="target-area hidden"></div>
+            </section>
+            <section
+              id="effects-panel"
+              class="effects-panel"
+              aria-live="polite"
+            >
+              <div class="effects-head">
+                <div>
+                  <div class="eyebrow">ACTIVE CONDITIONS</div>
+                  <h2>Battle effects</h2>
+                </div>
+                <div class="effects-head-tools">
+                  <span id="effects-count" class="effects-count">0</span
+                  ><button
+                    id="effects-toggle"
+                    class="mini-button effects-toggle"
+                    type="button"
+                    aria-expanded="true"
+                    aria-controls="effects-list"
+                  >
+                    COLLAPSE <span>−</span>
+                  </button>
+                </div>
+              </div>
+              <div id="effects-list" class="effects-list">
+                <div class="effects-empty">
+                  No active buffs, debuffs, shields, or effects.
+                </div>
+              </div>
+            </section>
+          </div>
+          <aside id="combat-log-panel" class="combat-log-panel collapsed">
+            <div class="section-head">
+              <div>
+                <div class="eyebrow">COMBAT TELEMETRY</div>
+                <h2>Battle log</h2>
+              </div>
+              <span class="log-live">LIVE</span>
+            </div>
+            <div id="combat-log" class="combat-log"></div>
+            <div class="inspector-divider"></div>
+            <div class="inspector-head">
+              <div>
+                <div class="eyebrow">EVENT INSPECTOR</div>
+                <h3>Combat timeline</h3>
+              </div>
+              <div class="inspector-controls">
+                <select id="event-filter" aria-label="Filter combat events">
+                  <option value="all">All events</option>
+                  <option value="actions">Actions</option>
+                  <option value="damage">Damage & healing</option>
+                  <option value="effects">Effects</option>
+                  <option value="state">Battle state</option>
+                  <option value="errors">Rejected actions</option>
+                  <option value="log">Messages</option>
+                  <option value="other">Other</option></select
+                ><span id="event-count" class="log-live">0 EVENTS</span>
+              </div>
+            </div>
+            <div id="event-timeline" class="event-timeline">
+              <div class="inspector-empty">
+                Combat events will appear here as the simulation runs.
+              </div>
+            </div>
+            <div class="inspector-divider"></div>
+            <div class="diagnostics-head">
+              <div>
+                <div class="eyebrow">INTEGRITY CHECKS</div>
+                <h3>Combat diagnostics</h3>
+              </div>
+              <span id="diagnostics-status" class="diagnostic-status idle"
+                >IDLE</span
+              >
+            </div>
+            <div id="diagnostics-summary" class="diagnostics-summary">
+              Diagnostics will check battle-state consistency.
+            </div>
+            <div id="diagnostics-issues" class="diagnostics-issues">
+              <div class="inspector-empty">No diagnostics yet.</div>
+            </div>
+            <div class="inspector-divider"></div>
+            <section class="battle-report" id="battle-report">
+              <div class="diagnostics-head">
+                <div>
+                  <div class="eyebrow">POST-BATTLE ANALYTICS</div>
+                  <h3>Battle report</h3>
+                </div>
+                <span class="diagnostic-status idle" id="report-status"
+                  >WAITING</span
+                >
+              </div>
+              <div id="report-summary" class="diagnostics-summary">
+                Report will be generated when the battle concludes.
+              </div>
+              <div id="report-content" class="report-content"></div>
+            </section>
+          </aside>
+          <div class="battle-footer">
+            <button id="back-to-roster" class="text-button">
+              ← RETURN TO DEPLOYMENT</button
+            ><span>COMBAT ENGINE 0.1.8 · CONTENT PROFILE: ACTIVE</span>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <span>COMBAT LAB · UNIVERSAL TEST INTERFACE</span
+        ><span>ENGINE VERSION 0.1.8</span>
+      </footer>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

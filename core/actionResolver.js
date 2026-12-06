@@ -49,13 +49,15 @@ function createActionResolver({
 
   function accuracyMiss(attacker, target, ignoreAccuracy = false) {
     const bonus = attacker.nextAttackAccuracy || 0;
-    if (bonus <= 0) return false;
+    const accuracyPenalty = Object.values(attacker.statuses || {}).reduce((sum, status) =>
+      sum + (Number(status.accuracyPenalty) || 0), 0);
+    if (bonus <= 0 && accuracyPenalty <= 0) return false;
     attacker.nextAttackAccuracy = 0;
     if (ignoreAccuracy) return false;
     const baseEvasion = (target.side === "ally" || symmetricEvasion)
       ? effectiveStat(target, "Evasion")
       : (target.stats.Evasion || 0);
-    const evasion = Math.max(0, Math.min(75, baseEvasion - bonus));
+    const evasion = Math.max(0, Math.min(75, baseEvasion + accuracyPenalty - bonus));
     if (evasion > 0 && random() * 100 < evasion) {
       say(`${attacker.name}'s attack misses ${target.name} (Accuracy bonus applied).`);
       return true;
@@ -122,10 +124,32 @@ function createActionResolver({
 
     const retaliation = (target.side === "ally" || symmetricEvasion) && target.statuses.retaliation;
     const nextAttackBonus = consumeNextAttackDamageModifier(actor);
-    const outcome = hitPhysical(actor, target, 1, true, { damageMultiplier: 1 + nextAttackBonus / 100, actionType: "basic" });
+    const broadsoulStance = actor.statuses?.broadsoul_stance;
+    const stanceBonus = Number(broadsoulStance?.physicalDamageBonus) || 0;
+    const outcome = hitPhysical(actor, target, 1, true, {
+      damageMultiplier: (1 + nextAttackBonus / 100) * (1 + stanceBonus / 100),
+      actionType: "basic",
+    });
     say(
       `${actor.name} attacks ${target.name} for ${outcome.damage} Physical damage${outcome.crit ? " (CRIT)" : ""}.`,
     );
+
+    if (actor.passiveFlags?.renFireReady && actor.alive && target.alive) {
+      actor.passiveFlags.renFireReady = false;
+      hitMastery(actor, target, "Fire", 0.20, false, { scalingStat: "MPow", actionType: "basic" });
+    }
+
+    const broadsoul = actor.statuses?.broadsoul_stance;
+    if (broadsoul && target.alive) {
+      const adjacent = state.actors.find((unit) => unit.alive && unit.side !== actor.side &&
+        !unit.summon && unit.id !== target.id);
+      if (adjacent) {
+        hitPhysical(actor, adjacent, 1, true, {
+          damageMultiplier: 1 + stanceBonus / 100,
+          actionType: "basic",
+        });
+      }
+    }
 
     if (retaliation && target.alive && actor.alive) {
       const counterDamage = Math.max(

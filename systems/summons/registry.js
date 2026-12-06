@@ -27,6 +27,12 @@ function createSummonRegistry(context) {
     },
   };
 
+  for (const [name, handler] of Object.entries(context.summonHandlers || {})) {
+    if (handlers[name]) throw new Error(`Summon handler "${name}" is already registered`);
+    if (typeof handler !== "function") throw new TypeError(`Summon handler "${name}" must be a function`);
+    handlers[name] = handler;
+  }
+
   function dispatch(summon, subscriptions = []) {
     for (const subscription of subscriptions) {
       const handler = handlers[subscription.handler];

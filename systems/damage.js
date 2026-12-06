@@ -110,7 +110,10 @@ function calculatePhysicalDamage(
   let raw = Math.max(0, effectiveStat(attacker, "ATK")) * power * damageDealtMultiplier(attacker) * conditionalDamageDealtMultiplier(attacker, target, "Physical");
   const crit = rollCritical(attacker, target, effectiveStat, random, canCrit);
   if (crit) raw *= 1.5;
-  raw *= defensiveMultiplier(effectiveStat(target, "DEF"), "DEF");
+  const physicalPenetration = Math.max(0, ...Object.values(attacker.statuses || {}).map((status) =>
+    Number(status.physicalDefensePenetration) || 0));
+  const effectiveDefense = Math.max(0, effectiveStat(target, "DEF") * (1 - clamp(physicalPenetration, 0, 90) / 100));
+  raw *= defensiveMultiplier(effectiveDefense, "DEF");
   raw *= resistanceMultiplier(target, "Physical");
   raw *= markMultiplier(target, attacker);
   return { damage: Math.max(1, Math.floor(raw)), crit };
@@ -137,7 +140,12 @@ function calculateMasteryDamage(
     (1 + (attacker.stats.masteryBonus?.[type] || 0) / 100);
   const crit = rollCritical(attacker, target, effectiveStat, random, canCrit, critRateBonus);
   if (crit) raw *= 1.5;
-  raw *= defensiveMultiplier(effectiveStat(target, "RES"), "RES");
+  const statusPenetration = Math.max(0, ...Object.values(attacker.statuses || {}).map((status) =>
+    Number(status.resPenetrationPercent) || 0));
+  const flagPenetration = attacker.passiveFlags?.oblivionForm ? 20 : (attacker.passiveFlags?.nextElementPenetration ? 15 : 0);
+  const penetration = clamp(Math.max(statusPenetration, flagPenetration), 0, 90);
+  const effectiveResistance = Math.max(0, effectiveStat(target, "RES") * (1 - penetration / 100));
+  raw *= defensiveMultiplier(effectiveResistance, "RES");
   raw *=
     1 -
     clamp(target.stats.masteryResistance?.[type] || 0, 0, 100) / 100;

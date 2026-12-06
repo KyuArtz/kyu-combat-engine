@@ -5,6 +5,17 @@ const { createDefaultEffectRegistry } = require("../systems/effects");
 const { createPassiveRegistry, SUPPORTED_PASSIVE_EVENTS } = require("../systems/passives/registry");
 const { createSummonRegistry } = require("../systems/summons/registry");
 const DEFAULT_VALIDATION_REGISTRY = createDefaultEffectRegistry({});
+DEFAULT_VALIDATION_REGISTRY.register("sharedAction", {
+  targeting: TARGETING,
+  execute() {
+    throw new Error("sharedAction is validation-only and requires a content runtime handler");
+  },
+  validate(effect) {
+    return Array.isArray(effect.steps) && effect.steps.length &&
+      effect.steps.every((step) => step && typeof step.action === "string")
+      ? null : "sharedAction requires a non-empty steps array";
+  },
+});
 const DEFAULT_PASSIVE_REGISTRY = createPassiveRegistry({});
 const DEFAULT_SUMMON_REGISTRY = createSummonRegistry({});
 const isNum = (value) => typeof value === "number" && Number.isFinite(value);

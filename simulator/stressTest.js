@@ -11,7 +11,7 @@ function validateBattleState(state) {
   if (!state || !Array.isArray(state.actors)) return ["Battle state has no actors array."];
   const ids = new Set();
   for (const actor of state.actors) {
-    if (!actor || typeof actor !== "object") {
+    if (!actor || typeof actor !== "object" || Array.isArray(actor)) {
       issues.push("Battle contains a non-object actor.");
       continue;
     }
@@ -50,10 +50,16 @@ function validateBattleEvents(events, result) {
   const history = events?.history;
   if (!Array.isArray(history)) return ["Battle event history is missing."];
   for (let index = 0; index < history.length; index++) {
-    if (history[index]?.seq !== index + 1) issues.push(`Event sequence is discontinuous at index ${index}.`);
+    const event = history[index];
+    if (!event || typeof event !== "object" || Array.isArray(event)) {
+      issues.push(`Invalid event entry at index ${index}.`);
+      continue;
+    }
+    if (event.seq !== index + 1) issues.push(`Event sequence is discontinuous at index ${index}.`);
   }
-  const starts = history.filter((event) => event.type === "BattleStarted");
-  const ends = history.filter((event) => event.type === "BattleEnded");
+  const validHistory = history.filter((event) => event && typeof event === "object" && !Array.isArray(event));
+  const starts = validHistory.filter((event) => event.type === "BattleStarted");
+  const ends = validHistory.filter((event) => event.type === "BattleEnded");
   if (starts.length !== 1) issues.push(`Expected exactly one BattleStarted event; received ${starts.length}.`);
   if (ends.length !== 1) issues.push(`Expected exactly one BattleEnded event; received ${ends.length}.`);
   else if (ends[0].result !== result) issues.push(`BattleEnded result (${ends[0].result}) does not match returned result (${result}).`);
@@ -204,7 +210,7 @@ async function runStressTest({
   const sortedRounds = [...roundSamples].sort((a, b) => a - b);
   const percentile = (p) => sortedRounds.length ? sortedRounds[Math.min(sortedRounds.length - 1, Math.ceil(sortedRounds.length * p) - 1)] : 0;
   return {
-    version: "0.1.7",
+    version: "0.1.8",
     config: { battles, startSeed, endSeed: startSeed + battles - 1, maxTurnsPerBattle, verifyEvery, maxActive, policy },
     summary: {
       requested: battles, completed, failed: battles - completed,

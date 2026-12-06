@@ -96,7 +96,8 @@ function addStatus(target, key, data) {
     if (incomingDurations.some((duration) => !Number.isInteger(duration) || duration < 1)) {
       throw new RangeError("Stack durations must contain positive integers.");
     }
-    const stackDurations = [...previousDurations, ...incomingDurations];
+    const maxStacks = Number.isInteger(data.maxStacks) && data.maxStacks > 0 ? data.maxStacks : Infinity;
+    const stackDurations = [...previousDurations, ...incomingDurations].slice(-maxStacks);
     if (stackDurations.length) {
       next.stackDurations = stackDurations;
       next.stacks = stackDurations.length;

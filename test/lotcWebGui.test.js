@@ -1,0 +1,240 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const http = require('node:http');
+const net = require('node:net');
+const path = require('node:path');
+
+async function freePort() {
+  const probe = net.createServer();
+  await new Promise((resolve, reject) => probe.listen(0, '127.0.0.1', resolve).once('error', reject));
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  return port;
+}
+
+async function startServer(t) {
+  const port = await freePort();
+  const root = path.resolve(__dirname, '..');
+  const child = spawn(process.execPath, ['ui/web/server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: 'ignore',
+  });
+  t.after(() => { if (!child.killed) child.kill('SIGTERM'); });
+  const base = `http://127.0.0.1:${port}`;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (child.exitCode !== null) throw new Error(`GUI server exited with ${child.exitCode}`);
+    try { if ((await fetch(`${base}/api/profile`)).ok) return { base, port }; } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+  throw new Error('GUI server did not start');
+}
+
+function getStatus(port, requestPath, headers) {
+  return new Promise((resolve, reject) => {
+    const request = http.request({ hostname: '127.0.0.1', port, path: requestPath, headers }, (response) => {
+      response.resume();
+      response.on('end', () => resolve(response.statusCode));
+    });
+    request.on('error', reject);
+    request.end();
+  });
+}
+
+ test('LOTC GUI roster remains available and active battle can be restored after reload', async (t) => {
+  const port = await freePort();
+  const root = path.resolve(__dirname, '..');
+  const child = spawn(process.execPath, ['ui/web/server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: 'ignore',
+  });
+  t.after(() => { if (!child.killed) child.kill('SIGTERM'); });
+
+  const base = `http://127.0.0.1:${port}`;
+  let ready = false;
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (child.exitCode !== null) throw new Error(`GUI server exited with ${child.exitCode}`);
+    try { const response = await fetch(`${base}/api/characters`); if (response.ok) { ready = true; break; } } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(ready, true, 'GUI server should start');
+
+  const validationResponse = await fetch(`${base}/api/profile/validation`);
+  assert.equal(validationResponse.status, 200, 'active profile validation endpoint should be healthy');
+  const validation = await validationResponse.json();
+  assert.equal(validation.valid, true);
+  assert.equal(validation.profileId, 'lotc');
+  assert.equal(validation.characterCount, 14);
+
+  const malformedResponse = await fetch(`${base}/api/start`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{',
+  });
+  assert.equal(malformedResponse.status, 400, 'malformed JSON should be a client error');
+
+  const invalidSelectionResponse = await fetch(`${base}/api/start`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ party: ['missing-a', 'missing-b', 'missing-c'] }),
+  });
+  assert.equal(invalidSelectionResponse.status, 422, 'invalid party selection should be a validation error');
+
+  const rosterResponse = await fetch(`${base}/api/characters`);
+  const roster = await rosterResponse.json();
+  assert.equal(roster.length, 14);
+  const startResponse = await fetch(`${base}/api/start`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ party: roster.slice(0, 3).map((character) => character.id), seed: 42 }),
+  });
+  assert.equal(startResponse.ok, true);
+
+  let state;
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    state = await (await fetch(`${base}/api/state`)).json();
+    if (state.pending) break;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  assert.ok(state.pending, 'battle should expose a pending player action');
+  const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
+  assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
+  const app = await (await fetch(`${base}/app.js`)).text();
+  const css = await (await fetch(`${base}/style.css`)).text();
+  assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
+  assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
+  assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
+  assert.match(css, /\.bar\.mp\s*\{[^}]*margin-top:\s*0;[^}]*background:\s*linear-gradient\(\s*90deg,\s*#315fc0\s+0%,\s*#4d91ee\s+55%,\s*#8bc7ff\s+100%\s*\)/, 'MP fill should retain a visible blue fill');
+  const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /id=\"effects-panel\"/, 'active effects should have a dedicated panel');
+  assert.match(html, /class=\"battle-dock-layout\"/, 'command dock and effects panel should share a side-by-side layout');
+  assert.match(html, /id=\"effects-toggle\"[^>]*aria-expanded=\"true\"[^>]*aria-controls=\"effects-list\"/, 'effects panel should expose an accessible collapse control');
+  assert.match(app, /function\s+setEffectsCollapsed\(\s*collapsed\s*,\s*persist\s*=\s*true\s*\)/, 'effects panel should support collapsed state');
+  assert.match(app, new RegExp('eld' + 'oria-effects-collapsed'), 'effects collapse preference should persist across reloads');
+  assert.match(css, /\.battle-dock-layout\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*minmax\(0,\s*1\.65fr\)\s+minmax\(285px,\s*0?\.85fr\)/, 'desktop layout should place effects beside the command dock');
+  assert.match(css, /\.effects-panel\.collapsed\s+\.effects-list\s*\{\s*display:\s*none\s*;/, 'collapsed effects panel should hide its contents');
+  assert.match(html, /id=\"command-prompt\"/, 'targeting prompt should live in the command dock');
+  assert.doesNotMatch(html, /id=\"arena-prompt\"/, 'targeting prompt should no longer occupy the arena');
+  assert.ok(app.includes('class="effect-pill ${statusKind(x.key)}"'), 'effects tray should render typed buff/debuff pills');
+  assert.match(css, /\.effects-list\s*\{[^}]*overflow-y:\s*auto/, 'long effect lists should remain accessible by scrolling');
+  assert.match(app, /function\s+renderEffects\(\s*data\s*\)/, 'effects should render in a dedicated status tray');
+  assert.match(app, /renderEffects\(data\)/, 'effects tray should update with combat state');
+  assert.match(css, /\.effects-list\s*\{\s*display:\s*grid/, 'effects should use a separate responsive layout');
+  assert.match(css, /\.command-prompt\s*\{\s*display:\s*flex/, 'targeting prompt should be styled in the command dock');
+});
+
+test('GUI serves portrait thumbnails and falls back to the silhouette for missing art', async (t) => {
+  const fs = require('node:fs');
+  const port = await freePort();
+  const root = path.resolve(__dirname, '..');
+  const child = spawn(process.execPath, ['ui/web/server.js'], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
+  t.after(() => { if (!child.killed) child.kill('SIGTERM'); });
+  const base = `http://127.0.0.1:${port}`;
+  let ready = false;
+  for (let attempt = 0; attempt < 50 && !ready; attempt += 1) {
+    try { ready = (await fetch(`${base}/api/characters`)).ok; } catch {}
+    if (!ready) await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(ready, true, 'GUI server should start');
+
+  // Every LOTC character that has art ships a thumbnail; the silhouette must always exist.
+  const characters = await (await fetch(`${base}/api/characters`)).json();
+  const list = Array.isArray(characters) ? characters : characters.characters;
+  const thumbDir = path.join(root, 'ui', 'web', 'portraits', 'thumb');
+  assert.ok(fs.existsSync(path.join(thumbDir, 'silhouette.webp')), 'silhouette thumbnail is required');
+  const withArt = list.filter((c) => fs.existsSync(path.join(thumbDir, `${c.id}.webp`)));
+  assert.ok(withArt.length >= 14, 'LOTC roster thumbnails should be present');
+
+  const real = await fetch(`${base}/portraits/thumb/${withArt[0].id}.webp`);
+  assert.equal(real.status, 200);
+  assert.equal(real.headers.get('content-type'), 'image/webp');
+  assert.equal(real.headers.get('x-portrait-fallback'), null);
+
+  const missing = await fetch(`${base}/portraits/thumb/no-such-character.webp`);
+  assert.equal(missing.status, 200);
+  assert.equal(missing.headers.get('content-type'), 'image/webp');
+  assert.equal(missing.headers.get('x-portrait-fallback'), '1');
+
+  // The fallback is scoped to portraits: other missing files still 404 rather than returning an image.
+  assert.equal((await fetch(`${base}/missing.webp`)).status, 404);
+});
+
+test('GUI serves only the public static allowlist', async (t) => {
+  const { base } = await startServer(t);
+  for (const file of ['/', '/app.js', '/style.css', '/portraits/thumb/silhouette.webp']) {
+    assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
+  }
+  for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {
+    assert.equal((await fetch(`${base}${file}`)).status, 404, `${file} should not be public`);
+  }
+});
+
+test('GUI rejects malformed percent escapes with a client error', async (t) => {
+  const { base } = await startServer(t);
+  const response = await fetch(`${base}/%E0%A4%A`);
+  assert.equal(response.status, 400);
+});
+
+test('GUI counts request body bytes and rejects oversized UTF-8 payloads', async (t) => {
+  const { base } = await startServer(t);
+  const body = JSON.stringify({ text: '€'.repeat(400000) });
+  assert.ok(body.length < 1e6);
+  assert.ok(Buffer.byteLength(body) > 1e6);
+  const response = await fetch(`${base}/api/start`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+  });
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /too large/i);
+});
+
+test('GUI enforces JSON content type and local Host/Origin while allowing requests without Origin', async (t) => {
+  const { base, port } = await startServer(t);
+  const missingType = await fetch(`${base}/api/reset`, { method: 'POST', body: '{}' });
+  assert.equal(missingType.status, 415);
+
+  assert.equal(await getStatus(port, '/api/profile', { host: 'attacker.example' }), 403);
+  const wrongOrigin = await fetch(`${base}/api/profile`, { headers: { origin: 'http://attacker.example' } });
+  assert.equal(wrongOrigin.status, 403);
+
+  const noOrigin = await fetch(`${base}/api/reset`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(noOrigin.status, 200);
+});
+
+test('GUI state polls return diagnostics for the current phase and pending action', async (t) => {
+  const { base } = await startServer(t);
+  const roster = await (await fetch(`${base}/api/characters`)).json();
+  const started = await fetch(`${base}/api/start`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ party: roster.slice(0, 3).map((character) => character.id), seed: 731 }),
+  });
+  assert.equal(started.status, 200);
+  const initial = await started.json();
+  assert.ok(initial.diagnostics);
+  let state = initial;
+  for (let attempt = 0; attempt < 60 && !state.pending; attempt += 1) {
+    state = await (await fetch(`${base}/api/state`)).json();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  assert.equal(state.phase, 'player-turn');
+  assert.ok(state.pending);
+  assert.ok(Array.isArray(state.diagnostics.issues));
+  const diagnosticsResponse = await fetch(`${base}/api/diagnostics`);
+  assert.deepEqual(await diagnosticsResponse.json(), state.diagnostics);
+  const repeated = await (await fetch(`${base}/api/state`)).json();
+  assert.deepEqual(repeated.diagnostics, state.diagnostics);
+});
+
+test('GUI polling schedules after completion and cannot overlap requests', async (t) => {
+  const { base } = await startServer(t);
+  const app = await (await fetch(`${base}/app.js`)).text();
+  assert.match(app, /async\s+function\s+poll\(\)\s*\{\s*if\s*\(polling\)\s*return;/);
+  assert.match(app, /finally\s*\{\s*polling\s*=\s*false;\s*if\s*\(pollingActive\)\s*pollTimer\s*=\s*setTimeout\(poll\s*,\s*350\)\s*;\s*\}/);
+  assert.match(app, /function\s+stopPolling\(\)\s*\{\s*pollingActive\s*=\s*false;/);
+  assert.doesNotMatch(app, /setInterval\(poll,350\)/);
+});

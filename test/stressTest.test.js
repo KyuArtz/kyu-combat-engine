@@ -12,7 +12,7 @@ test("stress runner completes seeded battles and returns balance metrics", async
     battles: 8, startSeed: 100, verifyEvery: 2,
     partyFactory, opponentFactory, maxActive: 2,
   });
-  assert.equal(report.version, "0.1.7");
+  assert.equal(report.version, "0.1.8");
   assert.equal(report.summary.requested, 8);
   assert.equal(report.summary.completed, 8);
   assert.equal(report.summary.failed, 0);
@@ -73,4 +73,29 @@ test("detailed battle summaries include opt-in per-battle analytics", async () =
   assert.equal(report.battleSummaries.length, 1);
   assert.ok(Array.isArray(report.battleSummaries[0].analytics.actors));
   assert.ok(Array.isArray(report.battleSummaries[0].analytics.skills));
+});
+
+
+test("state validator safely reports null and array actor entries", () => {
+  const issues = validateBattleState({ actors: [null, [], { id: "bad", stats: { HP: 10 }, hp: Infinity, mp: -1, alive: true, statuses: {}, shields: [null, { value: -3 }] }], round: 0, rng: {} });
+  assert.ok(issues.some(issue => issue.includes("non-object actor")));
+  assert.ok(issues.some(issue => issue.includes("invalid HP")));
+  assert.ok(issues.some(issue => issue.includes("invalid MP")));
+  assert.ok(issues.some(issue => issue.includes("invalid shield")));
+  assert.ok(issues.some(issue => issue.includes("invalid round")));
+  assert.ok(issues.some(issue => issue.includes("invalid RNG")));
+});
+
+test("event validator reports malformed entries without throwing", () => {
+  const issues = validateBattleEvents({ history: [null, [], { type: "BattleStarted", seq: 3 }, { type: "BattleEnded", seq: 4, result: "DRAW" }] }, "DRAW");
+  assert.ok(issues.some(issue => issue.includes("Invalid event entry")));
+});
+
+test("reliability sweep completes repeated seeded battles and replays consistently", async () => {
+  const report = await runStressTest({ battles: 30, startSeed: 9100, verifyEvery: 5, partyFactory, opponentFactory, maxActive: 2 });
+  assert.equal(report.summary.completed, 30);
+  assert.equal(report.summary.failed, 0);
+  assert.equal(report.summary.determinismChecks, 6);
+  assert.equal(report.summary.determinismFailures, 0);
+  assert.equal(report.failures.length, 0);
 });

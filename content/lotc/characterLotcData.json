@@ -1,0 +1,2039 @@
+{
+  "backgrounds": {
+    "ren": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/ren_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/ren.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/hidden_mist.webp"
+    },
+    "rayza": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/rayza_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/rayza.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/hidden_mist.webp"
+    },
+    "molag": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/molag_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/molag.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/stoneforge_highlands.webp"
+    },
+    "feya": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/feya_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/feya.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/frostfire_timberlands.webp"
+    },
+    "hexxana": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/hexxana_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/hexxana.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/unknown_realm.webp"
+    },
+    "evany": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/evany_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/evany.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/abyssal_land.webp"
+    },
+    "zion": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/zion_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/zion.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/noctyrr_hall.webp"
+    },
+    "lunara": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/lunara_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/lunara.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/unknown_realm.webp"
+    },
+    "blessica": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/blessica_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/blessica.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/solaraenian_realm.webp"
+    },
+    "liliana": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/liliana_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/liliana.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/magellion_empire.webp"
+    },
+    "zenyxia": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/zenyxia_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/zenyxia.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/magellion_empire.webp"
+    },
+    "arzhelune": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/arzhelune_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/arzhelune.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/summoning_altar_ruins.webp"
+    },
+    "floribeth": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/floribeth_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/floribeth.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/summoning_altar_ruins.webp"
+    },
+    "shelain": {
+      "landscape": "assets/images/character-presets/character-covers/lotc/shelain_cover.webp",
+      "portrait": "assets/images/character-presets/character-portraits/lotc/shelain.webp",
+      "homeland": "assets/images/character-presets/sceneries/lotc/azurean_sea.webp"
+    }
+  },
+  "rosters": {
+    "lotc": [
+      {
+        "id": "ren",
+        "displayName": "REN",
+        "subtitle": "BLAZING DRAGONFANG",
+        "faction": "dracona,lightHarbinger",
+        "roles": [
+          "warrior",
+          "assassin"
+        ],
+        "gender": "male",
+        "accent": "#b22222",
+        "profile": "assets/images/character-presets/character-portraits/lotc/ren.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/hidden_mist.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/warrior.webp",
+          "assets/images/character-presets/role-icons/lotc/assassin.webp"
+        ]
+      },
+      {
+        "id": "rayza",
+        "displayName": "RAYZA",
+        "subtitle": "CRIMSON TEMPEST",
+        "faction": "dracona",
+        "roles": [
+          "assassin"
+        ],
+        "gender": "female",
+        "accent": "#b22222",
+        "profile": "assets/images/character-presets/character-portraits/lotc/rayza.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/hidden_mist.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/assassin.webp"
+        ]
+      },
+      {
+        "id": "molag",
+        "displayName": "MOLAG",
+        "subtitle": "IRON HEART",
+        "faction": "forgesteel",
+        "roles": [
+          "guardian",
+          "warrior"
+        ],
+        "gender": "male",
+        "accent": "#a8422d",
+        "profile": "assets/images/character-presets/character-portraits/lotc/molag.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/stoneforge_highlands.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/guardian.webp",
+          "assets/images/character-presets/role-icons/lotc/warrior.webp"
+        ]
+      },
+      {
+        "id": "feya",
+        "displayName": "FEYA",
+        "subtitle": "FIERY FOX SORCERESS",
+        "faction": "lightHarbinger,magellion",
+        "roles": [
+          "mage"
+        ],
+        "gender": "female",
+        "accent": "#ffae42",
+        "profile": "assets/images/character-presets/character-portraits/lotc/feya.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/frostfire_timberlands.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/mage.webp"
+        ]
+      },
+      {
+        "id": "hexxana",
+        "displayName": "HEXXANA",
+        "subtitle": "LONE WANDERER",
+        "faction": "neutral",
+        "roles": [
+          "mage",
+          "warrior",
+          "assassin",
+          "versatile"
+        ],
+        "gender": "female",
+        "accent": "#6a0dad",
+        "profile": "assets/images/character-presets/character-portraits/lotc/hexxana.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/unknown_realm.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/versatile.webp"
+        ]
+      },
+      {
+        "id": "evany",
+        "displayName": "EVANY",
+        "subtitle": "UNBOUND REQUIEM",
+        "faction": "abyssal",
+        "roles": [
+          "mage",
+          "assassin"
+        ],
+        "gender": "female",
+        "accent": "#fa7900",
+        "profile": "assets/images/character-presets/character-portraits/lotc/evany.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/abyssal_land.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/mage.webp",
+          "assets/images/character-presets/role-icons/lotc/assassin.webp"
+        ]
+      },
+      {
+        "id": "zion",
+        "displayName": "ZION",
+        "subtitle": "SHADOWBORNE PRINCE",
+        "faction": "umbrakith",
+        "roles": [
+          "mage",
+          "assassin",
+          "warrior",
+          "versatile"
+        ],
+        "gender": "male",
+        "accent": "#c0c0c0",
+        "profile": "assets/images/character-presets/character-portraits/lotc/zion.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/noctyrr_hall.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/versatile.webp"
+        ]
+      },
+      {
+        "id": "lunara",
+        "displayName": "LUNARA",
+        "subtitle": "SCARLET PHANTOM",
+        "faction": "solaraenian",
+        "roles": [
+          "mage"
+        ],
+        "gender": "female",
+        "accent": "#dc143c",
+        "profile": "assets/images/character-presets/character-portraits/lotc/lunara.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/unknown_realm.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/mage.webp"
+        ]
+      },
+      {
+        "id": "blessica",
+        "displayName": "BLESSICA",
+        "subtitle": "HIGH SAINT OF SOLARAE",
+        "faction": "solaraenian",
+        "roles": [
+          "guardian",
+          "healer",
+          "warrior",
+          "versatile"
+        ],
+        "gender": "female",
+        "accent": "#f5bd02",
+        "profile": "assets/images/character-presets/character-portraits/lotc/blessica.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/solaraenian_realm.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/versatile.webp"
+        ]
+      },
+      {
+        "id": "liliana",
+        "displayName": "LILIANA",
+        "subtitle": "BEACON OF LOTC",
+        "faction": "magellion, solaraenian",
+        "roles": [
+          "healer",
+          "mage"
+        ],
+        "gender": "female",
+        "accent": "#accfe6",
+        "profile": "assets/images/character-presets/character-portraits/lotc/liliana.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/magellion_empire.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/healer.webp",
+          "assets/images/character-presets/role-icons/lotc/mage.webp"
+        ]
+      },
+      {
+        "id": "zenyxia",
+        "displayName": "ZENYXIA",
+        "subtitle": "PRISMATIC SORCERESS",
+        "faction": "lightHarbinger,magellion",
+        "roles": [
+          "versatile, mage"
+        ],
+        "gender": "female",
+        "accent": "#accfe6",
+        "profile": "assets/images/character-presets/character-portraits/lotc/zenyxia.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/magellion_empire.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/mage.webp"
+        ]
+      },
+      {
+        "id": "arzhelune",
+        "displayName": "ARZHELUNE",
+        "subtitle": "WATCHER OF THE BLOOM",
+        "faction": "bloomforge",
+        "roles": [
+          "marksman"
+        ],
+        "gender": "male",
+        "accent": "#90ee90",
+        "profile": "assets/images/character-presets/character-portraits/lotc/Arzhelune.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/summoning_altar_ruins.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/marksman.webp"
+        ]
+      },
+      {
+        "id": "floribeth",
+        "displayName": "Floribeth",
+        "subtitle": "HEARTROOT KEEPER",
+        "faction": "bloomforge",
+        "roles": [
+          "healer",
+          "guardian"
+        ],
+        "gender": "female",
+        "accent": "#90ee90",
+        "profile": "assets/images/character-presets/character-portraits/lotc/floribeth.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/summoning_altar_ruins.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/healer.webp",
+          "assets/images/character-presets/role-icons/lotc/guardian.webp"
+        ]
+      },
+      {
+        "id": "shelain",
+        "displayName": "Shelain",
+        "subtitle": "TRIDENT BEARER OF AZURE",
+        "faction": "tidecallers",
+        "roles": [
+          "mage",
+          "warrior"
+        ],
+        "gender": "female",
+        "accent": "#007fff",
+        "profile": "assets/images/character-presets/character-portraits/lotc/shelain.webp",
+        "homelandSplash": "assets/images/character-presets/sceneries/lotc/azurean_sea.webp",
+        "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/mage.webp",
+          "assets/images/character-presets/role-icons/lotc/warrior.webp"
+        ]
+      }
+    ]
+  },
+  "charactersInfo": {
+    "ren": {
+      "name": "REN BAKONAWA",
+      "codename": "BLAZING DRAGONFANG",
+      "status": "active",
+      "race": "Human (Dragonkin)",
+      "gender": "Male",
+      "height": "5'10\" ft (177.8 cm)",
+      "homeland": "Hidden Mist Valley",
+      "faction": "Dracona",
+      "role": "Warrior / Assassin",
+      "occupation": "Light Harbinger Elite",
+      "voiceover": "assets/audio/voiceovers/ren_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Little Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/rayza_icon.webp"
+        },
+        {
+          "name": "Close Friend",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/feya_icon.webp"
+        },
+        {
+          "name": "Junior",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zenyxia_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/arzhelune_icon.webp"
+        },
+        {
+          "name": "Superior",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/fire.webp"
+      ],
+      "likes": [
+        "Having Fun",
+        "Training & Combat",
+        "Discipline",
+        "Spicy Food"
+      ],
+      "dislikes": [
+        "Abyssal Order",
+        "Arrogance",
+        "Cowards",
+        "Cooking"
+      ],
+      "weapons": [
+        "Dual Fang Blades",
+        "Dragonforged Broadsword"
+      ],
+      "stats": {
+        "HP": 1200,
+        "MP": 80,
+        "ATK": 145,
+        "Mpow": 70,
+        "DEF": 105,
+        "RES": 95,
+        "SPD": 112,
+        "EVA": 5,
+        "CritRate": 10
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/ren_passive.webp",
+        "title": "Dragonkin Resilience",
+        "description": "When Ren falls below 50% HP, gain a one-time 15% DEF boost for 2 turns. His next basic attack also deals bonus Fire damage.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/ren_skill_1.webp",
+        "title": "Skill 1: Whirlwind Edge",
+        "description": "Deal 85% ATK physical damage to all enemies. If Bloodheat is active, deal an additional 20% Fire damage.",
+        "type": "active",
+        "mpCost": 15,
+        "cooldown": 1,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/ren_skill_2.webp",
+        "title": "Skill 2: Dragonbound Leap",
+        "description": "Deal 150% ATK physical damage to one enemy and gain a shield equal to 10% of Ren's max HP for 1 turn.",
+        "type": "active",
+        "mpCost": 20,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "BUFF",
+          "SHIELD"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/ren_skill_3.webp",
+        "title": "Skill 3: Broadsoul Fusion",
+        "description": "Enter Broadsword stance for 2 turns: basic attacks hit the target and one adjacent enemy, and ignore 15% of their DEF.",
+        "type": "active",
+        "mpCost": 25,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "BUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/ren_skill_4.webp",
+        "title": "Ultimate: Bloodheat Ascension",
+        "description": "Enter Bloodheat for 3 turns: +25% ATK and +15% stagger resistance. Each enemy defeated during the stance restores 8% max HP.",
+        "type": "active",
+        "mpCost": 40,
+        "cooldown": 5,
+        "effects": [
+          "BUFF",
+          "HEAL"
+        ]
+      },
+      "backstory": "Ren Bakonawa was once a mischievous, troublemaking boy, always getting into trouble, but with a loving heart. His carefree spirit often clashed with his strict father, the clan chief of Hidden Mist Valley. He found comfort in his mother, a kind yet formidable warrior, formerly a Stormwing Elite Guardian\n\nDuring the Great War of LOTC, their homeland was attacked by the Abyssal Order, a rogue faction bent on conquest. Ren and his younger sister Rayza were nearly lost, but their mother gave her life to protect them. The clan barely survived.\n\nAfter the war, everything changed. Ren's father became cold and harsh, pushing him into relentless training. Though bruised and scarred, Ren never resisted. He endured, for his father, for Rayza, and to protect what remained of their family. Rayza, still young and afraid, would secretly tend to his wounds in the quiet of night.\n\nDetermined to prove himself, Ren grew stronger through discipline and hardship. He led expeditions, helped rebuild their clan, fought known enemies, and eventually earned his father's respect. For his final trial, he ascended the thousand-step path to the highest peak of the Hidden Mist Valley. There, within an ancient temple, he challenged one of the Three Elder Dragons.\n\nAfter hours of battle, Ren unlocked his dormant bloodline, becoming Dragonkin. The dragon bowed to him in recognition, and he returned home transformed.\n\nYears later, a letter arrived from the Magellion Empire, a call for peace and diplomacy. Ren's father accepted. Ren volunteered to represent his people. Before leaving, he embraced Rayza and whispered: \"Don't worry, I'll be back.\" Then he set out, a warrior of flame and honor, to shape the future with the fire of the past."
+    },
+    "rayza": {
+      "name": "RAYZA BAKONAWA",
+      "codename": "CRIMSON TEMPEST",
+      "status": "active",
+      "race": "Human (Dragonkin)",
+      "gender": "Female",
+      "height": "5'6\" ft (167.6 cm)",
+      "homeland": "Hidden Mist Valley",
+      "faction": "Dracona",
+      "role": "Assassin",
+      "occupation": "Stormwing Guardian",
+      "voiceover": "assets/audio/voiceovers/rayza_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Older Brother",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        },
+        {
+          "name": "Bestie",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/feya_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zenyxia_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/air.webp"
+      ],
+      "likes": [
+        "Cute Things",
+        "Training & Combat",
+        "Gliding",
+        "Cooking"
+      ],
+      "dislikes": [
+        "Loud People",
+        "Laziness",
+        "Losing Control"
+      ],
+      "weapons": [
+        "Tempest Bloom (Twin Windfang Blades)"
+      ],
+      "stats": {
+        "HP": 950,
+        "MP": 90,
+        "ATK": 130,
+        "Mpow": 85,
+        "DEF": 75,
+        "RES": 75,
+        "SPD": 150,
+        "EVA": 5,
+        "CritRate": 20
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/rayza_passive.webp",
+        "title": "Tempest Dancer",
+        "description": "After Rayza acts before an enemy in the turn order, her next damaging skill gains 10% critical rate. This bonus can stack twice. Stacks reset after she uses a damaging skill.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/rayza_skill_1.webp",
+        "title": "Skill 1: Dance of the Tempest",
+        "description": "Strike one enemy 3 times, each hit dealing 45% ATK physical damage. Each critical hit grants 1 stack of Evasion for 1 turn.",
+        "type": "active",
+        "mpCost": 18,
+        "cooldown": 1,
+        "effects": [
+          "DMG",
+          "BUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/rayza_skill_2.webp",
+        "title": "Skill 2: Silent Step",
+        "description": "Gain Evasion for 2 turns and move to the top half of the next turn order. Her next attack deals 25% bonus damage.",
+        "type": "active",
+        "mpCost": 20,
+        "cooldown": 3,
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/rayza_skill_3.webp",
+        "title": "Skill 3: Petal Storm",
+        "description": "Deal 95% ATK Wind damage to all enemies and apply Slow for 2 turns.",
+        "type": "active",
+        "mpCost": 28,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/rayza_skill_4.webp",
+        "title": "Ultimate: Blood Rage",
+        "description": "Enter Blood Rage for 3 turns: gain 30% ATK and 20% SPD. Dance of the Tempest gains one additional hit while active.",
+        "type": "active",
+        "mpCost": 45,
+        "cooldown": 5,
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "backstory": "Rayza Bakonawa was born into a prestigious family known for their skill in swordsmanship and battle strategy. From an early age, she idolized her father and her older brother, Ren, both praised for their strength and discipline. Rayza longed to join them and prove her worth as a warrior.\n\nHowever, bound by tradition and protectiveness, her father refused to train her. He believed the warrior's path was not meant for her. But instead of breaking her spirit, his rejection only fueled it. Determined to prove that strength wasn't limited by tradition or gender, Rayza began training in secret.\n\nRen, recognizing her passion and remembering a promise their mother once made for her, became her silent supporter. He offered her guidance in secret, helping her grow without drawing their father's attention.\n\nWhen word of a prestigious swordsmanship tournament spread through the Hidden Mist Valley, Rayza saw her chance. Disguised to hide her identity, she entered the tournament. With each match, she defeated her opponents one by one, until she reached the final round.\n\nThere, to her shock, stood her final opponent: her brother, Ren.\n\nShe hesitated, fearing her secret would be revealed. But Ren's smirk and knowing glance told her he had recognized her all along. He remained silent, respecting her resolve. Rayza steeled herself and fought fiercely. The duel was intense, with both siblings pushing each other to their limits.\n\nNear defeat, something deep within her awakened, a dormant power passed down through their bloodline. A red aura enveloped her, and she entered a heightened state known as 'Blood Rage.' Her strength and speed surged beyond normal limits. The crowd watched in awe as the siblings clashed with near-mythical intensity.\n\nIn the stands, their father watched in silence. Shock turned to realization as he recognized the aura, the same one their mother once unleashed in battle. Torn between fear and pride, he made no move to stop them.\n\nAfter nearly an hour of fierce combat, Rayza collapsed from exhaustion. Though she lost the match, she had proven herself.\n\nShe awoke at home, with Ren and her father at her side. Before she could speak, her father placed a hand on her shoulder, his voice heavy with emotion:\n\n'I was only trying to protect you. You remind me so much of your mother before I watched her fall. But I see now, I was wrong. I won't always be here to shield you. Maybe you don't need me to. Keep growing, Rayza. Become strong… and wise. And Ren,' he said, turning to his son, 'look after your sister.'\n\nIn that moment, Rayza received the acceptance she had long yearned for. Their family shared a quiet embrace, a promise unspoken, but deeply understood. From that day on, Rayza's path became clear, not just to prove her worth, but to carry forward the strength, legacy, and love that shaped her."
+    },
+    "molag": {
+      "name": "MOLAG GEARHEART",
+      "codename": "IRON HEART",
+      "status": "active",
+      "race": "Dwarf",
+      "gender": "Male",
+      "height": "5'0\" ft (152.4 cm)",
+      "homeland": "Stoneforge Highlands",
+      "faction": "Forgesteel Concord",
+      "role": "Guardian / Warrior",
+      "occupation": "Master Blacksmith",
+      "voiceover": "assets/audio/voiceovers/molag_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/feya_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/earth.webp"
+      ],
+      "likes": [
+        "Craftsmanship",
+        "Forging",
+        "Mugs of Ale"
+      ],
+      "dislikes": [
+        "Abyssal Order",
+        "Incompetence",
+        "Lack of Respect",
+        "Orcs"
+      ],
+      "weapons": [
+        "Heartforge Titanhammer"
+      ],
+      "stats": {
+        "HP": 1550,
+        "MP": 75,
+        "ATK": 115,
+        "Mpow": 65,
+        "DEF": 155,
+        "RES": 130,
+        "SPD": 55,
+        "EVA": 5,
+        "CritRate": 5
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/molag_passive.webp",
+        "title": "Mountain-Born Fortitude",
+        "description": "The first time Molag falls below 40% HP in a battle, gain a shield equal to 18% max HP and become immune to displacement for 1 turn.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "CONTROL"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/molag_skill_1.webp",
+        "title": "Skill 1: Ironroot Stance",
+        "description": "Guard for 2 turns. Reduce damage received by 35%; allies take 10% less damage while Molag remains active.",
+        "type": "active",
+        "mpCost": 18,
+        "cooldown": 3,
+        "effects": [
+          "BUFF",
+          "SHIELD"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/molag_skill_2.webp",
+        "title": "Skill 2: Seismic Rebuke",
+        "description": "Deal 110% ATK Earth damage to one enemy and 55% damage to adjacent enemies. Has a 30% chance to apply Stagger for 1 turn.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "CONTROL"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/molag_skill_3.webp",
+        "title": "Skill 3: Forgeguard Mantle",
+        "description": "Grant Molag and one ally a shield equal to 12% of Molag's max HP for 2 turns. Molag reflects 15% of direct damage while his shield remains.",
+        "type": "active",
+        "mpCost": 28,
+        "cooldown": 3,
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "DMG"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/molag_skill_4.webp",
+        "title": "Ultimate: Anvil of the Mountain King",
+        "description": "Deal 180% ATK Earth damage to all enemies and apply Weakened ATK for 2 turns. Allies gain 10% DEF for 2 turns.",
+        "type": "active",
+        "mpCost": 45,
+        "cooldown": 5,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "BUFF"
+        ]
+      },
+      "backstory": "In the rugged expanse of the Stoneforge Highlands, the dwarves have long endured as master artisans, renowned for their secretive culture and their unparalleled craftsmanship. Their weapons were not merely forged in fire and steel, but infused with ancient runic magic and techniques passed down through generations. Among them rose one name spoken with reverence: Molag of the Gearheart lineage.\n\nThe Gearhearts were legendary smiths, their creations shaping the tides of countless battles across LOTC. For over a century, Molag upheld that legacy, becoming one of the most respected master smiths of his clan. Yet he was more than a craftsman. Molag was also a guardian and warrior, standing at the front lines to defend his homeland from the relentless threats of orc warbands and the ever-encroaching forces of Nethersteel during the long centuries of conflict.\n\nHe has felled corrupted giants. He has shattered siege engines. He has stood against armies. And a wise leader.\n\nBut he was not always the dwarf he is today.\n\nIn his youth, Molag was proud, arrogant even, much like many of his kin. He believed in brute force, in unbreakable walls, and in the unshakable superiority of the dwarven strongholds. It was what his father had taught him. What his grandfather had lived by. What their rulers had proclaimed for generations.\n\nThen came the Great War of LOTC.\n\nAs gods clashed and mortal realms burned, the Stoneforge Highlands were drawn into devastation. The dwarves, confident in their fortifications, refused offers of alliance. Representatives from the Magellion Empire and the Light Harbingers warned of a greater threat looming beyond the horizon, one no kingdom could withstand alone.\n\nPride drowned out wisdom.\n\nWhen Nethersteel forces joined with the orcs, they struck with overwhelming fury. The once-impregnable dwarven stronghold fell into ruin. Walls that had stood for centuries crumbled. Forges went cold. The arrogant ruler who had dismissed the warnings fell alongside his warriors.\n\nMolag fought until his body failed him.\n\nWounded and bloodied, he witnessed his mentor slain. Friends crushed beneath collapsing stone. Relatives cut down in the chaos. And at the final defensive line, his brother, steadfast and unyielding, forced Molag to retreat.\n\n\"Take them,\" his brother commanded, pushing him toward the fleeing civilians. \"Forge a future.\"\n\nMolag obeyed.\n\nHis brother and the remaining warriors held the last line while Molag escorted survivors to safety. He never saw his brother again.\n\nThe dwarves were forced to abandon their ancestral home, retreating to distant mountains far from the flames of war.\n\nThat day reshaped Molag.\n\nHe learned that strength without unity is fragile. That pride can be deadlier than any blade. That walls mean nothing if allies stand outside them unheard.\n\nFrom the ashes of Stoneforge, Molag took a vow: he would protect his clan not with arrogance, but with wisdom. Not with isolation, but with alliance. He would become more than a smith of weapons, he would forge a better future.\n\nAnd he would never again allow pride to blind his people to the storm beyond the horizon."
+    },
+    "feya": {
+      "name": "FEYA ASHEY",
+      "codename": "FIERY FOX SORCERESS",
+      "status": "active",
+      "race": "Vulpheirian",
+      "gender": "Female",
+      "height": "5'4\" ft (162.5 cm)",
+      "homeland": "Frostfire Timberland",
+      "faction": "Light Harbingers",
+      "role": "Mage",
+      "occupation": "Royal Elite Sorceress",
+      "voiceover": "assets/audio/voiceovers/feya_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Adoptive Mother",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        },
+        {
+          "name": "Bestie",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        },
+        {
+          "name": "Bestie",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/rayza_icon.webp"
+        },
+        {
+          "name": "Junior",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zenyxia_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/fire.webp",
+        "assets/images/character-presets/mastery-icons/lotc/holy.webp"
+      ],
+      "likes": [
+        "Liliana",
+        "Fire Magic",
+        "Nature",
+        "Playfulness",
+        "Sweets"
+      ],
+      "dislikes": [
+        "Abyssal Order",
+        "Rain Days",
+        "Corruption",
+        "Losing Friends"
+      ],
+      "weapons": [
+        "Embercore Orb"
+      ],
+      "stats": {
+        "HP": 1000,
+        "MP": 130,
+        "ATK": 75,
+        "Mpow": 150,
+        "DEF": 80,
+        "RES": 105,
+        "SPD": 95,
+        "EVA": 5,
+        "CritRate": 12
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/feya_passive.webp",
+        "title": "Vulpheirian Emberheart",
+        "description": "Whenever Feya applies Burn, restore 4% of her max MP. This effect can trigger once every 2 turns. The first time she falls below 50% HP in battle, gain a shield equal to 8% max HP.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "UTILITY"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/feya_skill_1.webp",
+        "title": "Skill 1: Foxfire Embers",
+        "description": "Deal 90% MPow Fire damage to all enemies and apply Burn for 2 turns.",
+        "type": "active",
+        "mpCost": 20,
+        "cooldown": 1,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/feya_skill_2.webp",
+        "title": "Skill 2: Spirit Rush",
+        "description": "Deal 130% MPow Fire damage to one enemy. Feya gains Evasion until her next turn.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "BUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/feya_skill_3.webp",
+        "title": "Skill 3: Eclipse Flare",
+        "description": "Deal 165% MPow Radiant-Fire damage to one enemy and reduce its elemental RES by 15% for 2 turns.",
+        "type": "active",
+        "mpCost": 32,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/feya_skill_4.webp",
+        "title": "Ultimate: Vulpine Ascension",
+        "description": "Enter Ascended Form for 3 turns: gain 25% MPow and 15% SPD. Burned enemies take 20% more damage from Feya.",
+        "type": "active",
+        "mpCost": 48,
+        "cooldown": 5,
+        "effects": [
+          "BUFF",
+          "DEBUFF"
+        ]
+      },
+      "backstory": "Feya Ashey was once a carefree child, raised in the mystical Frostfire Timberland among her fox spirit kin. Playful, mischievous, and endlessly curious, she roamed the northern mountains of the Magellion Empire, her heart unburdened and her magic growing stronger with each adventure.\n\nHer people lived in peaceful harmony, deeply attuned to nature and elemental magic, untouched by the chaos of the outside world. But peace, like snow under fire, never lasts.\n\nThe rise of the Abyssal Order shattered everything. Their armies swept across the land like a storm of steel and dark led by a tyrant king skultain. The Frostfire Timberland, once vibrant with spirit and song, was reduced to smoldering ash. Her clan fought bravely, her parents among them, but the Pact's might was overwhelming.\n\nOne by one, her kin fell. Her home burned. And Feya, young and unprepared, was left alone.\n\nIn a final act of desperation, she unleashed her latent power in a fiery, uncontrolled surge. The resulting explosion consumed the remaining enemy forces, but left Feya gravely wounded and drained.\n\nAs she collapsed, the Nether prince, Drakeon, stood over her. She had no strength left to resist. But before the final blow could fall, salvation arrived, the royal army of the Magellion Empire, led by Empress Liliana herself. The enemy fled. The damage, however, was done.\n\nThe once-beautiful Frostfire Timberland was reduced to ashes, its magic corrupted, its people gone.\n\nHours later, the scouts found Feya unconscious in the ruins. Empress Liliana, moved by the sight of the broken girl and the loss of her entire race, personally healed her. Seeing the fire still burning inside her, Liliana adopted Feya as her daughter, offering her sanctuary and a new path.\n\nUnder the Empress's care, Feya trained as a Light Harbinger, sworn to defend the Crystalight and preserve LOTC's fragile peace. Though her heart still carries the scars of her past, she now fights with renewed purpose.\n\nAs the Fiery Fox of the Light Harbingers, she burns bright with passion and fury, vowing that no one else will suffer as she did.\n\nBut Drakeon still lives. The Abyssal Order still lurks in the darkness. And Feya knows... her story is far from over.\n\nHer past was forged in flames, but her future blazes even brighter."
+    },
+    "hexxana": {
+      "name": "HEXXANA",
+      "codename": "LONE WANDERER",
+      "status": "active",
+      "race": "Unkown",
+      "gender": "Female",
+      "height": "5'9\" ft (175.3 cm)",
+      "homeland": "Unkown",
+      "faction": "Unkown",
+      "role": "Mage / Warrior / Assassin",
+      "occupation": "Occult Nomad",
+      "voiceover": "assets/audio/voiceovers/hexxana_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Former Apprentice",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zenyxia_icon.webp"
+        },
+        {
+          "name": "Random Encounter",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/evany_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/darkness.webp"
+      ],
+      "likes": [
+        "Solitude",
+        "Stargazing",
+        "Silence",
+        "Ancient Lore"
+      ],
+      "dislikes": [
+        "Crowds",
+        "Obedience",
+        "Blind Loyalty",
+        "Noise"
+      ],
+      "weapons": [
+        "Oblivion's Edge (Cursed Scythe)"
+      ],
+      "stats": {
+        "HP": 1100,
+        "MP": 160,
+        "ATK": 105,
+        "Mpow": 155,
+        "DEF": 90,
+        "RES": 120,
+        "SPD": 125,
+        "EVA": 5,
+        "CritRate": 15
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_passive.webp",
+        "title": "Oblivion's Familiar",
+        "description": "At the start of battle, Hexxana gains 1 Veil. When she uses a skill, consume the Veil to reduce the damage of the next direct hit against her by 20%. Regain 1 Veil every 3 turns. Maximum 1 Veil.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "SHIELD"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_skill_1.webp",
+        "title": "Skill 1: Darkcraft",
+        "description": "Choose one mode: Blade deals 120% MPow Dark damage to one enemy; Cloak grants Hexxana Evasion for 1 turn; Illusion lowers one enemy's accuracy for 2 turns.",
+        "type": "active",
+        "mpCost": 18,
+        "cooldown": 1,
+        "effects": [
+          "DMG",
+          "BUFF",
+          "DEBUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_skill_2.webp",
+        "title": "Skill 2: Umbral Rift",
+        "description": "Deal 100% MPow Dark damage to all enemies and apply Slow for 1 turn. Hexxana may cleanse one minor debuff from herself.",
+        "type": "active",
+        "mpCost": 28,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "BUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_skill_3.webp",
+        "title": "Skill 3: Dark Reaping",
+        "description": "Deal 175% MPow Dark damage to one enemy and restore HP equal to 20% of damage dealt.",
+        "type": "active",
+        "mpCost": 35,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "HEAL"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_skill_4.webp",
+        "title": "Ultimate: Oblivion Form: We Are as One",
+        "description": "Enter Oblivion Form for 3 turns: gain 25% MPow and 15% SPD. Dark skills ignore 20% of enemy RES.",
+        "type": "active",
+        "mpCost": 55,
+        "cooldown": 6,
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "backstory": "Hexxana is an enigma, a wandering force of magic and steel, cloaked in darkness and silence. Her origins are lost to time, her presence marked only by fleeting glimpses under starry skies and whispered rumors of spectral sightings.\n\nShe wields Oblivion's Edge, a cursed scythe said to consume the life force of any who dare touch it, save for her. With it, she cuts down enemies in a flurry of devastating magic and precise strikes, vanishing into the night as quickly as she appears.\n\nHexxana walks a solitary path, guided by a purpose known only to her. She intervenes in the affairs of mortals only when it suits her will, helping the helpless in one moment, and disappearing without thanks in the next.\n\nSome call her a savior cloaked in dusk. Others, a reaper of judgment. She is neither light nor dark, fiercely neutral, bound to no kingdom, loyal only to herself.\n\nHer aura is haunting, ethereal, and beautiful, like the twilight she so often vanishes into. Where Hexxana walks, legends are born… but truth remains elusive."
+    },
+    "evany": {
+      "name": "EVANY ELARETH",
+      "codename": "UNBOUND REQUIEM",
+      "status": "active",
+      "race": "Demon",
+      "gender": "Female",
+      "height": "5'5\" ft (165.1 cm)",
+      "homeland": "Lythael Grove",
+      "faction": "Abyssal Order",
+      "role": " Mage / Assassin",
+      "occupation": "Nether Apostle of Requiem",
+      "voiceover": "assets/audio/voiceovers/evany_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Frienemy",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/hexxana_icon.webp"
+        },
+        {
+          "name": "Bestie",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/drakeon_icon.webp"
+        },
+        {
+          "name": "Enemy",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/floribeth_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/darkness.webp"
+      ],
+      "likes": [
+        "Being a gremlin",
+        "Dark magic",
+        "Sneaking around"
+      ],
+      "dislikes": [
+        "Being bossed around",
+        "Boredom",
+        "Lack of Respect"
+      ],
+      "weapons": [
+        "Gravechain Nocturne"
+      ],
+      "stats": {
+        "HP": 950,
+        "MP": 140,
+        "ATK": 110,
+        "Mpow": 140,
+        "DEF": 75,
+        "RES": 90,
+        "SPD": 130,
+        "EVA": 5,
+        "CritRate": 15
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/evany_passive.webp",
+        "title": "Uncaged Instinct",
+        "description": "When Evany successfully applies a debuff, gain 1 Mischief stack. At 3 stacks, her next damaging skill deals 20% bonus damage and consumes all stacks. Maximum 3 stacks.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG",
+          "UTILITY"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/evany_skill_1.webp",
+        "title": "Skill 1: Shattered Sigil",
+        "description": "Deal 115% MPow Dark damage to one enemy and apply Silence for 1 turn. Bosses resist Silence but still take damage.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/evany_skill_2.webp",
+        "title": "Skill 2: Chains Unbound",
+        "description": "Deal 80% MPow Dark damage to all enemies and apply Bind for 1 turn. Cleanse one control effect from Evany.",
+        "type": "active",
+        "mpCost": 26,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "UTILITY"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/evany_skill_3.webp",
+        "title": "Skill 3: Grin of the Hollow Bloom",
+        "description": "Deal 95% MPow Dark damage to all enemies and apply Decay for 2 turns. Evany gains 5% SPD for each enemy afflicted, up to 15%.",
+        "type": "active",
+        "mpCost": 30,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "BUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/evany_skill_4.webp",
+        "title": "Ultimate: Requiem of the Uncaged",
+        "description": "Deal 190% MPow Dark damage to all enemies. Damage increases by 10% for each debuffed enemy, up to 30%.",
+        "type": "active",
+        "mpCost": 50,
+        "cooldown": 5,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "backstory": "Evany, elite officer of the Abyssal Order and master of necromancy, is feared across both the Nether Realm and the mortal lands of LOTC.\n\nWhere her name is spoken, ruin follows.\n\nShe has razed villages to ash. Toppled fortified strongholds. Clashed with every major race and faction, including the early Magellion Empire and the Light Harbingers during the Great War of LOTC. Decay blooms in her wake, and battlefields bend beneath her command of the dead.\n\nYet beneath the terror lies contradiction.\n\nAmong her own ranks, Evany is known for her mischievous, almost gremlin-like behavior. She teases fellow officers, treats war like a stage performance, and laughs too easily in the midst of destruction. Even Prince Drakeon himself has been visibly irritated by her antics, though none dare question her strength or her results.\n\nBut she was not born a demon.\n\nLong before necromancy answered her call, Evany was an elven mage of Lythael Grove, a radiant sanctuary nestled within the Luminwood Expanse. It was a place of silver-leaf canopies and gentle arcane currents, where magic flowed like sunlight through the trees.\n\nThen war reached it.\n\nLythael Grove was burned. Its defenders overwhelmed. Many were slain where they stood. The survivors, Evany among them, were chained and dragged from the ruins.\n\nShe was sold in Sableport, a city infamous for its shadowed markets and whispered transactions. There, lives were weighed in coin and worth was measured in utility. For years, she was traded between owners, her magic suppressed and exploited. She was stripped of name, dignity, and freedom.\n\nEventually, she was transferred to Shacklepoint Citadel, a brutal stronghold built to contain dangerous captives and break resistant wills. The fortress stood cold and absolute, its walls lined with suppression sigils designed to seal away arcane power.\n\nThey believed they had contained her.\n\nThey were wrong.\n\nWhen the Great War escalated and chaos fractured the region, Shacklepoint's defenses faltered. In that single moment of instability, Evany tore through the suppression bindings that had restrained her for years.\n\nWhat followed was not escape, it was annihilation.\n\nThe citadel burned from within. Guards fell screaming as the dead rose under her command. Captains were dragged into the shadows they once enforced. She carved her way through corridors of iron and stone until she stood before the general who had overseen her captivity.\n\nHe did not survive.\n\nBy the time it ended, Shacklepoint Citadel had become a graveyard.\n\nWounded. Exhausted. Surrounded by corpses she had raised and discarded, Evany stood alone, until the Abyssal Order arrived.\n\nPrince Drakeon had come to conquer the region.\n\nInstead, he found her.\n\nImpressed not only by her power but by the fury that drove it, he offered her something she had not known in years:\n\nChoice.\n\nShe accepted.\n\nDrakeon knows fragments of her past. He knows she was enslaved. He knows she destroyed a fortress alone. But he does not know the full truth of Lythael Grove. He does not know the years spent in Sableport. He does not know the nights in Shacklepoint when she nearly forgot her own name.\n\nWhen asked, she jokes.\n\nWhen pressed, she deflects.\n\nThe laughter comes easier than honesty.\n\nNow, as one of the Abyssal Order's most feared officers, Evany wages war with unsettling delight. But beneath the grin and playful cruelty lies the memory of silver trees, broken chains, and a grove that will never bloom again."
+    },
+    "zion": {
+      "name": "ZION UMBRAXIS",
+      "codename": "SHADOWBORNE PRINCE",
+      "status": "active",
+      "race": "Umbrakith",
+      "gender": "Male",
+      "height": "7'3\" ft (221.04 cm)",
+      "homeland": "Noctyrr Court",
+      "faction": "Umbrakith Dominion",
+      "role": "Mage / Assassin / Warrior",
+      "occupation": "Prince of the Umbrakith",
+      "voiceover": "assets/audio/voiceovers/zion_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Lover",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/lunara_icon.webp"
+        },
+        {
+          "name": "Former Guardian",
+          "icon": null
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/darkness.webp"
+      ],
+      "likes": [
+        "lunara",
+        "Silence",
+        "Strategic dominance",
+        "Discipline"
+      ],
+      "dislikes": [
+        "Recklessness",
+        "Betrayal",
+        "Weak leadership"
+      ],
+      "weapons": [
+        "Night Sovereign"
+      ],
+      "stats": {
+        "HP": 1150,
+        "MP": 135,
+        "ATK": 125,
+        "Mpow": 145,
+        "DEF": 100,
+        "RES": 110,
+        "SPD": 115,
+        "EVA": 5,
+        "CritRate": 12
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zion_passive.webp",
+        "title": "Umbrakith Legacy",
+        "description": "When Zion applies a mark or debuff, gain 5% damage reduction for 1 turn. This effect can trigger once per turn and does not stack.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DEBUFF"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zion_skill_1.webp",
+        "title": "Skill 1: Umbral Riftstep",
+        "description": "Deal 140% ATK Dark damage to one enemy. If the target has a debuff, deal 20% bonus damage.",
+        "type": "active",
+        "mpCost": 20,
+        "cooldown": 1,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zion_skill_2.webp",
+        "title": "Skill 2: Sovereign's Grasp",
+        "description": "Deal 105% MPow Dark damage to one enemy and restore HP equal to 15% of damage dealt. Apply Weakened ATK for 1 turn.",
+        "type": "active",
+        "mpCost": 25,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "HEAL",
+          "DEBUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zion_skill_3.webp",
+        "title": "Skill 3: Eclipse Guard",
+        "description": "Grant Zion a shield equal to 15% max HP for 2 turns. Enemies that hit the shield receive a mark that lowers DEF by 10% for 2 turns.",
+        "type": "active",
+        "mpCost": 28,
+        "cooldown": 3,
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zion_skill_4.webp",
+        "title": "Ultimate: Throne of the Shadowborne",
+        "description": "Deal 175% MPow Dark damage to all enemies. Marked enemies take an additional 25% damage.",
+        "type": "active",
+        "mpCost": 48,
+        "cooldown": 5,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "backstory": "Zion Umbraxis was born into the ancient Umbraxis lineage, a bloodline whose history stretched back to the earliest ages of the Umbrakith civilization. The lineage was believed to descend from the First Shadowborne, the legendary figure who was said to have received a gift from the being later remembered in Umbrakith history as the Abyssal Sovereign.\n\nBecause of this ancient connection, the Umbraxis bloodline held a position unlike any other among the Umbrakiths. Their authority was not based solely upon royalty. Generations of tradition, legends, and divine inheritance had made the lineage a symbol of the Umbrakith civilization itself.\n\nZion was raised knowing the weight of that legacy.\n\nYet from childhood, he was never the kind of prince who sought attention. He was quiet, distant, and observant, often preferring to watch the world around him rather than immediately participate in it. He listened more than he spoke and learned by observing the people around him. The customs of the Umbrakiths, the behavior of the royal court, the teachings passed down through his family, and even the disagreements that others attempted to hide all became lessons to him.\n\nHis reserved nature was partly shaped by his upbringing and the environment surrounding the Umbrakith royal family. But beneath that quiet exterior was a softer side that few were allowed to see.\n\nOne of those few was Xandra.\n\nXandra had been entrusted with Zion's protection from a young age. As the heir of the Umbraxis lineage, Zion's survival carried enormous importance, and Xandra's duty was absolute: protect him at all costs.\n\nWhat began as an obligation gradually became a genuine friendship.\n\nXandra became one of the few people around whom Zion did not have to behave like a prince. She knew his quiet habits, his tendency to disappear into his thoughts, and his curiosity about the world beyond the royal court. She became a trusted companion, guardian, and safe space during the years of his childhood.\n\nAlongside his relatives and closest companions, Xandra was one of the few people Zion genuinely trusted.\n\nAs Zion grew older, his understanding of the Umbrakiths began to change.\n\nThe civilization he belonged to was not as united as outsiders believed.\n\nThere was no great civil war dividing the Umbrakiths into armies, nor was there an obvious rebellion that could be recorded in history. Instead, a quieter conflict existed beneath the surface—a silent division of beliefs, loyalties, and ideals.\n\nSome Umbrakiths remained devoted to the ancient traditions of their civilization and to the being their ancestors called the Abyssal Sovereign, their original creator.\n\nOthers began to question those traditions.\n\nAmong the latter was Zion.\n\nHe did not simply reject the teachings of his ancestors. Instead, he sought to understand them. He studied the history of the Umbrakiths, their relationship with their creator, the nature of shadow magic, and the beliefs that had shaped their civilization for generations.\n\nOver time, Zion became one of the most influential figures among those who believed the Umbrakiths could choose a different path.\n\nHis influence did not come from force. It came from his willingness to question.\n\nHe encouraged others to look beyond the assumptions they had inherited and consider whether their civilization's future truly needed to remain bound to the beliefs of the past.\n\nThis gradually created an ideological divide within the Umbrakiths.\n\nSome began to follow Zion's way of thinking. Others remained devoted to their original creator and the ancient traditions surrounding the Abyssal Sovereign.\n\nThe division remained largely hidden from the outside world, but within the Umbrakith realm, the difference in belief continued to grow.\n\nAt the same time, another threat quietly emerged within Zion's own family.\n\nOne of his relatives, or someone extremely close to the royal circle, secretly sought to overthrow the Umbraxis lineage.\n\nThe reasons behind the attempt were concealed, but the threat was tied to the long-standing question of who truly had the right to guide the Umbrakiths and what role the ancient legacy of the Umbraxis bloodline should continue to play.\n\nZion became caught between traditions, family expectations, hidden political ambitions, and an increasingly divided civilization.\n\nYet despite everything surrounding him, he continued searching for something beyond the world he had inherited.\n\nHe wanted to change the future of the Umbrakiths. He simply did not yet know what that future should look like.\n\nThen he began wandering.\n\nLike Lunara, Zion would sometimes secretly leave the confines of his realm and travel through the vast unknown reaches of the celestial world. Away from the court, the expectations of his lineage, and the silent conflict surrounding his family, he could simply observe the world for himself.\n\nHe explored places beyond the territories familiar to the Umbrakiths. He encountered strange realms, ancient ruins, forgotten paths, and places untouched by the concerns of his civilization.\n\nAnd somewhere within those vast unknown realms, his path crossed with Lunara.\n\nShe was the eldest sister of the Solaraenian celestial family. He was the prince of the Umbrakiths.\n\nThey were supposed to be enemies.\n\nTheir civilizations had carried centuries of distrust, and neither side had any reason to believe that understanding could exist between them.\n\nYet when they first met, they did not see each other as representatives of opposing civilizations.\n\nThey were simply two wanderers who had secretly left the worlds they were expected to inherit.\n\nBoth carried responsibilities they did not fully understand. Both were searching for something beyond the lives that had already been chosen for them.\n\nAnd for the first time, Zion encountered someone who understood the loneliness hidden beneath his position.\n\nLunara did not see merely the Umbrakith prince. Zion did not see merely the Solaraenian heir.\n\nTheir encounters slowly became something neither of them had expected.\n\nThrough Lunara, Zion began to imagine that the divisions between their civilizations might not be as permanent as everyone believed.\n\nThe change he had spent years searching for suddenly began to take shape.\n\nPerhaps the Umbrakiths did not have to remain trapped by the hatred of the past. Perhaps the Solaraenians and Umbrakiths could exist without being defined by their ancient rivalry.\n\nBut their bond was forbidden.\n\nAnd when their relationship was eventually discovered, the fragile balance between the two celestial civilizations began to collapse.\n\nThe conflict that followed became known as the Eclipse War.\n\nAs the Celestial Realm descended into chaos, Zion found himself facing the greatest contradiction of his life.\n\nHe was a prince of the Umbrakiths. He was heir to an ancient lineage. He was one of the figures who had challenged the beliefs of his own civilization.\n\nAnd yet, when the war began, the person he chose to protect was the very person his people had been taught to oppose.\n\nLunara.\n\nTogether, they attempted to survive a conflict that had grown far beyond the two of them. They fought to protect those caught between the opposing sides and searched for a way to end the violence that had consumed their civilizations.\n\nBut the war eventually reached its tragic conclusion.\n\nZion appeared to fall while protecting Lunara.\n\nTo the surviving celestial civilizations, the Umbrakith prince was believed to have died during the final stages of the Eclipse War.\n\nHis apparent death became one of the defining tragedies of the conflict.\n\nFor Lunara, it became the moment that shattered what remained of her former life.\n\nGrief consumed her, and beneath the Blood Moon, the celestial heir became the SCARLET PHANTOM.\n\nBlessica was eventually forced to confront her sister and sacrificed herself to seal Lunara away, bringing the devastating conflict to an end.\n\nThe Eclipse War passed into history.\n\nThe Umbrakith civilization was scattered.\n\nThe Umbraxis lineage was believed to have lost its final descendant.\n\nAnd Zion Umbraxis became a name remembered among the dead.\n\nBut history does not always record the truth.\n\nThe story of the Shadowborne Prince did not truly end with the Eclipse War.\n\nSomewhere beyond the history known to LOTC, Zion's fate remains hidden.\n\nThe truth of what happened to him, why he survived, and what became of the last Umbraxis descendant remains a secret waiting to be uncovered."
+    },
+    "lunara": {
+      "name": "LUNARA",
+      "codename": "SCARLET PHANTOM",
+      "status": "active",
+      "race": "Celestial",
+      "gender": "Female",
+      "height": "7'1\" ft (216.2 cm)",
+      "homeland": "Solaraenian Realm",
+      "faction": "Former Solaraenian Kingdom",
+      "role": "Mage",
+      "occupation": "Sealed Entity",
+      "voiceover": "assets/audio/voiceovers/lunara_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Lover",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zion_icon.webp"
+        },
+        {
+          "name": "Eldest Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/blessica_icon.webp"
+        },
+        {
+          "name": "Youngest Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/darkness.webp"
+      ],
+      "likes": [
+        "Zion",
+        "Moonlit Nights",
+        "Ancient Magic",
+        "Roses"
+      ],
+      "dislikes": [
+        "Celestial Betrayal",
+        "War",
+        "Her Own Reflection"
+      ],
+      "weapons": [
+        "Bloodwoven Scythe"
+      ],
+      "stats": {
+        "HP": 1050,
+        "MP": 155,
+        "ATK": 65,
+        "Mpow": 160,
+        "DEF": 85,
+        "RES": 125,
+        "SPD": 105,
+        "EVA": 5,
+        "CritRate": 12
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/lunara_passive.webp",
+        "title": "Bloodbinding",
+        "description": "Blood magic restricts nearby enemies. Repeated use drains Lunara's vitality. Blood skills inflict Bloodbind, reducing enemy SPD by 5% for 2 turns, stacking up to 3 times. Every third Blood skill used costs 5% of Lunara's current HP.",
+        "type": "passive",
+        "effects": [
+          "DEBUFF",
+          "BUFF"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/lunara_skill_1.webp",
+        "title": "Skill 1: Bloody Thorns",
+        "description": "Summon blood thorns to root all enemies for 1 turn and deal 85% MPow Dark damage. Inflicts Bleeding for 2 turns.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "CONTROL"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/lunara_skill_2.webp",
+        "title": "Skill 2: Heartsplit",
+        "description": "Fire a celestial-void bolt at one enemy, dealing 150% MPow Dark damage. Cursed targets take 20% additional damage from Lunara's next spell.",
+        "type": "active",
+        "mpCost": 25,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "BUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/lunara_skill_3.webp",
+        "title": "Skill 3: Blood Eclipse",
+        "description": "Enter Scarlet Phantom Form for 3 turns, empowering Blood skills by 20%. Drain nearby enemies for 90% MPow Dark AoE damage and restore HP equal to 15% of damage dealt. Mark affected enemies.",
+        "type": "active",
+        "mpCost": 40,
+        "cooldown": 5,
+        "effects": [
+          "DMG",
+          "HEAL",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/lunara_skill_4.webp",
+        "title": "Ultimate: Crimson Requiem",
+        "description": "Unleash a devastating blood eclipse upon all enemies, dealing 200% MPow Dark damage. Marked enemies take an additional 25% damage. Restore HP equal to 20% of total damage dealt.",
+        "type": "active",
+        "mpCost": 55,
+        "cooldown": 6,
+        "effects": [
+          "DMG",
+          "DEBUFF",
+          "HEAL"
+        ]
+      },
+      "backstory": "Lunara, the eldest of the three celestial sisters, was born beneath the eternal light of Solarae and raised for one purpose above all others: duty. As the heir of the Solaraenian Goddess, she was expected to uphold the sacred order of the heavens, protect its traditions, and one day carry the weight of her people upon her shoulders. She was disciplined, devoted, and unwavering in her role. Where Liliana would one day look toward the mortal world with compassion, Lunara looked toward the heavens and the responsibilities entrusted to her.\n\nFor countless ages, she accepted the path laid before her. Until she met him.\n\nWithin the vast celestial realm, Lunara encountered Zion Umbraxis, the prince of the Umbrakiths—the ancient rivals of the Solaraenians. They met not as rulers of opposing peoples, but as two souls who had somehow crossed paths in a realm divided by centuries of distrust. In Zion, Lunara saw neither an enemy nor a shadow to fear. She saw someone who understood the loneliness hidden behind a crown. And to Zion, Lunara was more than the heir of Solarae. She was a light he had never expected to find.\n\nWhat began as an impossible meeting slowly became a forbidden love. For the first time, Lunara questioned the divisions she had spent her life accepting. Perhaps the ancient hatred between their peoples did not have to define them. Perhaps the boundaries between light and shadow were not as absolute as the heavens had taught them to believe.\n\nBut love, the most beautiful and dangerous force, would become her ruin.\n\nWhen their secret was discovered, the heavens trembled. Lunara was accused of betraying her divine bloodline and allowing herself to be influenced by the Umbrakiths. The daughter who had once been trusted to inherit the celestial order was suddenly viewed as a threat to it. Her pleas went unheard, and the bond she had chosen was judged as an unforgivable betrayal.\n\nThe revelation shattered the fragile peace between the Solaraenians and Umbrakiths. What followed became known throughout history as the Eclipse War—a conflict that consumed the Celestial Realm and brought centuries of hostility to their breaking point.\n\nYet even as the heavens descended into war, Lunara and Zion refused to become enemies. They stood together amid the chaos, desperately trying to stop the conflict between the peoples they were born to represent. They pleaded for peace, fought to protect those caught between them, and struggled against a fate that seemed determined to tear them apart.\n\nBut fate was cruel.\n\nIn the final moments of the war, a strike meant for Lunara found Zion instead. He fell protecting her, his final moments spent in the arms of the woman he had chosen above the hatred of their worlds.\n\nFor a moment, Lunara could not hear the war around her. The heavens seemed to fall silent. She held him close, staring at the face that had once made her question an eternity of duty.\n\nAnd then she whispered a single word.\n\n\"Zion...\"\n\nThe light above the Celestial Realm began to fade. The heavens darkened. The winds fell silent, and a crimson moon emerged where the stars once shone.\n\nSomething within Lunara broke.\n\nThe princess who had spent her existence serving the celestial order disappeared beneath a grief too immense to contain. Light gave way to shadow, sorrow became fury, and the heavens witnessed the birth of something they had never intended to create.\n\nShe was no longer simply Lunara, the celestial heir. She became the Scarlet Phantom—a figure born from love, loss, and a darkness awakened beneath the Blood Moon.\n\nThe Eclipse War ended not with triumph, but with silence. The ancient conflict had consumed both peoples, fractured the celestial realm, and left wounds that would echo far beyond the heavens.\n\nWhen Blessica finally confronted her sister, she did not see a monster. She saw Lunara—the sister she had sworn to protect. Knowing that nothing else could stop the darkness from spreading, Blessica made the ultimate sacrifice and sealed Lunara away, giving her own existence to save the sister she loved and prevent further destruction.\n\nThus, the Scarlet Phantom vanished from the world, imprisoned beneath the weight of her own grief.\n\nAnd Lunara remains sealed to this day, remembered by history as a fallen celestial, a tragic enemy, and the harbinger of the Blood Moon.\n\nBut beneath the legend, beneath the darkness and the centuries of hatred, there remains a forgotten truth.\n\nLunara was never born to become a monster.\n\nShe was an eldest sister who lived for duty. A celestial heir who dared to question the divisions of her world. A woman who found love where she was told there could only be hatred.\n\nAnd in the end, she lost the one person who made her believe that perhaps the heavens could be different.\n\nShe never wished for the throne. She never wished for power. She only wished to remain beside him.\n\nAnd that... was the one wish the heavens could never grant."
+    },
+    "blessica": {
+      "name": "BLESSICA",
+      "codename": "HIGH SAINT OF SOLARAE",
+      "status": "active",
+      "race": "Celestial",
+      "gender": "Female",
+      "height": "7'0\" ft (213.36 cm)",
+      "homeland": "Solaraenian Realm",
+      "faction": "Light Harbingers",
+      "role": "Guardian / Warrior / Healer",
+      "occupation": "Sentinel of Light",
+      "voiceover": "assets/audio/voiceovers/blessica_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Older Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/lunara_icon.webp"
+        },
+        {
+          "name": "Youngest Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/holy.webp"
+      ],
+      "likes": [
+        "Harmony",
+        "Balance",
+        "Judgement"
+      ],
+      "dislikes": [
+        "Bloodshed",
+        "Corruption",
+        "Secrets"
+      ],
+      "weapons": [
+        "Spear of Salvation"
+      ],
+      "stats": {
+        "HP": 1350,
+        "MP": 120,
+        "ATK": 100,
+        "Mpow": 115,
+        "DEF": 130,
+        "RES": 140,
+        "SPD": 85,
+        "EVA": 5,
+        "CritRate": 8
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/blessica_passive.webp",
+        "title": "Grace of Life",
+        "description": "At the end of each of Blessica's turns, heal the most injured ally for 4% of their max HP. The healing is increased to 8% when that ally is below 35% HP.",
+        "type": "passive",
+        "effects": [
+          "HEAL"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/blessica_skill_1.webp",
+        "title": "Skill 1: Celestial Aegis",
+        "description": "Grant one ally a shield equal to 18% of Blessica's MPow for 2 turns. When broken, the shield deals 40% MPow Radiant damage to the attacker.",
+        "type": "active",
+        "mpCost": 20,
+        "cooldown": 2,
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/blessica_skill_2.webp",
+        "title": "Skill 2: Lance of Dawn",
+        "description": "Deal 150% MPow Radiant damage to one enemy. Deal 20% bonus damage to enemies with Corruption.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 1,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/blessica_skill_3.webp",
+        "title": "Skill 3: Dawnbreaker Oath",
+        "description": "Create a 2-turn ward for the party: reduce incoming damage by 15% and restore 5% max HP to each ally at the start of their turn.",
+        "type": "active",
+        "mpCost": 35,
+        "cooldown": 4,
+        "effects": [
+          "BUFF",
+          "HEAL"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/blessica_skill_4.webp",
+        "title": "Ultimate: Final Benediction",
+        "description": "Restore 25% max HP to all allies and cleanse one debuff from each. Allies below 25% HP receive an additional shield equal to 10% max HP.",
+        "type": "active",
+        "mpCost": 55,
+        "cooldown": 6,
+        "effects": [
+          "HEAL",
+          "DEBUFF",
+          "SHIELD"
+        ]
+      },
+      "backstory": "Blessica was born as the second of three celestial sisters in the sacred realm of Solarae, following her elder sister Lunara and preceding their youngest sister, Liliana. From an early age, Blessica was regarded as a natural guardian of the celestial realm, possessing both formidable martial ability and a deep connection to divine light. While Lunara carried the expectations of an heir and Liliana was known for her gentle spirit, Blessica devoted herself to protecting her sisters and the celestial order they called home.\n\nAs tensions between the Solaraenians and Umbrakiths grew, Blessica remained caught between her duty to the celestial realm and her love for Lunara. When Lunara's forbidden relationship with Zion, prince of the Umbrakiths, was discovered, Blessica struggled to accept the punishment imposed upon her sister. She believed Lunara had made a grave choice, but never believed that she deserved to lose everything because of it.\n\nThe conflict eventually escalated into the Eclipse War, a devastating struggle within the Celestial Realm that would forever alter the history of both peoples. As the war consumed the heavens, Blessica fought to protect those caught in its path while desperately trying to reach Lunara before the darkness surrounding her became irreversible.\n\nWhen the war finally reached its tragic conclusion, Lunara had become overwhelmed by grief and the darkness that followed the loss of Zion. Knowing that her sister could no longer be reached through words alone, Blessica made the ultimate choice. She confronted Lunara and used her divine power to seal her sister away, preventing the darkness within her from spreading further.\n\nThe act came at a terrible cost. Blessica sacrificed herself to complete the seal, leaving behind the sisters she had spent her life protecting. Her final act was not one of hatred toward Lunara, but an act of love—a guardian choosing to save her sister and the world, even when doing so meant giving up her own existence.\n\nThough Blessica's presence eventually faded from the mortal world, her legacy endured throughout LOTC. To those who remember her, she was more than a celestial warrior. She was the guardian who stood between her sister and the darkness, and the one who gave everything so that another chance at peace could exist."
+    },
+    "liliana": {
+      "name": "LILIANA",
+      "codename": "BEACON OF LOTC",
+      "status": "active",
+      "race": "Fallen Celestial",
+      "gender": "Female",
+      "height": "5'11\" ft (180.3 cm)",
+      "homeland": "Magellion Empire",
+      "faction": "Light Harbingers",
+      "role": "Healer / Mage",
+      "occupation": "Empress of Magellion",
+      "voiceover": "assets/audio/voiceovers/liliana_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Older Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/lunara_icon.webp"
+        },
+        {
+          "name": "Eldest Sister",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/blessica_icon.webp"
+        },
+        {
+          "name": "Companion",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/feya_icon.webp"
+        },
+        {
+          "name": "Subordinate",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        },
+        {
+          "name": "Subordinate",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/zenyxia_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/floribeth_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/shelain_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/holy.webp",
+        "assets/images/character-presets/mastery-icons/lotc/frost.webp"
+      ],
+      "likes": [
+        "Harmony",
+        "Helping Others",
+        "Tea",
+        "Peace"
+      ],
+      "dislikes": [
+        "Needless Suffering",
+        "Corruption",
+        "War",
+        "Losing Faith"
+      ],
+      "weapons": [
+        "Staff of Solarae"
+      ],
+      "stats": {
+        "HP": 1150,
+        "MP": 165,
+        "ATK": 65,
+        "Mpow": 150,
+        "DEF": 95,
+        "RES": 135,
+        "SPD": 100,
+        "EVA": 5,
+        "CritRate": 8
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/liliana_passive.webp",
+        "title": "Lightweave",
+        "description": "At the end of each turn, cleanse one minor debuff from the ally with the lowest HP and restore 4% of their max HP. Undead and corrupted enemies near Liliana take 5% MPow Radiant damage.",
+        "type": "passive",
+        "effects": [
+          "HEAL",
+          "DEBUFF",
+          "DMG"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/liliana_skill_1.webp",
+        "title": "Skill : Frostguard Halo",
+        "description": "Shield one ally with divine frost equal to 18% of Liliana's MPow for 2 turns. Reduce damage taken by 15% and slow attackers by 10% SPD. When the shield breaks, freeze nearby enemies for 1 turn.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "BUFF",
+          "SHIELD",
+          "DEBUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/liliana_skill_2.webp",
+        "title": "Skill 1: Dawnburst",
+        "description": "Fire a piercing solar beam through enemies in a line, dealing 130% MPow Radiant damage and Blinding them for 1 turn.",
+        "type": "active",
+        "mpCost": 28,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/liliana_skill_3.webp",
+        "title": "Skill 2: Crystalight Benediction",
+        "description": "Invoke Crystalight to restore 22% max HP to all allies and cleanse one debuff from each. Allies below 30% HP receive an additional shield equal to 12% max HP for 2 turns.",
+        "type": "active",
+        "mpCost": 42,
+        "cooldown": 4,
+        "effects": [
+          "HEAL",
+          "DEBUFF",
+          "SHIELD"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/liliana_skill_4.webp",
+        "title": "Skill 3: Radiant Worldcleansing",
+        "description": "Unleash the cleansing power of Crystalight, dealing 180% MPow Radiant damage to all enemies and cleansing corruption from the battlefield. Restore 30% max HP to all allies and grant 15% damage reduction for 2 turns.",
+        "type": "active",
+        "mpCost": 65,
+        "cooldown": 7,
+        "effects": [
+          "DMG",
+          "HEAL",
+          "BUFF"
+        ]
+      },
+      "backstory": "Liliana, the Radiant Empress and Beacon of LOTC, is the youngest of three celestial sisters born within the sacred realm of Solarae. Alongside her elder sisters, Lunara and Blessica, she was raised among the Solaraenian celestials, a people entrusted with watching over the mortal world from beyond the heavens.\n\nUnlike her sisters, Liliana was deeply fascinated by LOTC and its people. She believed that the purpose of celestial power was not merely to watch over the world, but to preserve the lives and hopes within it. As LOTC descended into conflict, however, the celestials remained bound by ancient laws that forbade them from directly interfering in mortal affairs.\n\nWhen the world began to crumble beneath the weight of war, corruption, and destruction, Liliana could no longer remain in the heavens and simply watch.\n\nShe made a choice that would forever change her existence.\n\nLiliana descended from Solarae and entered the mortal world, abandoning her place among the celestials so that she could personally help save LOTC. Her descent became known as the Celestial Fall—not a fall caused by corruption or disgrace, but a sacrifice born from compassion.\n\nBy choosing the mortal world, Liliana lost much of her celestial nature. Her divine wings faded, her connection to Solarae weakened, and she became bound to the world she had chosen to protect. Yet the light within her remained.\n\nHer sisters followed different paths. Lunara became increasingly distant from the celestial realm after falling in love with Zion, the prince of the Umbrakith, ultimately becoming entangled in the conflict between their peoples.\n\nBlessica remained a devoted guardian, protecting her sisters and the people of LOTC even as the ancient conflicts surrounding them grew increasingly dangerous.\n\nLiliana, meanwhile, chose neither isolation nor vengeance.\n\nShe chose LOTC.\n\nDuring the final devastation of the Great War, Lunara was consumed by darkness and became a threat to everything the sisters had once sworn to protect. Blessica confronted her corrupted sister and, with the aid of the Solaraenian elders and loyal warriors, invoked a forbidden seal to contain Lunara.\n\nThe sealing came at a terrible cost.\n\nAs Blessica's strength faded and her celestial form began to disappear, Liliana stood beside her sister. Blessica entrusted the future of their people to Liliana, believing that the youngest sister who had once fallen from the heavens could become the light that guided LOTC forward.\n\nBlessica then ascended in a burst of radiant light, leaving Liliana to face the ruined world alone.\n\nBut Liliana refused to let LOTC remain broken.\n\nDrawing upon the last remnants of her celestial power, she summoned a great radiance that spread across the devastated land. From that light emerged a mysterious crystal of immense power—the first manifestation of what would eventually become known as the Crystalight.\n\nThe Crystalight became a symbol of renewal and protection. Through its power, Liliana established the foundations of the Magellion Empire upon sacred ground and created a sanctuary where people from different races and nations could rebuild their lives together.\n\nAs the years passed, Liliana transformed from a fallen celestial into a mortal ruler who understood both the heavens and the world beneath them. Rather than seeking to restore the old order, she sought to create something new.\n\nShe called upon the surviving leaders of LOTC and proposed a Grand Council, hoping to end the cycle of hatred that had consumed generations. From this vision came the Light Harbingers, an order composed of individuals from different races and realms who pledged themselves not to a single crown, but to the protection and preservation of LOTC.\n\nLiliana eventually became known throughout the world as the Beacon of LOTC.\n\nTo some, she is an Empress.\n\nTo others, she is a fallen celestial.\n\nBut to those who know her story, Liliana is something more:\n\nShe is the sister who descended from the heavens when the world was falling apart—and chose to remain among its people.\n\nAnd even now, beneath her serene smile and gentle demeanor, Liliana senses that the darkness which once threatened LOTC may not have disappeared forever."
+    },
+    "zenyxia": {
+      "name": "ZENYXIA",
+      "codename": "PRISMATIC SORCERESS",
+      "status": "active",
+      "race": "Snow Elf",
+      "gender": "Female",
+      "height": "4'11\" ft (150.0 cm)",
+      "homeland": "Magellion Empire",
+      "faction": "Light Harbingers",
+      "role": "Mage",
+      "occupation": "Archivist",
+      "voiceover": "assets/audio/voiceovers/zenyxia_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Former Master",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/hexxana_icon.webp"
+        },
+        {
+          "name": "Ruler",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        },
+        {
+          "name": "Senior",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/feya_icon.webp"
+        },
+        {
+          "name": "Senior",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/fire.webp",
+        "assets/images/character-presets/mastery-icons/lotc/water.webp",
+        "assets/images/character-presets/mastery-icons/lotc/air.webp",
+        "assets/images/character-presets/mastery-icons/lotc/earth.webp"
+      ],
+      "likes": [
+        "Magic",
+        "Riddles & Secrets",
+        "Grimoires"
+      ],
+      "dislikes": [
+        "Solitude",
+        "Corruption",
+        "Arrogance"
+      ],
+      "weapons": [
+        "Starflare Orb"
+      ],
+      "stats": {
+        "HP": 900,
+        "MP": 180,
+        "ATK": 60,
+        "Mpow": 170,
+        "DEF": 75,
+        "RES": 130,
+        "SPD": 110,
+        "EVA": 5,
+        "CritRate": 12
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_passive.webp",
+        "title": "Elemental Attunement",
+        "description": "At the start of battle, choose Fire, Water, Air, or Earth. Zenyxia gains 10% damage with the chosen element and 10% resistance to it. Her elemental knowledge allows her damaging skills to deal 15% bonus damage against an enemy's elemental weakness.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_skill_1.webp",
+        "title": "Skill 1: Prismatic Bolt",
+        "description": "Launch a concentrated elemental projectile, dealing 120% MPow damage. Its element adapts to Zenyxia's current Elemental Attunement.",
+        "type": "active",
+        "mpCost": 18,
+        "cooldown": 1,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_skill_2.webp",
+        "title": "Skill 2: Elemental Convergence",
+        "description": "Combine two elemental forces into a devastating attack, dealing 150% MPow damage to one enemy and 70% damage to adjacent enemies. The secondary element inflicts an additional elemental effect.",
+        "type": "active",
+        "mpCost": 32,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_skill_3.webp",
+        "title": "Skill 3: Arcane Transmutation",
+        "description": "Change Elemental Attunement immediately and gain 20% MPow for 2 turns. Zenyxia's next elemental skill ignores 15% of enemy RES.",
+        "type": "active",
+        "mpCost": 25,
+        "cooldown": 3,
+        "effects": [
+          "BUFF",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_skill_4.webp",
+        "title": "Ultimate: Prismatic Cataclysm",
+        "description": "Unleash all six elemental forces in a spectacular magical convergence, dealing 220% MPow damage to all enemies. Each enemy is struck by an element they are weak against, if applicable.",
+        "type": "active",
+        "mpCost": 65,
+        "cooldown": 6,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "backstory": "Zenyxia was born in the aftermath of the Great War of LOTC, in an age of rebuilding and lingering darkness. She never knew her true parents, growing up as an orphan under the care of the Starlight Haven. While running errands for the caretakers, she found herself mesmerized by the sights of mages casting spells in the streets, children learning minor magic tricks, and scholars debating arcane secrets. From that moment, a spark ignited in her heart, a longing to wield magic of her own.\n\nYears later, she was adopted by an elderly herbalist who lived alone in a modest cottage on the outskirts of the Magellion Empire's capital. Those days were simple and filled with quiet joys: tending gardens, collecting rare herbs, and reading by candlelight. The old woman loved zenyxia like family, teaching her about healing plants and the delicate balance of life in nature. But time is cruel. When zenyxia was still young, her adoptive mother passed away, leaving her alone once more.\n\nDetermined to survive and pursue her dream, zenyxia worked odd jobs in the city while secretly teaching herself the basics of magic from discarded scrolls and glimpses of mages at work. Her life changed forever one evening while gathering herbs near her cottage. She was ambushed by a pack of corrupted beasts, vicious and warped by dark magic. Despite fighting back with every ounce of courage, she was nearly overrun. Just as she thought her end had come, a towering woman in a black cloak and wide witch hat appeared from the darkness. With a single gesture, the stranger unleashed searing black-violet flames that didn't explode outward, but instead collapsed inward, devouring the beasts entirely.\n\nAwed and desperate, zenyxia begged the woman to teach her magic. The mysterious figure hesitated, scrutinizing the determination in zenyxia's eyes. Then she nodded silently. That woman was none other than Hexxana, the Lone Wanderer herself.\n\nUnder Hexxana's tutelage, zenyxia blossomed. She trained for years in the arts of arcane magic, learning not only spells but survival, discipline, and the secrets of the world. Eventually, zenyxia asked permission to venture out on her own. Hexxana agreed, proud of her pupil's resolve.\n\nSo zenyxia set out alone to chase the adventures she once only dreamed of. She traversed LOTC from the vast halls of Magellion to the serene groves of Luminwood expanse, the veiled mists of Hidden Mist Valley, the sunlit shores of the Azurean Floating Isle, and countless forgotten ruins and perilous dungeons. She fought corrupted creatures, aided villages beset by trouble, crossed paths with strangers both kind and cruel, and forged fleeting friendships with travelers and adventurers. Few dared to explore as relentlessly as she did, even Hexxana herself confessed to never setting foot in some of the places zenyxia visited.\n\nEventually, zenyxia felt a new calling, to bring her talents to a higher purpose. She pledged herself to the Light Harbingers, determined to stand alongside Liliana and the others to protect LOTC from the darkness that still linger."
+    },
+    "arzhelune": {
+      "name": "ARZHELUNE VINDEL",
+      "codename": "WATCHER OF THE BLOOM",
+      "status": "active",
+      "race": "High Elf",
+      "gender": "Male",
+      "height": "5'11\" ft (180.3 cm)",
+      "homeland": "Springvale Capital",
+      "faction": "Bloomforge Order",
+      "role": "Marksman",
+      "occupation": "Bloomforge General",
+      "voiceover": "assets/audio/voiceovers/arzhelune_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Ruler",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/floribeth_icon.webp"
+        },
+        {
+          "name": "Acquaintance",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/ren_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/flora.webp"
+      ],
+      "likes": [
+        "Peace",
+        "Archery",
+        "Nature",
+        "Poetry"
+      ],
+      "dislikes": [
+        "Corruption",
+        "Senseless War",
+        "Burned Forests",
+        "Arrogance"
+      ],
+      "weapons": [
+        "Whispering Bow"
+      ],
+      "stats": {
+        "HP": 1000,
+        "MP": 100,
+        "ATK": 140,
+        "Mpow": 80,
+        "DEF": 80,
+        "RES": 90,
+        "SPD": 120,
+        "EVA": 5,
+        "CritRate": 18
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_passive.webp",
+        "title": "Watcher's Aim",
+        "description": "If Arzhelune does not use a damaging skill on his turn, gain Focus. His next damaging skill consumes Focus to gain 20% critical rate. Maximum 1 Focus stack.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_skill_1.webp",
+        "title": "Skill 1: Thornshot",
+        "description": "Fire a precise Nature-infused arrow at one enemy, dealing 125% ATK Nature damage. If Arzhelune has Focus, this attack gains its critical rate bonus.",
+        "type": "active",
+        "mpCost": 15,
+        "cooldown": 1,
+        "effects": [
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_skill_2.webp",
+        "title": "Skill 2: Piercing Volley",
+        "description": "Fire a piercing arrow through enemies in a line, dealing 110% ATK physical damage. Targets hit suffer 10% reduced DEF for 2 turns.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_skill_3.webp",
+        "title": "Skill 3: Bloom's Mark",
+        "description": "Mark one enemy for 2 turns, reducing their accuracy by 20%. Arzhelune's attacks against the marked target gain 15% critical damage.",
+        "type": "active",
+        "mpCost": 26,
+        "cooldown": 2,
+        "effects": [
+          "BUFF",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_skill_4.webp",
+        "title": "Ultimate: Wildroot Trap",
+        "description": "Set a trap for 2 turns. The first enemy action triggers it, dealing 120% ATK Nature damage and applying Root for 1 turn.",
+        "type": "active",
+        "mpCost": 30,
+        "cooldown": 3,
+        "effects": [
+          "DMG",
+          "CONTROL"
+        ]
+      },
+      "backstory": "Arzhelune was just a child when the Great War of LOTC erupted. During the brutal siege of the Luminwood Expanse by the Abyssal Order, a rogue faction of the Umbrakith, his parents, both skilled defenders, fell while protecting their homeland.\n\nOrphaned and alone, Arzhelune survived in the wilds of Elderhaven, sustained only by instinct and an unyielding will to live. Even as a youth, he demonstrated exceptional skill with the bow, swift, focused, and precise, much like his father before him.\n\nOne day, while patrolling the forest outskirts, Floribeth, Warden of the Bloom, noticed the boy practicing with makeshift arrows. She recognized in him the rare harmony between nature and discipline.\n\nMoved by his determination, she took him under her wing. Under her mentorship, Arzhelune was trained in the ancient art of nature-bound archery and Bloomforge discipline.\n\nYears passed. Through perseverance and growth, Arzhelune rose through the ranks and earned the title of Elite Guardian of the Bloom. Now he stands as one of Luminwood's finest marksmen, a silent sentinel watching over the sacred groves, vowing to protect what his parents once died defending.\n\nThey say his arrows strike before the wind whispers. And when darkness fall upon the forest… Arzhelune is already watching."
+    },
+    "floribeth": {
+      "name": "FLORIBETH ELDEBLOSSOM",
+      "codename": "HEARTROOT KEEPER",
+      "status": "active",
+      "race": "High Elf",
+      "gender": "Female",
+      "height": "6'0\" ft (182.8 cm)",
+      "homeland": "Luminwood Expanse",
+      "faction": "Bloomforge Order",
+      "role": "Healer / Guardian",
+      "occupation": "Sovereign of Luminwood",
+      "voiceover": "assets/audio/voiceovers/floribeth_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Companion",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/arzhelune_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/shelain_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/flora.webp",
+        "assets/images/character-presets/mastery-icons/lotc/earth.webp"
+      ],
+      "likes": [
+        "Harmony",
+        "Ancient Lore",
+        "Elven Traditions",
+        "Nature"
+      ],
+      "dislikes": [
+        "Corruption",
+        "Senseless War",
+        "Burned Forests",
+        "Arrogance"
+      ],
+      "weapons": [
+        "Bloomforge Staff"
+      ],
+      "stats": {
+        "HP": 1450,
+        "MP": 150,
+        "ATK": 55,
+        "Mpow": 125,
+        "DEF": 125,
+        "RES": 135,
+        "SPD": 65,
+        "EVA": 5,
+        "CritRate": 5
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/floribeth_passive.webp",
+        "title": "HEARTROOT Veil",
+        "description": "At the start of each round, the ally with the lowest HP receives a shield equal to 4% of Floribeth's max HP.",
+        "type": "passive",
+        "effects": [
+          "SHIELD",
+          "BUFF"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/floribeth_skill_1.webp",
+        "title": "Skill 1: Thornwall",
+        "description": "Grant all allies a shield equal to 10% of Floribeth's max HP for 2 turns. Enemies that use melee attacks while the ward is active take 35% MPow Nature damage.",
+        "type": "active",
+        "mpCost": 22,
+        "cooldown": 2,
+        "effects": [
+          "SHIELD",
+          "DMG"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/floribeth_skill_2.webp",
+        "title": "Skill 2: Elder Treant",
+        "description": "Summon an Elder Treant for 2 turns. It draws enemy single-target attacks and deals 65% MPow Nature damage to a random enemy at the end of each round.",
+        "type": "active",
+        "mpCost": 32,
+        "cooldown": 4,
+        "effects": [
+          "DMG",
+          "CONTROL"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/floribeth_skill_3.webp",
+        "title": "Skill 3: Sanctuary Bloom",
+        "description": "Create a 2-turn sanctuary that restores 7% max HP to allies at the start of their turns and grants 10% RES.",
+        "type": "active",
+        "mpCost": 35,
+        "cooldown": 3,
+        "effects": [
+          "HEAL",
+          "BUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/floribeth_skill_4.webp",
+        "title": "Ultimate: Blooming Ascension",
+        "description": "Restore 20% max HP to all allies and grant Regeneration for 2 turns. Floribeth's healing is increased by 25% for 2 turns.",
+        "type": "active",
+        "mpCost": 55,
+        "cooldown": 6,
+        "effects": [
+          "HEAL",
+          "BUFF"
+        ]
+      },
+      "backstory": "Floribeth, guardian of nature and master of floramancy and earth, once ruled over the vast and vibrant Luminwood Expanse, a realm where flora and fauna danced in perfect harmony.\n\nOnce an elite of the ancient order led by Princess Lunara, Floribeth eventually stepped away from her former ties, seeking a deeper purpose. With a heart rooted in healing and preservation, she founded her own faction: the Bloomforge Order, sworn to protect the Bloom Tree, the sacred heart of LOTC, whose roots stretch through generations of time.\n\nHer homeland was once a breathtaking tapestry of lush valleys, mystical groves, and ancient whispering trees. Home to elves, spiritfolk, and rare creatures, Luminwood was a paradise, wild, diverse, and deeply connected to the world's natural soul.\n\nBut after the devastation of the Great War, past conflicts arouse once more between dark elve and high elve's, the land was wounded and divided. Corruption seeped into its roots. Its spirit dimmed. Its beauty scarred.\n\nFloribeth did not waver.\n\nHer mission became clear: to restore Luminwood to its former glory and defend it from any force that dared threaten its sacred balance.\n\nBut peace was fleeting.\n\nNot long after the war's end, corruption crept through the Elderhaven Wilds…twisted magic poisoning the land, warping creatures, and draining life from the soil. The source was unknown. The threat, undeniable.\n\nFloribeth acted swiftly. She reinforced Luminwood's borders, empowered her Bloomforge Guardians, and sent urgent warnings to the Light Harbingers.\n\nHer call was not in vain.\n\nOne fateful night, under a moon veiled in mist, a darky faction launched a full-scale assault on the Luminwood Expanse. But Floribeth, ever the strategist, was ready. Alongside her trusted companion Arzhelune, she activated an ancient Solaraenian portal beneath the Bloom Tree.\n\nLiliana and her forces arrived through the shimmering gate, answering the call. The battle raged for hours beneath a canopy of burning leaves and flickering starlight. Though the bloodshed was great, the defenders emerged victorious, with fewer casualties than feared.\n\nBut Floribeth did not celebrate. She knew this was only the beginning.\n\nShe returned to Springvale, capital of the Luminwood Expanse, and began its transformation into a fortified sanctuary. With the unwavering support of her allies, she now prepares not just to defend... but to reclaim what was once pure.\n\nFor as long as she breathes, Floribeth will stand as the Heartroot Keeper, a shield between corruption and creation."
+    },
+    "shelain": {
+      "name": "SHELAIN AZURE",
+      "codename": "TRIDENT BEARER OF AZURE",
+      "status": "active",
+      "race": "Siren",
+      "gender": "Female",
+      "height": "6'0\" ft (182.8 cm)",
+      "homeland": "Azurean Sea",
+      "faction": "Tidecaller's Covenant",
+      "role": "Mage / Warrior",
+      "occupation": "Sovereign of Azurean Sea",
+      "voiceover": "assets/audio/voiceovers/shelain_voiceover.m4a",
+      "relationshipData": [
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/liliana_icon.webp"
+        },
+        {
+          "name": "Ally",
+          "icon": "assets/images/character-presets/relationship-icons/lotc/floribeth_icon.webp"
+        }
+      ],
+      "masterImages": [
+        "assets/images/character-presets/mastery-icons/lotc/water.webp",
+        "assets/images/character-presets/mastery-icons/lotc/lightning.webp"
+      ],
+      "likes": [
+        "Ocean Waves",
+        "Singing",
+        "Coral Reefs",
+        "Mysteries of the Deep"
+      ],
+      "dislikes": [
+        "Pollution",
+        "Drought",
+        "War",
+        "Naga & Abyssal Order"
+      ],
+      "weapons": [
+        "Trident of Azure"
+      ],
+      "stats": {
+        "HP": 1200,
+        "MP": 120,
+        "ATK": 115,
+        "Mpow": 125,
+        "DEF": 105,
+        "RES": 110,
+        "SPD": 100,
+        "EVA": 5,
+        "CritRate": 10
+      },
+      "passiveSkill": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/shelain_passive.webp",
+        "title": "Sovereign of the Tides",
+        "description": "Whenever Shelain uses a Water skill, gain 1 Tide stack. At 2 stacks, her next Lightning skill deals 15% bonus damage and applies Shock for 1 turn; then stacks reset.",
+        "type": "passive",
+        "effects": [
+          "BUFF",
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill1": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/shelain_skill_1.webp",
+        "title": "Skill : Tidal Dash",
+        "description": "Deal 125% ATK Water damage to one enemy and gain 10% DEF for 1 turn.",
+        "type": "active",
+        "mpCost": 18,
+        "cooldown": 1,
+        "effects": [
+          "DMG",
+          "BUFF"
+        ]
+      },
+      "skill2": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/shelain_skill_2.webp",
+        "title": "Skill : Deep Pierce",
+        "description": "Throw a water-forged harpoon that pierces enemies and reduces their DEF.",
+        "type": "active",
+        "mpCost": 24,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "skill3": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/shelain_skill_3.webp",
+        "title": "Skill : Tempest Chain",
+        "description": "Deal 110% MPow Lightning damage to one enemy and 65% damage to up to two additional enemies. Apply Shock for 1 turn.",
+        "type": "active",
+        "mpCost": 30,
+        "cooldown": 2,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "ultimate": {
+        "icon": "assets/images/character-presets/skill-icons/lotc/shelain_skill_4.webp",
+        "title": "Skill : Ocean's Wrath",
+        "description": "Deal 150% MPow Water damage to all enemies and apply Slow for 2 turns. Enemies already Shocked take 20% bonus damage.",
+        "type": "active",
+        "mpCost": 48,
+        "cooldown": 5,
+        "effects": [
+          "DMG",
+          "DEBUFF"
+        ]
+      },
+      "backstory": "Shelain, graceful queen of the Sea, once lived in peace beneath the azure waves of the Azurean Sea, homeland of the sirens. There, aquatic life thrived, and her people swam freely, guided by the traditions of the Tidecaller's Covenant, a neutral and ancient oceanic faction.\n\nBut neutrality was not enough to shield them from the chaos of the Great War of LOTC. One dark tide, their realm was attacked by a joint force led by the Nagas, a draconic, warlike cousin race of the sirens and allies of the Abyssal Order. Their aim: to overthrow King Azure, Shelain's beloved husband.\n\nShelain had urged him to request aid from the Magellion Empire, but King Azure believed they could repel the enemy alone. His pride cost them dearly. During the battle, both the king and their only son fell. One by one, the defenders were overwhelmed.\n\nWith her home in flames beneath the sea and her forces dwindling, Shelain activated the Ancient Solaraenian Portal, a sacred relic guarded for generations. Through it came Empress Liliana and her Light Harbingers. Together, they drove back the invaders. But the cost was already too great.\n\nThe once-vibrant reefs were corrupted. The waters, tainted. Liliana's magic helped cleanse the land, but the damage could not be fully undone.\n\nShelain blamed herself for not acting sooner. For trusting peace. For hesitating.\n\nNow, with her crown heavy and her heart scarred, she stands beside the Magellion Empire as a proud ally. Determined to rebuild the ocean's serenity and safeguard her people, she has vowed vengeance against the Nagas and the Abyssal Order.\n\nShe fights not only as a queen, but as a mother, a guardian, and a tide that will never be silenced again."
+    }
+  },
+  "statDescriptions": {
+    "combatStats": {
+      "title": "Combat Stats Information",
+      "items": [
+        {
+          "label": "HP",
+          "description": "Represents a character's survivability. When HP reaches zero, the character becomes incapacitated."
+        },
+        {
+          "label": "MP",
+          "description": "A resource consumed when using active skills. MP regenerates at the start of each character's turn."
+        },
+        {
+          "label": "ATK",
+          "description": "Determines the character's physical attack power and contributes to physical damage calculations."
+        },
+        {
+          "label": "MPow",
+          "description": "Determines the base damage power of mastery-based attacks and abilities."
+        },
+        {
+          "label": "DEF",
+          "description": "Reduces incoming physical damage. Higher DEF improves resistance against conventional attacks."
+        },
+        {
+          "label": "RES",
+          "description": "Reduces incoming mastery-based damage. Higher RES improves resistance against specialized combat abilities."
+        },
+        {
+          "label": "SPD",
+          "description": "Determines how quickly a character becomes ready to act. Higher SPD generally allows more frequent actions."
+        },
+        {
+          "label": "CritRate",
+          "description": "Represents the percentage chance of triggering a critical hit, which increases attack damage."
+        },
+        {
+          "label": "EVA",
+          "description": "Represents the percentage chance of avoiding eligible enemy attacks. Its effectiveness depends on the attack's evasion-check behavior."
+        }
+      ]
+    },
+    "mastery": {
+      "title": "Mastery Information",
+      "items": [
+        {
+          "label": "Mastery",
+          "description": "Identifies a character's primary mastery, determining their associated damage category and specialization."
+        },
+        {
+          "label": "Damage Type",
+          "description": "Determines the stat used for damage calculation (e.g., Mpow for magic, ATK for physical/hybrid)."
+        },
+        {
+          "label": "Status Effect",
+          "description": "The default status effect applied by mastery-based attacks (e.g., Poison for Toxic, Burn for Thermal)."
+        },
+        {
+          "label": "Mastery Bonus",
+          "description": "Increases damage dealt with the specified mastery by a percentage."
+        },
+        {
+          "label": "Mastery Resistance",
+          "description": "Reduces incoming damage from the specified mastery by a percentage."
+        },
+        {
+          "label": "Special Interaction",
+          "description": "Unique mechanical behaviors (e.g., Shield Break for Energy, DoT Amplification for Nuclear)."
+        }
+      ]
+    }
+  }
+}

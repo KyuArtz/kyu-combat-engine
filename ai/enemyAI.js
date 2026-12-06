@@ -1,4 +1,5 @@
 const { enemyTarget } = require("./targeting");
+const { emitCombatEvent } = require("../core/combatEvents");
 const { findByViewId, viewIdOf } = require("../core/turnView");
 
 function validatePolicy(policy) {
@@ -36,8 +37,9 @@ function validatePolicy(policy) {
 }
 
 function createEnemyAI(context) {
-  const { basicAttack, state, random = Math.random, skills = {}, policies = {}, ready } = context;
+  const { basicAttack, state, random = Math.random, skills = {}, policies = {}, ready, events } = context;
   for (const policy of Object.values(policies)) validatePolicy(policy);
+  const targetMemory = { recent: [] };
   const actorSkills = (actor) => skills[actor.skillSet] || [];
   const findSkill = (actor, key) => actorSkills(actor).find((skill) => skill.key === key);
   const enemySkillReady = (actor, key) => {
@@ -86,8 +88,11 @@ function createEnemyAI(context) {
 
   // Policy rules are data; this evaluator only implements the reusable condition/action vocabulary.
   function decide(actor) {
-    const target = enemyTarget(state, actor, context.alive);
+    const target = enemyTarget(state, actor, context.alive, random, targetMemory);
     if (!target) return { type: "pass" };
+    if (events?.emit && targetMemory.lastExplain) {
+      emitCombatEvent(events, "EnemyTargetChosen", { actorId: actor.id, targetId: target.id, round: state.round, ...targetMemory.lastExplain });
+    }
     const targetId = viewIdOf(state, target);
     const policy = policies[actor.aiPolicy || "basicOnly"] || policies.basicOnly;
     if (!policy) throw new Error(`No enemy AI policy registered for "${actor.aiPolicy}".`);

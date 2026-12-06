@@ -1,0 +1,35 @@
+"use strict";
+
+const lotc = require("../lotc");
+const source = lotc.source;
+const roster = source.rosters[lotc.ROSTER_KEY];
+
+function listCharacters() {
+  return roster.map((entry) => {
+    const character = source.charactersInfo[entry.id] || {};
+    return {
+      id: entry.id,
+      name: character.name || entry.displayName,
+      faction: character.faction || entry.faction,
+      role: character.role || (entry.roles || []).join(" / "),
+      codename: character.codename || entry.subtitle,
+      stats: character.stats || {},
+      portrait: source.backgrounds[entry.id]?.portrait || null,
+      profile: entry.profile || null,
+      subtitle: entry.subtitle || null,
+    };
+  });
+}
+
+
+module.exports = {
+  id: "lotc",
+  name: "LOTC",
+  description: "Fantasy character content profile",
+  listCharacters,
+  characterIds: lotc.lotcCharacterIds,
+  createActor: lotc.createLotcActor,
+  createBattle: lotc.createLotcBattle,
+  skillSets: lotc.skillSets,
+  source,
+};

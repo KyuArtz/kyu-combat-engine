@@ -53,6 +53,8 @@ function createBattle({
   onEncounterComplete = () => {},
   // Optional additional effect handlers; registered once alongside the built-in systems handlers.
   effectHandlers = {},
+  passiveHandlers = {},
+  summonHandlers = {},
   lifecycleHandlers = {},
   maxTurns = Infinity,
   content: contentOverrides = {},
@@ -144,7 +146,9 @@ function createBattle({
   const context = {
     state,
     statSet,
-    effectHandlers,
+    effectHandlers: {},
+    passiveHandlers: {},
+    summonHandlers: {},
     lifecycleHandlers,
     ask,
     output,
@@ -170,6 +174,9 @@ function createBattle({
     tickStatuses: trackedTickStatuses,
     adjustCR: readinessScheduler.adjustCR,
   };
+  context.effectHandlers = typeof effectHandlers === "function" ? effectHandlers(context) : effectHandlers;
+  context.passiveHandlers = typeof passiveHandlers === "function" ? passiveHandlers(context) : passiveHandlers;
+  context.summonHandlers = typeof summonHandlers === "function" ? summonHandlers(context) : summonHandlers;
   skillSet = content.createSkills(context);
   const { skills, enemySkills, summonTurn } = skillSet;
   summonDestroyed = skillSet.summonDestroyed;

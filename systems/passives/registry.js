@@ -3,7 +3,7 @@
 const pct = (value, percent) => Math.floor((value * percent) / 100);
 
 const SUPPORTED_PASSIVE_EVENTS = Object.freeze([
-  "battleStart", "turnStart", "turnEnd", "damageTaken", "damageDealt", "evade", "skillUsed", "summonDestroyed",
+  "battleStart", "turnStart", "turnEnd", "damageTaken", "damageDealt", "evade", "skillUsed", "summonDestroyed", "roundStart", "unitDefeated",
 ]);
 
 
@@ -76,6 +76,14 @@ function createPassiveRegistry(context) {
       for (const statusId of subscription.statusIds || []) delete actor.statuses[statusId];
     },
   };
+
+  // Separate content packs may contribute passive handlers without editing the
+  // engine's built-in registry or changing the default character roster.
+  for (const [name, handler] of Object.entries(context.passiveHandlers || {})) {
+    if (handlers[name]) throw new Error(`Passive handler "${name}" is already registered`);
+    if (typeof handler !== "function") throw new TypeError(`Passive handler "${name}" must be a function`);
+    handlers[name] = handler;
+  }
 
   function dispatch(actor, eventName, payload = {}) {
     const subscriptions = actor?.passive?.events?.[eventName] || [];

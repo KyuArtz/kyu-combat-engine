@@ -1,6 +1,6 @@
 # Architecture
 
-Short map of the engine as it stands in this clean baseline.
+Short map of the engine and its registered content profiles.
 
 ## Layers
 
@@ -24,7 +24,7 @@ Short map of the engine as it stands in this clean baseline.
 - **Formation** (`systems/formation.js`) manages active slots, the reserve queue, deployment
   on defeat, and win/loss detection.
 - **Events**: `core/combatEvents.js` and `core/eventBus.js` emit typed events (optionally
-  recorded) alongside the readable log from `ui/battleLog.js`.
+  recorded) alongside the readable log from `core/battleLog.js`.
 - **Determinism**: all randomness flows through `core/rng.js`; the same seed and decisions
   replay the same battle.
 
@@ -41,6 +41,11 @@ The engine never branches on character ids. Content enters through registries:
 
 All registries accept `register(id, definition)` at runtime (`core/registry.js`);
 factions use `registerFaction()`.
+
+The LOTC and FOD content profiles are registered in `content/profiles/index.js` (LOTC
+first, FOD second). Their adapters expose profile-specific rosters, actor factories and
+battle factories. `content/shared/runtime.js` contains effect, passive and summon handlers
+shared by the profile skill runtimes.
 
 | Registry | File |
 |---|---|

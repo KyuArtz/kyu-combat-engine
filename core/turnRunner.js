@@ -56,6 +56,10 @@ function createTurnRunner({
       }
 
       case "skill": {
+        if (actor.statuses?.silence) {
+          say(`${actor.name} is silenced and cannot use active skills.`);
+          return false;
+        }
         const skill = (skills[actor.skillSet || actor.id] || []).find((candidate) => candidate.key === decision.skillKey);
         if (!skill) return false;
         const target = decision.targetId === undefined ? undefined : findByViewId(state, decision.targetId);
@@ -103,6 +107,11 @@ function createTurnRunner({
     const kind = controllerKindOf(actor);
     if (!kind) return;
     const controller = resolved[kind];
+    const hardControl = Object.values(actor.statuses || {}).find((status) => status.skipTurn === true);
+    if (hardControl) {
+      say(`${actor.name} is unable to act this turn.`);
+      return;
+    }
     // Reserves are never attacked, so this is normally a no-op; it keeps the party
     // lists tidy before the player sees or chooses from them.
     if (kind === "player") formation.removeIncapacitatedReserves(state.party);

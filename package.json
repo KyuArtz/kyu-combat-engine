@@ -1,8 +1,8 @@
 {
-  "name": "fod-combat-engine",
-  "version": "0.1.7",
+  "name": "kyu-combat-engine",
+  "version": "0.1.8",
   "private": true,
-  "description": "Clean Node.js turn-based combat engine with deterministic stress testing, balance analytics and mastery damage identities, injectable content loaders, configurable named sides and extensible stat sets",
+  "description": "Profile-driven neutral turn-based combat engine and analysis lab with deterministic batch simulation, scenario building, composition and statistical analysis.",
   "main": "index.js",
   "type": "commonjs",
   "engines": {
@@ -12,6 +12,17 @@
     "start": "node index.js",
     "test": "node --test",
     "stress": "node simulator/cli.js",
-    "compare": "node simulator/compare.js"
+    "compare": "node simulator/compare.js",
+    "lotc": "node content/lotc/launch.js",
+    "combatlab:web": "node ui/web/server.js",
+    "lotc:web": "node ui/web/server.js",
+    "fod:web": "COMBATLAB_PROFILE=fod node ui/web/server.js",
+    "replay": "node simulator/replayCli.js",
+    "benchmark": "node simulator/benchmarkCli.js",
+    "validate:profiles": "node simulator/profileValidationCli.js",
+    "portraits": "node scripts/portraits.js",
+    "experiment": "node simulator/experimentCli.js",
+    "verify": "node scripts/verify.js",
+    "check:syntax": "node scripts/verify.js --syntax-only"
   }
 }
