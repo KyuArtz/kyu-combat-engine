@@ -1091,6 +1091,16 @@ main {
 .float-number.heal {
   color: #9fe0a9;
 }
+.float-number.absorb {
+  color: #7fc4ff;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.unit-portrait.shield-hit {
+  box-shadow:
+    0 0 0 2px #5fb8ff,
+    0 0 20px #5fb8ff;
+}
 .unit-portrait.impact {
   animation: hit-shake 0.42s ease-out;
 }
@@ -2577,4 +2587,108 @@ main {
 }
 .active-empty-slot {
   border-color: #465067;
+}
+
+/* Attack animation: attacker / target markers, beam and caption */
+#fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+.fx-beam,
+.fx-spark {
+  position: absolute;
+}
+.fx-beam {
+  height: 4px;
+  border-radius: 2px;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.fx-beam.ally {
+  background: linear-gradient(90deg, transparent, #5fd4ff);
+  box-shadow: 0 0 12px #5fd4ff;
+}
+.fx-beam.enemy {
+  background: linear-gradient(90deg, transparent, #ff5a6e);
+  box-shadow: 0 0 12px #ff5a6e;
+}
+.fx-spark {
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border: 3px solid;
+  border-radius: 50%;
+  opacity: 0;
+}
+.fx-spark.ally {
+  border-color: #5fd4ff;
+}
+.fx-spark.enemy {
+  border-color: #ff5a6e;
+}
+.fx-caption {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border: 1px solid;
+  border-radius: 999px;
+  background: rgba(16, 19, 28, 0.92);
+  font:
+    700 12px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.fx-caption.ally {
+  color: #8fe3ff;
+  border-color: #5fd4ff;
+}
+.fx-caption.enemy {
+  color: #ff9aa8;
+  border-color: #ff5a6e;
+}
+.unit-card.fx-attacker,
+.unit-card.fx-target {
+  z-index: 5;
+}
+.unit-card.fx-attacker .unit-portrait {
+  box-shadow:
+    0 0 0 2px var(--fx-color, #5fd4ff),
+    0 0 22px var(--fx-color, #5fd4ff);
+}
+.unit-card.fx-target .unit-portrait {
+  box-shadow:
+    0 0 0 2px #ffd166,
+    0 0 18px #ffd166;
+}
+.unit-card.fx-attacker.ally {
+  --fx-color: #5fd4ff;
+}
+.unit-card.fx-attacker.enemy {
+  --fx-color: #ff5a6e;
+}
+.unit-card.fx-attacker::before,
+.unit-card.fx-target::before {
+  content: attr(data-fx-role);
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 2px 8px;
+  border-radius: 3px;
+  color: #10131c;
+  background: var(--fx-color, #ffd166);
+  font:
+    800 9px/1.2 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.12em;
+}
+.unit-card.fx-target::before {
+  background: #ffd166;
 }

@@ -140,6 +140,7 @@ function bar(value, max, kind = "") {
   return `<div class="bar-wrap ${kind ? `${kind}-wrap` : ""}"><div class="bar ${kind}" style="width:${pct}%"></div></div>`;
 }
 function animateDelta(unit) {
+  if (deltaOff) return "";
   const old = renderPreviousUnits.get(unit.id);
   if (!old) return "";
   const diff = unit.hp - old.hp;
@@ -158,7 +159,8 @@ function statusKind(key) {
     return "debuff";
   return "buff";
 }
-function unitCard(unit, idx, side) {
+function unitCard(rawUnit, idx, side) {
+  const unit = displayUnit(rawUnit);
   const [tint, glow] = colorFor(unit.faction),
     delta = animateDelta(unit),
     clickable = Boolean(current?.pending && unit.alive),
@@ -182,7 +184,7 @@ function detectChanges(data) {
     ...(data.summons || []),
   ];
   renderPreviousUnits = lastUnits;
-  lastUnits = new Map(now.map((u) => [u.id, { hp: u.hp }]));
+  lastUnits = new Map(now.map((u) => [u.id, { hp: displayUnit(u).hp }]));
   return renderPreviousUnits.size > 0;
 }
 function combatantSnapshot(data) {
@@ -248,7 +250,8 @@ function renderEffects(data) {
     ...(data.summons || []),
   ];
   const entries = units
-    .map((u) => {
+    .map((raw) => {
+      const u = displayUnit(raw);
       const statuses = (u.statuses || [])
         .filter((x) => x && x.key)
         .map(
@@ -408,6 +411,252 @@ function renderBattleReport(report) {
     .join("");
   content.innerHTML = `<h4>Performance leaders</h4>${top || '<div class="inspector-empty">No actor metrics recorded.</div>'}<h4>Skill usage</h4>${skillRows || '<div class="inspector-empty">No skill use recorded.</div>'}<h4>Faction summary</h4>${factionRows || '<div class="inspector-empty">Faction totals unavailable.</div>'}`;
 }
+// --- Attack animation: shows who hits whom. Polling delivers events in batches, so they are queued. ---
+// HP bars are held back (fxPending) until each hit lands, so they never drop before the animation.
+let lastFxSeq = null;
+const fxQueue = [],
+  fxPending = new Map();
+let fxRunning = false,
+  fxCaptionTimer = null,
+  deltaOff = false;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const reducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const unitCardFor = (id) =>
+  document.querySelector(`.unit-card[data-unit="${CSS.escape(String(id))}"]`);
+const allUnits = (data) => [
+  ...(data?.player?.active || []),
+  ...(data?.player?.reserve || []),
+  ...(data?.enemies || []),
+  ...(data?.summons || []),
+];
+const unitName = (id) => allUnits(current).find((u) => u.id === id)?.name || id;
+function displayUnit(unit) {
+  const pending = fxPending.get(unit.id);
+  if (!pending) return unit;
+  return {
+    ...unit,
+    hp: Math.min(unit.maxHp, unit.hp + pending.hp),
+    shields: (unit.shields || 0) + pending.shield,
+    alive: unit.alive || pending.hp > 0,
+  };
+}
+// "−12", "30 blocked" or "−12 · 30 blocked": shielded hits count as attacks too.
+const hitText = (fx) =>
+  [
+    fx.amount > 0 && `−${fx.amount}`,
+    fx.absorbed > 0 && `${fx.absorbed} blocked`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+function fxLayer() {
+  let layer = $("fx-layer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "fx-layer";
+    document.body.append(layer);
+  }
+  return layer;
+}
+const WHY = {
+  lethal: "can kill",
+  missingHp: "wounded",
+  threat: "high threat",
+  role: "priority role",
+};
+function describeWhy(e) {
+  if (e.strategy === "taunt") return "taunted";
+  if (e.strategy !== "smart") return e.strategy || "";
+  const pick = (e.candidates || []).find((c) => c.id === e.targetId),
+    parts = Object.entries(pick?.reasons || {})
+      .filter(([key, value]) => WHY[key] && value > 0)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 2)
+      .map(([key]) => WHY[key]);
+  return parts.length ? parts.join(", ") : "spread pick";
+}
+function queueAttackFx(events) {
+  const list = events || [],
+    latest = list.reduce((max, e) => Math.max(max, e.seq || 0), 0);
+  if (lastFxSeq === null) {
+    lastFxSeq = latest;
+    return;
+  }
+  const fresh = list.filter((e) => e.seq > lastFxSeq),
+    why = new Map();
+  lastFxSeq = Math.max(lastFxSeq, latest);
+  let previousSource = null;
+  for (const e of fresh) {
+    if (e.type === "EnemyTargetChosen") why.set(e.actorId, describeWhy(e));
+    const direct = e.kind === undefined || e.kind === "direct";
+    if (
+      e.type !== "DamageApplied" ||
+      !direct ||
+      !e.sourceId ||
+      !e.targetId ||
+      e.sourceId === e.targetId ||
+      !(e.hpLoss > 0 || e.absorbedAmount > 0)
+    )
+      continue;
+    fxQueue.push({
+      source: e.sourceId,
+      target: e.targetId,
+      amount: e.hpLoss || 0,
+      absorbed: e.absorbedAmount || 0,
+      follow: e.sourceId === previousSource,
+      why: why.get(e.sourceId) || "",
+    });
+    const held = fxPending.get(e.targetId) || { hp: 0, shield: 0 };
+    held.hp += e.hpLoss || 0;
+    held.shield += e.absorbedAmount || 0;
+    fxPending.set(e.targetId, held);
+    previousSource = e.sourceId;
+  }
+}
+async function runAttackFx() {
+  if (fxRunning) return;
+  fxRunning = true;
+  try {
+    while (fxQueue.length) await playAttack(fxQueue.shift());
+  } finally {
+    fxRunning = false;
+  }
+}
+// Show the hit: release the held-back HP for this attack and redraw only the target card.
+function applyImpact(fx) {
+  const held = fxPending.get(fx.target);
+  if (held) {
+    held.hp -= fx.amount;
+    held.shield -= fx.absorbed;
+    if (held.hp <= 0 && held.shield <= 0) fxPending.delete(fx.target);
+  }
+  const old = unitCardFor(fx.target),
+    raw = allUnits(current).find((u) => u.id === fx.target);
+  if (!old || !raw) {
+    if (current) renderCombatants(current);
+    return null;
+  }
+  deltaOff = true;
+  const holder = document.createElement("template");
+  holder.innerHTML = unitCard(raw, 0, old.dataset.side).trim();
+  deltaOff = false;
+  const card = holder.content.firstElementChild;
+  card.addEventListener("click", () =>
+    onUnitClick(card.dataset.unit, card.dataset.side),
+  );
+  old.replaceWith(card);
+  renderEffects(current);
+  lastUnits.set(raw.id, { hp: displayUnit(raw).hp });
+  const portrait = card.querySelector(".unit-portrait");
+  if (portrait) {
+    portrait.classList.add("impact");
+    if (!(fx.amount > 0)) portrait.classList.add("shield-hit");
+    portrait.insertAdjacentHTML(
+      "beforeend",
+      `<span class="float-number ${fx.amount > 0 ? "damage" : "absorb"}">${hitText(fx)}</span>`,
+    );
+    setTimeout(() => portrait.querySelector(".float-number")?.remove(), 1100);
+  }
+  return card;
+}
+async function playAttack(fx) {
+  const from = unitCardFor(fx.source),
+    to = unitCardFor(fx.target);
+  if (!from || !to) {
+    applyImpact(fx);
+    return;
+  }
+  const side = from.dataset.side === "enemy" ? "enemy" : "ally",
+    layer = fxLayer(),
+    a = from.getBoundingClientRect(),
+    b = to.getBoundingClientRect(),
+    ax = a.left + a.width / 2,
+    ay = a.top + a.height / 2,
+    dx = b.left + b.width / 2 - ax,
+    dy = b.top + b.height / 2 - ay,
+    angle = (Math.atan2(dy, dx) * 180) / Math.PI,
+    ms = fx.follow ? 240 : 420;
+  from.classList.add("fx-attacker", side);
+  from.dataset.fxRole = "ATTACKER";
+  to.classList.add("fx-target", side);
+  to.dataset.fxRole = "TARGET";
+  let caption = layer.querySelector(".fx-caption");
+  if (!caption) {
+    caption = document.createElement("div");
+    layer.append(caption);
+  }
+  caption.className = `fx-caption ${side}`;
+  caption.textContent = `${unitName(fx.source)} ▶ ${unitName(fx.target)}  ${hitText(fx)}${fx.why ? ` · ${fx.why}` : ""}`;
+  clearTimeout(fxCaptionTimer);
+  fxCaptionTimer = setTimeout(() => caption.remove(), 2200);
+  const animated = !reducedMotion() && from.animate;
+  if (animated) {
+    const beam = document.createElement("div");
+    beam.className = `fx-beam ${side}`;
+    Object.assign(beam.style, {
+      left: `${ax}px`,
+      top: `${ay - 2}px`,
+      width: `${Math.hypot(dx, dy)}px`,
+      transform: `rotate(${angle}deg)`,
+    });
+    const spark = document.createElement("div");
+    spark.className = `fx-spark ${side}`;
+    Object.assign(spark.style, {
+      left: `${ax + dx}px`,
+      top: `${ay + dy}px`,
+    });
+    layer.append(beam, spark);
+    const base = `rotate(${angle}deg)`;
+    beam.animate(
+      [
+        { transform: `${base} scaleX(0)`, opacity: 1 },
+        { transform: `${base} scaleX(1)`, opacity: 1, offset: 0.55 },
+        { transform: `${base} scaleX(1)`, opacity: 0 },
+      ],
+      { duration: ms, easing: "ease-out" },
+    ).onfinish = () => beam.remove();
+    spark.animate(
+      [
+        { transform: "scale(0.2)", opacity: 0 },
+        { transform: "scale(0.2)", opacity: 1, offset: 0.5 },
+        { transform: "scale(1.5)", opacity: 0 },
+      ],
+      { duration: ms + 120, easing: "ease-out" },
+    ).onfinish = () => spark.remove();
+    from.animate(
+      [
+        { transform: "none" },
+        {
+          transform: `translate(${dx * 0.2}px, ${dy * 0.2}px) scale(1.06)`,
+          offset: 0.4,
+        },
+        { transform: "none" },
+      ],
+      { duration: ms, easing: "ease-in-out" },
+    );
+  }
+  await wait(animated ? Math.round(ms * 0.55) : 120);
+  const hit = applyImpact(fx);
+  if (hit) {
+    hit.classList.add("fx-target", side);
+    hit.dataset.fxRole = "TARGET";
+    if (animated && hit.animate)
+      hit.animate(
+        [
+          { transform: "none" },
+          { transform: "translateX(-7px)", offset: 0.3 },
+          { transform: "translateX(6px)", offset: 0.6 },
+          { transform: "none" },
+        ],
+        { duration: 260 },
+      );
+  }
+  await wait(fx.follow ? 200 : 340);
+  document.querySelectorAll(".fx-attacker, .fx-target").forEach((card) => {
+    card.classList.remove("fx-attacker", "fx-target", "ally", "enemy");
+    delete card.dataset.fxRole;
+  });
+}
 function renderBattle(data) {
   current = data;
   $("lobby").classList.add("hidden");
@@ -415,11 +664,13 @@ function renderBattle(data) {
   $("round-number").textContent = data.round || 1;
   $("seed-display").textContent = `SEED ${data.seed ?? "—"}`;
   $("connection").textContent = "ENGINE ONLINE";
+  queueAttackFx(data.events);
   const signature = combatantSnapshot(data);
   if (signature !== lastCombatantSignature) {
     renderCombatants(data);
     lastCombatantSignature = signature;
   }
+  runAttackFx();
   renderLog(data.log || []);
   renderEventInspector(data.events || []);
   renderDiagnostics(data);
@@ -450,6 +701,7 @@ const eventCategory = {
   ActionChosen: "actions",
   SkillUsed: "actions",
   BasicAttackUsed: "actions",
+  EnemyTargetChosen: "actions",
   PartySwitched: "actions",
   ReserveDeployed: "actions",
   DecisionRejected: "errors",
@@ -482,6 +734,7 @@ const eventLabels = {
   ActionChosen: "Action chosen",
   SkillUsed: "Skill used",
   BasicAttackUsed: "Basic attack",
+  EnemyTargetChosen: "AI target choice",
   DecisionRejected: "Decision rejected",
   DamageApplied: "Damage applied",
   Healed: "Healing",
@@ -525,6 +778,14 @@ function eventSummary(ev) {
   if (ev.statusId) summary.push(`status ${ev.statusId}`);
   if (ev.reason) summary.push(ev.reason);
   if (ev.result) summary.push(ev.result);
+  if (ev.strategy) summary.push(`${ev.strategy} targeting`);
+  if (Array.isArray(ev.candidates) && ev.candidates.length)
+    summary.push(
+      ev.candidates
+        .slice(0, 3)
+        .map((c) => `${unitName(c.id)} ${c.chance}%`)
+        .join(" / "),
+    );
   return {
     label,
     who,
@@ -789,6 +1050,9 @@ async function resetBattle() {
   lastLog = [];
   lastUnits.clear();
   renderPreviousUnits.clear();
+  lastFxSeq = null;
+  fxQueue.length = 0;
+  fxPending.clear();
   ((lastCombatantSignature = ""), (lastActionSignature = ""));
   currentPendingKey = null;
   selectedAction = null;

@@ -8,7 +8,7 @@ const { createHeadlessUI } = require("../../core/headlessUI");
 const { createEventBus } = require("../../core/eventBus");
 const { diagnoseCombatSnapshot } = require("../../core/combatDiagnostics");
 const { createBattleReport } = require("../../core/battleReport");
-const { runProfileBatch } = require("../../simulator/profileBatch");
+const { runProfileBatch, BATCH_POLICIES } = require("../../simulator/profileBatch");
 const { analyzeCompositions } = require("../../simulator/compositionAnalysis");
 const { analyzeRoleCoverage } = require("../../simulator/roleCoverage");
 const { createTrainingOpponents } = require("../../data/trainingOpponents");
@@ -37,6 +37,12 @@ let resolveDecision = null;
 let diagnosticsCache = null;
 const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 
+// Unknown batch policies are a client mistake (422), not a server error.
+function requestPolicy(body) {
+  const policy = String(body.policy || "random");
+  if (!BATCH_POLICIES.includes(policy)) throw requestError(422, `policy must be one of: ${BATCH_POLICIES.join(", ")}.`);
+  return policy;
+}
 function requestError(statusCode, message) {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -126,7 +132,7 @@ function snapshot() {
     pending: session.pending ? {
       actor: session.pending.actor, round: session.pending.round,
       actions: session.pending.actions.map((action) => {
-        const profile = source.charactersInfo[session.pending.actor.skillSet] || {};
+        const profile = source.charactersInfo?.[session.pending.actor.skillSet] || {};
         const skillKey = action.key === "ultimate" ? "ultimate" : action.key;
         const sourceSkill = action.type === "skill" ? (profile[skillKey] || {}) : {};
         return { ...action, description: sourceSkill.description || (action.type === "basic" ? "A standard physical strike." : "") };
@@ -225,10 +231,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/compositions") {
       const body = await readBody(req);
+      const policy = requestPolicy(body);
       const report = await analyzeCompositions(profile, {
         characterIds: body.characterIds, teamSize: Number(body.teamSize ?? 3),
         battlesPerTeam: Number(body.battlesPerTeam ?? 3), startSeed: Number(body.startSeed ?? 1),
-        policy: String(body.policy || "random"), maxCompositions: 40,
+        policy, maxCompositions: 40,
       });
       report.roleCoverage = analyzeRoleCoverage(report.ranking, profile.listCharacters(), report.config.battlesPerTeam);
       return json(res, 200, report);
@@ -264,7 +271,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const report = await runProfileBatch(profile, {
         battles: Number(body.battles ?? 10), startSeed: Number(body.startSeed ?? 1),
-        maxTurns: Number(body.maxTurns ?? 180), policy: String(body.policy || "random"),
+        maxTurns: Number(body.maxTurns ?? 180), policy: requestPolicy(body),
       });
       return json(res, 200, report);
     }

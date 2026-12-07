@@ -65,7 +65,7 @@ const mechanics = {
       { id: "decoy", label: "Decoy", targeting: "none", description: "Gain Evasion.", steps: [S("self", "nano_decoy", { stat: "Evasion", amount: 15, turns: 2 })] },
     ], ["damaging", "support"]),
     skill("ally", [SH("target", 25, 2, { adaptive: { resistance: 15 } })], ["guard"]),
-    skill("none", [{ action: "summon", handler: "fodMeo9", name: "Meo-9", turns: 3, skipDeploymentTurn: true }], ["summon"]),
+    skill("none", [{ action: "summon", handler: "fodMeo9", name: "Meo-9", turns: 3, skipDeploymentTurn: true, stats: { HP: 1000, MP: 0, ATK: 1, MPow: 1, DEF: 1, RES: 1, SPD: 1, CritRate: 0, Evasion: 0 } }], ["summon"]),
     skill("none", [
       B("allAllies", "nano_singularity_atk", "ATK", 15, 3),
       B("allAllies", "nano_singularity_spd", "SPD", 10, 3),

@@ -1,5 +1,5 @@
 "use strict";
-const { runProfileBatch } = require("./profileBatch");
+const { runProfileBatch, BATCH_POLICIES } = require("./profileBatch");
 const { summarizeProportion, twoProportionZTest, adjustBonferroni } = require("./statisticalAnalysis");
 const { createRngState, nextFloat } = require("../core/rng");
 
@@ -31,7 +31,7 @@ async function analyzeCompositions(profile, { characterIds, teamSize = 3, battle
   if (!Number.isInteger(teamSize) || teamSize < 2 || teamSize > 5 || teamSize > characterIds.length) throw new RangeError("Team size must be 2–5 and no larger than the candidate pool.");
   if (!Number.isInteger(battlesPerTeam) || battlesPerTeam < 1 || battlesPerTeam > 10) throw new RangeError("Battles per composition must be 1–10.");
   if (!Number.isInteger(startSeed)) throw new TypeError("startSeed must be an integer.");
-  if (!["random", "basic"].includes(policy)) throw new RangeError("policy must be random or basic.");
+  if (!BATCH_POLICIES.includes(policy)) throw new RangeError(`policy must be one of: ${BATCH_POLICIES.join(", ")}.`);
   if (!Number.isInteger(maxCompositions) || maxCompositions < 1 || maxCompositions > 40) throw new RangeError("maxCompositions must be between 1 and 40.");
   const all = combinations(characterIds, teamSize);
   const truncated = all.length > maxCompositions;

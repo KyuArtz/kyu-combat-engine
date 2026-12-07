@@ -26,11 +26,17 @@ test("the same seed replays the same battle", async () => {
 });
 
 test("reserve members deploy when an active member falls", async () => {
-  const { events } = await play(7, {
-    partyFactory: ({ side }) => createTestParty({ side, count: 4 }),
-    maxActive: 3,
-  });
-  assert.ok(events.history.some((event) => event.type === "ReserveDeployed"));
+  // The enemy AI now spreads its attacks, so one fixed seed no longer guarantees a death;
+  // scan seeds until a fallen active member triggers a reserve deployment.
+  let deployed = false;
+  for (let seed = 1; seed <= 30 && !deployed; seed++) {
+    const { events } = await play(seed, {
+      partyFactory: ({ side }) => createTestParty({ side, count: 4 }),
+      maxActive: 3,
+    });
+    deployed = events.history.some((event) => event.type === "ReserveDeployed");
+  }
+  assert.ok(deployed, "no seed in 1-30 produced a reserve deployment");
 });
 
 test("named sides are configurable while ally/enemy allegiance remains compatible", async () => {
