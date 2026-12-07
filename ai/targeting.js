@@ -1,10 +1,13 @@
 const { getActiveTaunter, hasActiveTaunt } = require("../systems/targetingRules");
 const { calculatePhysicalDamage } = require("../systems/damage");
 
-// Target priority by actor.role for the "supportPriority" selection. Placeholder:
-// empty until roles are defined, so only the missing-HP term affects the score.
-// Example: { healer: 50, support: 30, damage: 18 }.
-const ROLE_PRIORITY = Object.freeze({});
+// Role priorities are applied to profile-authored role labels. Positive values are
+// high-value targets; negative values favor durable front-line units less often.
+const ROLE_PRIORITY = Object.freeze({
+  medic: 15, healer: 15, support: 10, tactician: 8, mage: 7, marksman: 6,
+  archer: 6, ranger: 6, assassin: 5, sniper: 5, vanguard: -4, guardian: -5,
+  tank: -5, knight: -3, warrior: -2, brawler: -2,
+});
 
 function hpRatio(actor) {
   const maxHp = actor?.stats?.HP;
@@ -28,6 +31,12 @@ const ROLE_KEYWORDS = Object.freeze([
 function rolePriority(role) {
   const text = String(role || "");
   return ROLE_KEYWORDS.reduce((sum, [pattern, weight]) => sum + (pattern.test(text) ? weight : 0), 0);
+}
+
+function declaredRolePriority(role) {
+  const text = String(role || "");
+  return Object.entries(ROLE_PRIORITY).reduce((sum, [key, weight]) =>
+    sum + (new RegExp(`\\b${key}\\b`, "i").test(text) ? weight : 0), 0);
 }
 
 // Rough single-hit estimate used only to spot kills; it never changes combat itself.
@@ -106,10 +115,9 @@ function enemyTarget(state, actor, alive, random = Math.random, memory = {}) {
     case "frontline":
       return targets[0];
     case "supportPriority": {
-      const rolePriority = ROLE_PRIORITY;
       return targets.reduce((best, current) => {
-        const bestScore = (rolePriority[best.role] || 0) + (1 - hpRatio(best)) * 12;
-        const currentScore = (rolePriority[current.role] || 0) + (1 - hpRatio(current)) * 12;
+        const bestScore = declaredRolePriority(best.role) + (1 - hpRatio(best)) * 12;
+        const currentScore = declaredRolePriority(current.role) + (1 - hpRatio(current)) * 12;
         return currentScore > bestScore ? current : best;
       });
     }

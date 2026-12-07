@@ -31,5 +31,6 @@ module.exports = {
   createActor: lotc.createLotcActor,
   createBattle: lotc.createLotcBattle,
   skillSets: lotc.skillSets,
+  enemyContent: lotc.enemyContent,
   source,
 };

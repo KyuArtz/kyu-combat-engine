@@ -1,7 +1,7 @@
-# Combat Lab 0.1.8
+# Combat Lab 0.1.9
 
 
-A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
+A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles with isolated enemy archetypes, enemy skill sets, AI policies and encounter catalogs. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
 
 ## Requirements
 
@@ -76,15 +76,21 @@ The local web API returns `400` for malformed JSON, `422` for valid-but-rejected
 
 - `core/` — battle orchestration, state, turns, event stream, reports, validation, skill interpretation and the shared battle log.
 - `systems/` — damage, shields, statuses, cooldowns, formation, passives and supporting mechanics.
-- `characters/`, `data/` — engine registries, actor factories and shared training opponents.
+- `characters/`, `data/` — engine registries, actor factories and shared training opponents for explicit test use.
 - `content/profiles/` — profile registry and LOTC/FOD adapters; profile IDs are `lotc` and `fod`.
-- `content/lotc/`, `content/fod/` — profile-specific character, roster and skill data.
-- `content/shared/` — shared content runtime handlers used by both profiles.
+- `content/lotc/`, `content/fod/` — profile-specific characters, rosters, skills, enemies, AI policies and encounters.
+- `content/shared/` — shared content runtime handlers and profile-scoped enemy/encounter loader factory.
 - `simulator/` — stress, batch, build comparison, composition, role coverage, statistics and replay tools.
 - `docs/` — project documentation and changelog history.
 - `ai/` — generic targeting and enemy decision logic.
 - `ui/` — terminal interface and browser Combat Lab.
 - `test/` — regression tests; kept as part of the baseline to protect engine behavior.
+
+## Profile-authored encounters (0.1.9)
+
+LOTC and FOD now ship separate enemy and encounter catalogs. LOTC defaults to `lotc_ashen_border`; FOD defaults to `fod_salvage_intercept`. Each catalog includes enemy archetypes, declarative enemy skills, profile-specific AI policies, multi-wave encounters and defeat-count reinforcements. Enemy definitions and encounter IDs remain isolated from the engine-level registries in `data/`.
+
+An explicit `encounter` selects another encounter from the active profile. An explicit `opponentFactory` continues to take precedence and is useful for faction matches, tests and custom simulations. Shared training opponents remain available through `data/trainingOpponents.js` but are no longer the default profile battle.
 
 ## Portraits
 
@@ -108,7 +114,7 @@ Requires Python 3 with Pillow (`pip install pillow`). Replaced originals are det
 
 ## Versioning
 
-The current baseline is **0.1.8**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest 0.1.8 entry is updated as phases land.
+The current baseline is **0.1.9**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
 
 ## Profile validation (Phase 15)
 

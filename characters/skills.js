@@ -9,7 +9,7 @@ function getCharacterSkillData(characterId) {
   return definition ? structuredClone(definition) : null;
 }
 
-function createSkills(context) {
+function createSkills(context, { enemySkillData: enemySkillDefinitions = enemySkillData } = {}) {
   const interpreter = createSkillInterpreter(context);
   const build = (registry) =>
     Object.fromEntries(
@@ -17,7 +17,7 @@ function createSkills(context) {
     );
   return {
     skills: build(characterSkillData),
-    enemySkills: build(enemySkillData),
+    enemySkills: build(enemySkillDefinitions),
     summonTurn: interpreter.summonTurn,
     summonDestroyed: interpreter.summonDestroyed,
     onBattleStart: interpreter.onBattleStart,

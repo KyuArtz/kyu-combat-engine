@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.9 — Profile-authored enemies and encounter foundation
+
+- Added isolated LOTC and FOD enemy catalogs with role/faction metadata, capabilities, stats, target-selection preferences and AI policy assignments.
+- Added declarative enemy skill sets for both profiles, including physical and mastery-based attacks, defensive buffs and debuffs.
+- Added profile-specific AI policies that choose skills based on readiness, actor health and target status.
+- Added a two-wave starter encounter for each profile, with defeat-count reinforcements and encounter completion rewards.
+- Profile battles now default to their own encounter instead of shared training opponents. Explicit `encounter` and `opponentFactory` options retain precedence; shared training opponents remain available for explicit testing.
+- Added profile content validation and regression coverage for catalog isolation, enemy skill execution, wave progression, reinforcements and explicit opponent overrides.
+- Populated role priorities used by `supportPriority` targeting so the newly authored role metadata influences target selection.
+
+### Breaking changes
+
+- No API signatures were removed. The default opponents for `lotc` and `fod` profile battles changed from shared training units to their profile-authored starter encounters. Callers that require training opponents should pass `opponentFactory: createTrainingOpponents` explicitly.
+
 ## 0.1.8 — Statistical analysis, validation and content profiles
 
 - Enemy AI targeting: the default is now `smart` (set `targetSelection` on an enemy to keep `weakest`, `frontline`, `supportPriority`, `highestThreat` or `highestMasteryPower`). It scores every living target (missing HP, can-this-hit-kill, relative threat, role keywords, recent-pick penalty) and picks with a seeded softmax draw, so equal targets no longer always resolve to formation slot 0. In 80 seeded Terra battles the old default sent 80% of enemy hits to slot 1 and 0% to slots 3 and 4; `smart` spreads them roughly 19/30/32/18. Taunt still overrides. Seeded results and saved replay/benchmark baselines change because the AI now consumes one RNG draw per decision.

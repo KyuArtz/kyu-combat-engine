@@ -52,7 +52,7 @@ async function runBenchmarkSuite(profile, {
     const batch = await runProfileBatch(profile, { battles, startSeed, maxTurns, policy, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) });
     records.push({ scenario: { id: scenario.id, name: scenario.name || scenario.id, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) }, config: batch.config, metrics: metricsFromBatch(batch), failures: batch.failures });
   }
-  return { schemaVersion: suiteId, labVersion: '0.1.8', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
+  return { schemaVersion: suiteId, labVersion: '0.1.9', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
 }
 
 function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {
