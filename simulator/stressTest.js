@@ -210,7 +210,7 @@ async function runStressTest({
   const sortedRounds = [...roundSamples].sort((a, b) => a - b);
   const percentile = (p) => sortedRounds.length ? sortedRounds[Math.min(sortedRounds.length - 1, Math.ceil(sortedRounds.length * p) - 1)] : 0;
   return {
-    version: "0.1.8",
+    version: "0.1.9",
     config: { battles, startSeed, endSeed: startSeed + battles - 1, maxTurnsPerBattle, verifyEvery, maxActive, policy },
     summary: {
       requested: battles, completed, failed: battles - completed,

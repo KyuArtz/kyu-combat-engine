@@ -96,6 +96,8 @@ function getStatus(port, requestPath, headers) {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   assert.ok(state.pending, 'battle should expose a pending player action');
+  assert.ok(state.enemies.some((enemy) => enemy.id === "lotc_ashguard"), "browser battles should use the LOTC profile encounter by default");
+  assert.ok(state.enemies.every((enemy) => !enemy.id.startsWith("training-unit-")), "training opponents should not replace profile encounters in the browser");
   const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
   const app = await (await fetch(`${base}/app.js`)).text();

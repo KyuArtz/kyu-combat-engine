@@ -4,7 +4,7 @@ const { makeActor } = require("../../characters/actorFactory");
 const { createSkillInterpreter } = require("../../core/skillInterpreter");
 const { createBattle } = require("../../core/battle");
 const { createHeadlessUI } = require("../../core/headlessUI");
-const { createTrainingOpponents } = require("../../data/trainingOpponents");
+const enemyContent = require("../fod/enemies");
 const { createSharedEffectHandlers } = require("../shared/runtime");
 const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets");
 
@@ -39,7 +39,7 @@ function createFodSkills(context) {
     summonHandlers: { ...summonHandlers, ...(context.summonHandlers || {}) },
   });
   const skills = Object.fromEntries(ids.map((id) => [id, interpreter.buildSkills(fodSkillSets[id])]));
-  return { skills, enemySkills: {}, ...interpreter };
+  return { skills, enemySkills: enemyContent.buildEnemySkills(interpreter), ...interpreter };
 }
 function listCharacters() {
   return roster.map((entry) => {
@@ -78,12 +78,21 @@ function createFodActor(id, side = "ally") {
 }
 function createFodBattle(options = {}) {
   return createBattle({
+    ...options,
     ui: options.ui || createHeadlessUI(), output: options.output || { log() {} },
     partyFactory: options.partyFactory || (() => ids.map((id) => createFodActor(id, "ally"))),
-    opponentFactory: options.opponentFactory || createTrainingOpponents,
+    encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
     maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 2,
-    maxTurns: options.maxTurns ?? 180, ...options,
-    content: { ...(options.content || {}), createSkills: createFodSkills },
+    maxTurns: options.maxTurns ?? 180,
+    content: {
+      encounters: enemyContent.encounters,
+      validateEncounterData: enemyContent.validateEncounterData,
+      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
+      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
+      enemyPolicies: enemyContent.enemyPolicies,
+      ...(options.content || {}),
+      createSkills: options.content?.createSkills || createFodSkills,
+    },
   });
 }
-module.exports = { id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), source };
+module.exports = { id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), enemyContent, source };

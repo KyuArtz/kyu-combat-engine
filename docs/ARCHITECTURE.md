@@ -44,17 +44,22 @@ factions use `registerFaction()`.
 
 The LOTC and FOD content profiles are registered in `content/profiles/index.js` (LOTC
 first, FOD second). Their adapters expose profile-specific rosters, actor factories and
-battle factories. `content/shared/runtime.js` contains effect, passive and summon handlers
-shared by the profile skill runtimes.
+battle factories and isolated enemy-content bundles. `content/shared/runtime.js` contains
+effect, passive and summon handlers shared by the profile skill runtimes;
+`content/shared/enemyContent.js` validates and builds profile-scoped enemy, skill, AI and
+encounter loaders. Profile battles default to their own encounter; shared training opponents
+remain an explicit test fixture.
 
 | Registry | File |
 |---|---|
 | Playable factions | `characters/roster.js` |
 | Character skill data | `characters/skillData/index.js` |
-| Enemies | `data/enemies/index.js` |
-| Enemy skills | `data/enemySkills/index.js` |
-| Enemy AI policies | `data/enemyAI/index.js` |
-| Encounters | `data/encounters/index.js` |
+| Engine-level enemies | `data/enemies/index.js` |
+| Engine-level enemy skills | `data/enemySkills/index.js` |
+| Engine-level enemy AI policies | `data/enemyAI/index.js` |
+| Engine-level encounters | `data/encounters/index.js` |
+| LOTC enemies / skills / policies / encounters | `content/lotc/enemies/index.js` |
+| FOD enemies / skills / policies / encounters | `content/fod/enemies/index.js` |
 | Faction ids / affinities | `systems/factionAffinities.js`, `data/factionAffinities.js` |
 
 ## Placeholders
@@ -62,7 +67,7 @@ shared by the profile skill runtimes.
 - **Passives:** `data/placeholderPassive.js` is the default passive (no effect, announces itself).
   `systems/passives/registry.js` keeps only generic handlers: announce, HP-threshold flags,
   timed passives, flag set/clear, and apply/consume statuses on damage, evade or skill use.
-- **Roles:** `ROLE_PRIORITY` in `ai/targeting.js` is empty until you define roles.
+- **Roles:** `ROLE_PRIORITY` in `ai/targeting.js` maps profile-authored role labels to support-priority weights; the separate smart-target role keyword scoring remains heuristic.
 
 ## Configurable battle composition
 

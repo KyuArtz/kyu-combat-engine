@@ -3,6 +3,8 @@
 
 const { makeActor } = require("../../characters/actorFactory");
 const skillData = require("../../characters/skillData");
+const { createSkills: createDefaultSkills } = require("../../characters/skills");
+const enemyContent = require("./enemies");
 const { registerFaction } = require("../../characters/roster");
 const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets");
 const {
@@ -113,13 +115,22 @@ function mergeFactory(baseFactory, extra) {
 function createLotcBattle(options = {}) {
   registerLotcRoster();
   const { createBattle } = require("../../core/battle");
-  const { createTrainingOpponents } = require("../../data/trainingOpponents");
-  // Fall back to shared training opponents only when the caller supplied neither an
-  // opponent roster nor an encounter id, matching the FOD profile's behavior.
-  const hasOpponents = options.opponentFactory != null || options.encounter != null;
+  const hasExplicitOpponentFactory = options.opponentFactory != null;
+  const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
   return createBattle({
-    ...(hasOpponents ? {} : { opponentFactory: createTrainingOpponents }),
     ...options,
+    encounter: selectedEncounter,
+    content: {
+      encounters: enemyContent.encounters,
+      validateEncounterData: enemyContent.validateEncounterData,
+      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
+      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
+      enemyPolicies: enemyContent.enemyPolicies,
+      createSkills: (context) => ({
+        ...createDefaultSkills(context, { enemySkillData: enemyContent.enemySkills }),
+      }),
+      ...(options.content || {}),
+    },
     effectHandlers: mergeFactory(createSharedEffectHandlers, options.effectHandlers),
     passiveHandlers: mergeFactory(createSharedPassiveHandlers, options.passiveHandlers),
     summonHandlers: mergeFactory(createSharedSummonHandlers, options.summonHandlers),
@@ -133,5 +144,6 @@ module.exports = {
   lotcCharacterIds: skillSets.map(({ id }) => id),
   ROSTER_KEY,
   skillSets,
+  enemyContent,
   source,
 };

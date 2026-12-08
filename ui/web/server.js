@@ -11,7 +11,6 @@ const { createBattleReport } = require("../../core/battleReport");
 const { runProfileBatch, BATCH_POLICIES } = require("../../simulator/profileBatch");
 const { analyzeCompositions } = require("../../simulator/compositionAnalysis");
 const { analyzeRoleCoverage } = require("../../simulator/roleCoverage");
-const { createTrainingOpponents } = require("../../data/trainingOpponents");
 const { loadProfile, listProfiles } = require("../../content/profiles");
 const { validateContentProfile } = require("../../core/profileValidation");
 const { createExperiment, validateExperiment, toCSV, compareExperiments } = require("../../simulator/experimentIO");
@@ -170,7 +169,6 @@ async function startBattle(body) {
     ui: createHeadlessUI(), output: { log() {} }, events,
     partyFactory: () => selected.map((id) => profile.createActor(id, "ally")),
     partyOrder: selected,
-    opponentFactory: createTrainingOpponents,
     maxActive: activeCount, enemyMaxActive: 2, maxTurns: 180,
     seed: Number.isFinite(Number(body.seed)) ? Number(body.seed) : undefined,
     controllers: { player: playerController },
