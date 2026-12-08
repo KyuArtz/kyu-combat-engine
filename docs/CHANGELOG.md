@@ -15,6 +15,7 @@
 ### Breaking changes
 
 - No public API signatures were removed. Passive lifecycle event support is additive. Custom `ready` and `pay` callbacks receive the effective skill cost when an active passive discount is available.
+- Removed `weaknessBonusPercent` processing from shared skill damage resolution. Zenyxia no longer requires enemy `elementalWeaknesses` metadata; her ultimate now applies a general RES debuff instead.
 
 ## 0.1.9 — Profile-authored enemies and encounter foundation
 
