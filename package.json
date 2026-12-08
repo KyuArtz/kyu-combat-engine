@@ -1,6 +1,6 @@
 {
   "name": "kyu-combat-engine",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "description": "Profile-driven neutral turn-based combat engine and analysis lab with deterministic batch simulation, scenario building, composition and statistical analysis.",
   "main": "index.js",

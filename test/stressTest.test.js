@@ -12,7 +12,7 @@ test("stress runner completes seeded battles and returns balance metrics", async
     battles: 8, startSeed: 100, verifyEvery: 2,
     partyFactory, opponentFactory, maxActive: 2,
   });
-  assert.equal(report.version, "0.1.9");
+  assert.equal(report.version, "0.1.10");
   assert.equal(report.summary.requested, 8);
   assert.equal(report.summary.completed, 8);
   assert.equal(report.summary.failed, 0);

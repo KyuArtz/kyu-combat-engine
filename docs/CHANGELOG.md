@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.10 — Passive ability runtime audit and completion
+
+- Set Ren's next-basic Fire bonus to an initial 20% MPow value and documented the coefficient in his passive description.
+- Reworked Arzhelune's ultimate into a four-arrow Nature barrage that hits every active enemy for 50% ATK per arrow.
+- Increased Meo-9 covering fire to 75% of Elishia's ATK normally and 100% during Nanotech Singularity; Meo-9 now inherits Elishia's current ATK for its damage calculation.
+- Replaced Zenyxia's optional enemy elemental-weakness metadata with a 15-point RES reduction on all enemies for 2 turns after Prismatic Cataclysm.
+- Connected all 20 FOD character passives to executable battle events, including Catalyst Wing deployment/pulses, timed charges, marks, debuffs, healing bonuses, resistance, and passive damage effects.
+- Corrected passive timing and consumption: Elishia's next-skill MP discount, Evalete's turn-2 Catalyst pulse, Zenki's evasion until hit, Galloz/PULSE-7 charge duration and discharge, and Zaine's target-specific calibration.
+- Fixed LOTC passive gaps: Evany now consumes three successful-debuff Mischief stacks for the next damaging skill; Molag gains temporary displacement immunity with his threshold shield; Arzhelune only gains Focus after a turn without a damaging skill; and Zenyxia can rotate attunement and use explicit elemental-weakness metadata.
+- Added allied damage/skill passive events and action IDs so support passives can respond to allies while multi-hit skills trigger one per-attack effect only once per target.
+- Added regression coverage for passive activation, consumption, damage/status interactions, and FOD multi-wave summon persistence. Ren's source passive still omits the Fire bonus coefficient, so its trigger is retained without inventing a damage value.
+
+### Breaking changes
+
+- No public API signatures were removed. Passive lifecycle event support is additive. Custom `ready` and `pay` callbacks receive the effective skill cost when an active passive discount is available.
+
 ## 0.1.9 — Profile-authored enemies and encounter foundation
 
 - Added isolated LOTC and FOD enemy catalogs with role/faction metadata, capabilities, stats, target-selection preferences and AI policy assignments.

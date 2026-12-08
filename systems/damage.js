@@ -18,7 +18,8 @@ function rollCritical(attacker, target, effectiveStat, random, canCrit, bonus = 
   if (!canCrit) return false;
   const rawChance = effectiveStat(attacker, "CritRate") + bonus +
     (target.statuses?.tacticalMark ? (attacker.statuses?.fullSpectrumCrit?.critVsMarked || 0) : 0);
-  const chance = clamp(Number.isFinite(rawChance) ? rawChance : 0, 0, 100);
+  const passiveCritBonus = (attacker.passive?.critRateVsStatuses || []).some((statusId) => target.statuses?.[statusId]) ? 10 : 0;
+  const chance = clamp(Number.isFinite(rawChance + passiveCritBonus) ? rawChance + passiveCritBonus : 0, 0, 100);
   const roll = random();
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
     throw new RangeError("random() must return a finite number in [0, 1).");
@@ -105,14 +106,17 @@ function calculatePhysicalDamage(
   power = 1,
   canCrit = true,
   random = Math.random,
+  critRateBonus = 0,
 ) {
   nonNegativeFinite(power, "Physical power");
   let raw = Math.max(0, effectiveStat(attacker, "ATK")) * power * damageDealtMultiplier(attacker) * conditionalDamageDealtMultiplier(attacker, target, "Physical");
-  const crit = rollCritical(attacker, target, effectiveStat, random, canCrit);
+  const crit = rollCritical(attacker, target, effectiveStat, random, canCrit, critRateBonus);
   if (crit) raw *= 1.5;
-  const physicalPenetration = Math.max(0, ...Object.values(attacker.statuses || {}).map((status) =>
+  const calibratedPenetration = (attacker.passiveFlags?.zaineCalibratedTargetId === target.id || attacker.passiveFlags?.zaineCalibratingTargetId === target.id) ? 15 : 0;
+  const physicalPenetration = Math.max(calibratedPenetration, ...Object.values(attacker.statuses || {}).map((status) =>
     Number(status.physicalDefensePenetration) || 0));
-  const effectiveDefense = Math.max(0, effectiveStat(target, "DEF") * (1 - clamp(physicalPenetration, 0, 90) / 100));
+  const passiveDefenseBonus = target._singleTargetDefenseActive ? Math.max(0, target.passive?.singleTargetDefensePercent || 0) : 0;
+  const effectiveDefense = Math.max(0, effectiveStat(target, "DEF") * (1 + passiveDefenseBonus / 100) * (1 - clamp(physicalPenetration, 0, 90) / 100));
   raw *= defensiveMultiplier(effectiveDefense, "DEF");
   raw *= resistanceMultiplier(target, "Physical");
   raw *= markMultiplier(target, attacker);
@@ -143,8 +147,10 @@ function calculateMasteryDamage(
   const statusPenetration = Math.max(0, ...Object.values(attacker.statuses || {}).map((status) =>
     Number(status.resPenetrationPercent) || 0));
   const flagPenetration = attacker.passiveFlags?.oblivionForm ? 20 : (attacker.passiveFlags?.nextElementPenetration ? 15 : 0);
-  const penetration = clamp(Math.max(statusPenetration, flagPenetration), 0, 90);
-  const effectiveResistance = Math.max(0, effectiveStat(target, "RES") * (1 - penetration / 100));
+  const zaineCalibrationPenetration = (attacker.passiveFlags?.zaineCalibratedTargetId === target.id || attacker.passiveFlags?.zaineCalibratingTargetId === target.id) ? 15 : 0;
+  const penetration = clamp(Math.max(statusPenetration, flagPenetration, zaineCalibrationPenetration), 0, 90);
+  const passiveDefenseBonus = target._singleTargetDefenseActive ? Math.max(0, target.passive?.singleTargetDefensePercent || 0) : 0;
+  const effectiveResistance = Math.max(0, effectiveStat(target, "RES") * (1 + passiveDefenseBonus / 100) * (1 - penetration / 100));
   raw *= defensiveMultiplier(effectiveResistance, "RES");
   raw *=
     1 -

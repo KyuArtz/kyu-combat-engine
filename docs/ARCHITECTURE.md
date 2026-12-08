@@ -62,11 +62,12 @@ remain an explicit test fixture.
 | FOD enemies / skills / policies / encounters | `content/fod/enemies/index.js` |
 | Faction ids / affinities | `systems/factionAffinities.js`, `data/factionAffinities.js` |
 
-## Placeholders
+## Passive ability runtime
 
-- **Passives:** `data/placeholderPassive.js` is the default passive (no effect, announces itself).
-  `systems/passives/registry.js` keeps only generic handlers: announce, HP-threshold flags,
-  timed passives, flag set/clear, and apply/consume statuses on damage, evade or skill use.
+- LOTC passive definitions are attached by `content/lotc/skillSets.js` and dispatched through the shared handlers in `content/shared/runtime.js`.
+- FOD passive definitions are attached by `content/fod/skillSets.js`; profile-specific behavior lives in `content/fod/passives.js`. All 20 FOD roster passives are executable.
+- `systems/passives/registry.js` validates and dispatches lifecycle events. In addition to actor-local events, it supports allied damage and allied skill events so support passives can react to other party members.
+- `data/placeholderPassive.js` remains the no-effect fallback for content without an authored passive.
 - **Roles:** `ROLE_PRIORITY` in `ai/targeting.js` maps profile-authored role labels to support-priority weights; the separate smart-target role keyword scoring remains heuristic.
 
 ## Configurable battle composition

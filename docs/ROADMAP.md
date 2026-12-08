@@ -3,7 +3,8 @@
 - [x] Add LOTC and FOD content profiles with actor factories and validated skill kits for 34 playable characters
 - [x] Add profile-authored enemies, enemy skills, AI policies and encounters; LOTC and FOD have isolated two-wave starter encounters with reinforcements.
 - [ ] Expand profile encounter rosters and calibrate difficulty using seeded profile benchmarks.
-- [ ] Write real passive handlers as kits need them
+- [x] Implement and audit executable LOTC/FOD passive handlers with regression coverage
+- [x] Set an initial Ren passive Fire bonus coefficient (20% MPow) pending future balance tuning
 - [ ] Decide whether to keep `tacticalMark` and `retaliation` mechanics
 - [x] Build seeded headless profile simulation and analysis tools
 - [x] Fill in `ROLE_PRIORITY` in `ai/targeting.js` for profile-authored roles

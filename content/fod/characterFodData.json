@@ -550,7 +550,7 @@
       "skill3": {
         "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_3.webp",
         "title": "Skill 3: Meo-9",
-        "description": "Deploys Meo-9 for 3 subsequent Elishia turns; it skips the deployment turn. After each subsequent Elishia turn, Meo-9 checks active living allies below 25% Max HP. If one qualifies, it heals the ally with the lowest HP percentage for 10% Max HP instead of attacking. Otherwise, it fires once for Physical Damage equal to 50% of its own ATK. During Nanotech Singularity, covering fire increases to 75% of its ATK. Meo-9 has no destruction or expiration effect.",
+        "description": "Deploys Meo-9 for 3 subsequent Elishia turns; it skips the deployment turn. After each subsequent Elishia turn, Meo-9 checks active living allies below 25% Max HP. If one qualifies, it heals the ally with the lowest HP percentage for 10% Max HP instead of attacking. Otherwise, it fires once for Physical Damage equal to 75% of Elishia's ATK. During Nanotech Singularity, covering fire increases to 100% of Elishia's ATK. Meo-9 has no destruction or expiration effect.",
         "type": "active",
         "mpCost": 35,
         "cooldown": 4,
@@ -563,7 +563,7 @@
       "ultimate": {
         "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_4.webp",
         "title": "Ultimate: Nanotech Singularity",
-        "description": "Deploys a nanotech field for 3 Elishia turns. All active allies gain ATK +15% and SPD +10%, and recover 5% of their Max HP at the start of their turns. Enemies suffer SPD -10%. While Meo-9 is deployed, its covering fire increases to 75% of its own ATK as Physical Damage.",
+        "description": "Deploys a nanotech field for 3 Elishia turns. All active allies gain ATK +15% and SPD +10%, and recover 5% of their Max HP at the start of their turns. Enemies suffer SPD -10%. While Meo-9 is deployed, its covering fire increases to 100% of Elishia's ATK as Physical Damage.",
         "type": "active",
         "mpCost": 65,
         "cooldown": 6,

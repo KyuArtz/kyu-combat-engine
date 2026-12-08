@@ -45,6 +45,11 @@ for (const [profileId, encounterId] of [["lotc", "lotc_ashen_border"], ["fod", "
       const enemyIds = new Set(Object.keys(profile.enemyContent.enemies));
       const enemySkillEvents = history.filter((event) => event.type === "SkillUsed" && enemyIds.has(event.actorId));
       assert.ok(enemySkillEvents.length > 0, "profile enemy AI should use its declarative skills");
+      if (profileId === "fod") {
+        const wing = battle.state.actors.find((unit) => unit.id === "evalete-catalyst-wing");
+        assert.ok(history.some((event) => event.type === "ActorSummoned" && event.actorId === "evalete-catalyst-wing"));
+        assert.ok(wing?.alive && wing.passiveFlags.ownerTurns >= 2, "Evalete's passive summon should pulse across the multi-wave encounter");
+      }
     } finally {
       battle.close();
     }

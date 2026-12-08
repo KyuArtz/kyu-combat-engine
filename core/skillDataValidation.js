@@ -17,6 +17,9 @@ DEFAULT_VALIDATION_REGISTRY.register("sharedAction", {
   },
 });
 const DEFAULT_PASSIVE_REGISTRY = createPassiveRegistry({});
+// Content profiles may provide runtime-specific passive handlers; the default
+// validator recognizes their declarative handler names without executing them.
+DEFAULT_PASSIVE_REGISTRY.register("fodPassive", () => {});
 const DEFAULT_SUMMON_REGISTRY = createSummonRegistry({});
 const isNum = (value) => typeof value === "number" && Number.isFinite(value);
 function validateSkillData(
