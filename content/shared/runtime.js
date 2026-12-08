@@ -2,6 +2,7 @@
 "use strict";
 
 const pct = (value, percent) => Math.floor(value * percent / 100);
+const { consumeNextSkillDamageModifier, consumeNextSkillPowerModifier, effectiveStat } = require("../../systems/statusEffects");
 const opposite = (side) => side === "ally" ? "enemy" : "ally";
 
 function createSharedEffectHandlers(context) {
@@ -51,6 +52,8 @@ function createSharedEffectHandlers(context) {
     const actor = run.actor;
     const chosen = targets(actor, run, step.target || "target");
     const results = run.results;
+    actor.passiveFlags ||= {};
+    run.actionId ||= `${actor.id}:${context.state.round || 0}:${(actor.passiveFlags.actionCounter = (actor.passiveFlags.actionCounter || 0) + 1)}`;
     if (step.whenFlag && !actor.passiveFlags?.[step.whenFlag]) return;
     if (step.unlessFlag && actor.passiveFlags?.[step.unlessFlag]) return;
     if (step.whenTideStacks && (actor.passiveFlags?.tideStacks || 0) < step.whenTideStacks) return;
@@ -59,9 +62,29 @@ function createSharedEffectHandlers(context) {
 
     if (step.action === "damage") {
       const allHits = [];
+      const modifierKey = `${step.element || "Physical"}:${step.scalingStat || "MPow"}`;
+      run.skillPowerModifiers ||= {};
+      run.skillDamageModifiers ||= {};
+      if (!Object.prototype.hasOwnProperty.call(run.skillPowerModifiers, modifierKey)) {
+        run.skillPowerModifiers[modifierKey] = consumeNextSkillPowerModifier(actor, run.skill?.key, step.element, step.scalingStat || "MPow");
+      }
+      if (!Object.prototype.hasOwnProperty.call(run.skillDamageModifiers, modifierKey)) {
+        run.skillDamageModifiers[modifierKey] = consumeNextSkillDamageModifier(actor, run.skill?.key, step.element);
+      }
+      const skillPowerAdd = run.skillPowerModifiers[modifierKey];
+      const skillDamageBonus = run.skillDamageModifiers[modifierKey];
       for (const target of chosen) {
         if (!target.alive) continue;
         let power = step.power || 1;
+        power += skillPowerAdd;
+        if (skillDamageBonus > 0) power *= 1 + skillDamageBonus / 100;
+        if (run.mischiefBonus === undefined) {
+          run.mischiefBonus = actor.passiveFlags?.mischiefStacks >= 3 && run.skill?.tags?.includes("damaging") ? 20 : 0;
+          if (run.mischiefBonus) actor.passiveFlags.mischiefStacks = 0;
+        }
+        if (run.mischiefBonus) power *= 1 + run.mischiefBonus / 100;
+        const zaineCalibrated = actor.passiveFlags?.zaineCalibratedTargetId === target.id;
+        if (zaineCalibrated) { power *= 1.2; actor.passiveFlags.zaineCalibratingTargetId = target.id; }
         const targetHpPercent = target.stats.HP > 0 ? target.hp / target.stats.HP * 100 : 0;
         const bonusConditionMet = (!step.bonusWhenTargetStatus || target.statuses?.[step.bonusWhenTargetStatus]) &&
           (step.bonusWhenTargetHpPercentBelow === undefined || targetHpPercent < step.bonusWhenTargetHpPercentBelow);
@@ -90,13 +113,13 @@ function createSharedEffectHandlers(context) {
             (actor.passiveFlags?.rayzaCritStacks ? actor.passiveFlags.rayzaCritStacks * 10 : 0);
           if (element === "Physical") {
             outcome = context.hitPhysical(actor, target, power, step.canCrit !== false, {
-              actionType: "skill", skillKey: run.skill?.key,
+              actionType: "skill", skillKey: run.skill?.key, targeting: ["allEnemies", "allAllies", "allUnits"].includes(step.target) ? "none" : run.targeting, actionId: run.actionId, critRateBonus: critBonus,
             });
           } else {
             outcome = context.hitMastery(actor, target, element, power, step.canCrit !== false, {
               scalingStat: step.scalingStat || "MPow",
               critRateBonus: critBonus,
-              actionType: "skill", skillKey: run.skill?.key,
+              actionType: "skill", skillKey: run.skill?.key, targeting: ["allEnemies", "allAllies", "allUnits"].includes(step.target) ? "none" : run.targeting, actionId: run.actionId,
             });
           }
           if (actor.passiveFlags?.nextElementPenetration && element !== "Physical") {
@@ -114,6 +137,9 @@ function createSharedEffectHandlers(context) {
                   results.appliedStatusCount = (results.appliedStatusCount || 0) + 1;
                   results.appliedStatusIds ||= [];
                   results.appliedStatusIds.push(step.status.id);
+                  if (step.status.data?.debuff || step.status.debuff || step.status.data?.mark || /mark/i.test(step.status.id || "")) {
+                    results.appliedDebuffCount = (results.appliedDebuffCount || 0) + 1;
+                  }
                 }
               }
             }
@@ -124,6 +150,7 @@ function createSharedEffectHandlers(context) {
             }
           }
         }
+        if (zaineCalibrated) { actor.passiveFlags.zaineCalibratingTargetId = null; actor.passiveFlags.zaineCalibratedTargetId = null; }
       }
       if (actor.passiveFlags?.rayzaCritStacks) actor.passiveFlags.rayzaCritStacks = 0;
       results.hits ||= [];
@@ -137,12 +164,17 @@ function createSharedEffectHandlers(context) {
 
     if (step.action === "status" || step.action === "buff" || step.action === "debuff") {
       for (const target of chosen) {
-        const status = { id: step.id, data: { ...(step.data || {}) } };
+        const statusData = { ...(step.data || {}) };
+        if (step.id === "data_uplink") { actor.passiveFlags ||= {}; statusData.appliedOrder = ++actor.passiveFlags.lexerUplinkClock || (actor.passiveFlags.lexerUplinkClock = 1); }
+        const status = { id: step.id, data: statusData };
         if (step.action === "debuff") status.data.debuff = true;
         if (applyStatus(actor, target, status)) {
           results.appliedStatusCount = (results.appliedStatusCount || 0) + 1;
           results.appliedStatusIds ||= [];
           results.appliedStatusIds.push(step.id);
+          if (status.data.debuff || status.data.mark || /mark/i.test(step.id || "")) {
+            results.appliedDebuffCount = (results.appliedDebuffCount || 0) + 1;
+          }
         }
       }
       return;
@@ -154,6 +186,7 @@ function createSharedEffectHandlers(context) {
           results.appliedStatusCount = (results.appliedStatusCount || 0) + 1;
           results.appliedStatusIds ||= [];
           results.appliedStatusIds.push(step.id);
+          results.appliedDebuffCount = (results.appliedDebuffCount || 0) + 1;
         }
       }
       return;
@@ -184,14 +217,18 @@ function createSharedEffectHandlers(context) {
 
     if (step.action === "heal") {
       const healingBonus = Math.max(0, ...Object.values(actor.statuses || {}).map((status) => Number(status.healingDealtPercent) || 0));
+      const liezliBonus = actor.passiveFlags?.liezliHealReady ? 15 : 0;
       for (const target of chosen) {
         const baseAmount = step.stat
           ? Math.floor(context.effectiveStat(actor, step.stat) * step.multiplier)
           : pct(target.stats.HP, step.percentHP || 0);
-        const amount = Math.floor(baseAmount * (1 + healingBonus / 100));
+        const elaineBonus = actor.id === "elaine" && target.hp / target.stats.HP < 0.5 ? 30 : 0;
+        const amount = Math.floor(baseAmount * (1 + (healingBonus + liezliBonus + elaineBonus) / 100));
         const healed = context.heal(target, amount);
         results.healed = (results.healed || 0) + healed;
+        if (healed > 0) { results.healedTargets ||= []; if (!results.healedTargets.includes(target.id)) results.healedTargets.push(target.id); }
       }
+      if (liezliBonus) actor.passiveFlags.liezliHealReady = false;
       return;
     }
 
@@ -201,7 +238,9 @@ function createSharedEffectHandlers(context) {
           .filter(([, status]) => status.debuff)
           .sort((a, b) => (a[1].cleansePriority || 0) - (b[1].cleansePriority || 0));
         const count = step.all ? entries.length : Math.min(step.count || 1, entries.length);
-        for (const [id] of entries.slice(0, count)) delete target.statuses[id];
+        const selected = entries.slice(0, count);
+        for (const [id] of selected) delete target.statuses[id];
+        if (selected.length) { results.cleansedTargets ||= []; if (!results.cleansedTargets.includes(target.id)) results.cleansedTargets.push(target.id); }
       }
       return;
     }
@@ -209,6 +248,19 @@ function createSharedEffectHandlers(context) {
     if (step.action === "flag") {
       actor.passiveFlags ||= {};
       actor.passiveFlags[step.id] = step.value;
+      return;
+    }
+
+    if (step.action === "special" && step.id === "cycleElement") {
+      const elements = ["Fire", "Water", "Air", "Earth"];
+      const current = actor.passiveFlags.elementalAttunement || "Fire";
+      const next = elements[(elements.indexOf(current) + 1 + elements.length) % elements.length];
+      actor.passiveFlags.elementalAttunement = next;
+      actor.passiveFlags.zenyxiaBaseMasteryBonus ||= { ...(actor.stats.masteryBonus || {}) };
+      actor.passiveFlags.zenyxiaBaseMasteryResistance ||= { ...(actor.stats.masteryResistance || {}) };
+      actor.stats.masteryBonus = { ...actor.passiveFlags.zenyxiaBaseMasteryBonus, [next]: (actor.passiveFlags.zenyxiaBaseMasteryBonus[next] || 0) + 10 };
+      actor.stats.masteryResistance = { ...actor.passiveFlags.zenyxiaBaseMasteryResistance, [next]: (actor.passiveFlags.zenyxiaBaseMasteryResistance[next] || 0) + 10 };
+      results.elementalAttunement = next;
       return;
     }
 
@@ -230,8 +282,10 @@ function createSharedEffectHandlers(context) {
 
     if (step.action === "healFromDamage") {
       const healingBonus = Math.max(0, ...Object.values(actor.statuses || {}).map((status) => Number(status.healingDealtPercent) || 0));
-      const amount = Math.floor(pct(results.totalDamage || 0, step.percent || 0) * (1 + healingBonus / 100));
+      const liezliBonus = actor.passiveFlags?.liezliHealReady ? 15 : 0;
+      const amount = Math.floor(pct(results.totalDamage || 0, step.percent || 0) * (1 + (healingBonus + liezliBonus) / 100));
       context.heal(actor, amount);
+      if (liezliBonus) actor.passiveFlags.liezliHealReady = false;
       return;
     }
 
@@ -297,6 +351,7 @@ function createSharedEffectHandlers(context) {
       },
       execute(effect, run) {
         for (const step of effect.steps) executeStep(step, run);
+        if (run.skill?.tags?.includes("damaging")) run.actor._sharedDamagedThisTurn = true;
       },
     },
   };
@@ -310,8 +365,12 @@ function createSharedPassiveHandlers(context) {
       if (actor.passiveFlags?.[subscription.flag]) return;
       if (actor.hp / actor.stats.HP * 100 >= subscription.threshold) return;
       actor.passiveFlags[subscription.flag] = true;
-      if (subscription.flag === "renResilience") actor.passiveFlags.renFireReady = true;
+      if (subscription.flag === "renResilience") {
+        // Initial tuning value: 20% MPow Fire damage on Ren's next basic attack.
+        actor.passiveFlags.renFireReady = true;
+      }
       if (subscription.shieldPercent > 0) ctx.addShield(actor, pct(actor.stats.HP, subscription.shieldPercent), subscription.turns || 1);
+      if (subscription.flag === "molagFortitude") ctx.addStatus(actor, "molag_displacement_immunity", { turns: 1, immunities: ["displacement"] });
       if (subscription.buffStat) ctx.addStatus(actor, `${subscription.flag}_buff`, {
         stat: subscription.buffStat, amount: subscription.buffPercent || 0, turns: subscription.turns || 1,
       });
@@ -355,8 +414,8 @@ function createSharedPassiveHandlers(context) {
         });
       }
     } else if (action === "mischiefOnDebuff") {
-      if (event.run?.results?.appliedStatusCount > 0) {
-        actor.passiveFlags.mischiefStacks = Math.min(3, (actor.passiveFlags.mischiefStacks || 0) + event.run.results.appliedStatusCount);
+      if (event.run?.results?.appliedDebuffCount > 0) {
+        actor.passiveFlags.mischiefStacks = Math.min(3, (actor.passiveFlags.mischiefStacks || 0) + event.run.results.appliedDebuffCount);
       }
     } else if (action === "consumeVeilAfterSkill") {
       if (actor.passiveFlags?.veil) {
@@ -369,26 +428,26 @@ function createSharedPassiveHandlers(context) {
       actor.passiveTimers.veilRecharge = (actor.passiveTimers.veilRecharge || 0) - 1;
       if (actor.passiveTimers.veilRecharge <= 0) actor.passiveFlags.veil = 1;
     } else if (action === "reduceDamageOnDebuff") {
-      if (event.run?.results?.appliedStatusCount > 0) {
+      if (event.run?.results?.appliedDebuffCount > 0) {
         ctx.addStatus(actor, "umbrakith_legacy_guard", { turns: 1, damageReductionPercent: 5 });
       }
     } else if (action === "zenyxiaAttune") {
       actor.passiveFlags.elementalAttunement ||= "Fire";
+      actor.passiveFlags.zenyxiaBaseMasteryBonus ||= { ...(actor.stats.masteryBonus || {}) };
+      actor.passiveFlags.zenyxiaBaseMasteryResistance ||= { ...(actor.stats.masteryResistance || {}) };
       actor.passiveFlags.zenyxiaAttuned = true;
-      actor.stats.masteryBonus ||= {};
-      actor.stats.masteryResistance ||= {};
-      actor.stats.masteryBonus[actor.passiveFlags.elementalAttunement] = 10;
-      actor.stats.masteryResistance[actor.passiveFlags.elementalAttunement] = 10;
+      actor.stats.masteryBonus = { ...actor.passiveFlags.zenyxiaBaseMasteryBonus, [actor.passiveFlags.elementalAttunement]: (actor.passiveFlags.zenyxiaBaseMasteryBonus[actor.passiveFlags.elementalAttunement] || 0) + 10 };
+      actor.stats.masteryResistance = { ...actor.passiveFlags.zenyxiaBaseMasteryResistance, [actor.passiveFlags.elementalAttunement]: (actor.passiveFlags.zenyxiaBaseMasteryResistance[actor.passiveFlags.elementalAttunement] || 0) + 10 };
     } else if (action === "lilianaRadiantAura") {
       const foes = ctx.alive(ctx.state, actor.side === "ally" ? "enemy" : "ally");
       for (const foe of foes) {
         if (foe.undead || foe.corrupted || foe.statuses?.corruption) {
-          context.hitMastery(actor, foe, "Radiant", Math.max(0.01, 0.05), false, { scalingStat: "MPow", actionType: "passive" });
+          context.hitMastery(actor, foe, "Radiant", Math.max(0.01, 0.05), false, { scalingStat: "MPow", actionType: "passive", kind: "passive" });
         }
       }
     } else if (action === "rayzaTempo") {
       const foes = ctx.alive(ctx.state, actor.side === "ally" ? "enemy" : "ally").filter((unit) => !unit.summon);
-      if (foes.some((foe) => actor.stats.SPD > foe.stats.SPD)) {
+      if (foes.some((foe) => effectiveStat(ctx.state, actor, "SPD") > effectiveStat(ctx.state, foe, "SPD"))) {
         actor.passiveFlags.rayzaCritStacks = Math.min(2, (actor.passiveFlags.rayzaCritStacks || 0) + 1);
       }
     } else if (action === "focusIfNoDamage") {

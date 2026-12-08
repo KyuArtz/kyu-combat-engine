@@ -388,7 +388,7 @@
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/lotc/ren_passive.webp",
         "title": "Dragonkin Resilience",
-        "description": "When Ren falls below 50% HP, gain a one-time 15% DEF boost for 2 turns. His next basic attack also deals bonus Fire damage.",
+        "description": "When Ren falls below 50% HP, gain a one-time 15% DEF boost for 2 turns. His next basic attack also deals bonus Fire damage equal to 20% of his MPow.",
         "type": "passive",
         "effects": [
           "BUFF",
@@ -1565,7 +1565,7 @@
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_passive.webp",
         "title": "Elemental Attunement",
-        "description": "At the start of battle, choose Fire, Water, Air, or Earth. Zenyxia gains 10% damage with the chosen element and 10% resistance to it. Her elemental knowledge allows her damaging skills to deal 15% bonus damage against an enemy's elemental weakness.",
+        "description": "At the start of battle, choose Fire, Water, Air, or Earth. Zenyxia gains 10% damage with the chosen element and 10% resistance to it. Her Prismatic Cataclysm also fractures enemy elemental defenses, reducing all active enemies RES by 15 for 2 turns.",
         "type": "passive",
         "effects": [
           "BUFF",
@@ -1610,7 +1610,7 @@
       "ultimate": {
         "icon": "assets/images/character-presets/skill-icons/lotc/zenyxia_skill_4.webp",
         "title": "Ultimate: Prismatic Cataclysm",
-        "description": "Unleash all six elemental forces in a spectacular magical convergence, dealing 220% MPow damage to all enemies. Each enemy is struck by an element they are weak against, if applicable.",
+        "description": "Unleash all six elemental forces in a magical convergence, dealing 222% MPow damage to all active enemies and reducing their RES by 15 for 2 turns.",
         "type": "active",
         "mpCost": 65,
         "cooldown": 6,
@@ -1722,14 +1722,13 @@
       },
       "ultimate": {
         "icon": "assets/images/character-presets/skill-icons/lotc/arzhelune_skill_4.webp",
-        "title": "Ultimate: Wildroot Trap",
-        "description": "Set a trap for 2 turns. The first enemy action triggers it, dealing 120% ATK Nature damage and applying Root for 1 turn.",
+        "title": "Ultimate: Rain of Thorns",
+        "description": "Unleash a barrage of four Nature-infused arrows against every active enemy. Each arrow deals 50% ATK Nature damage (200% total per enemy).",
         "type": "active",
         "mpCost": 30,
         "cooldown": 3,
         "effects": [
-          "DMG",
-          "CONTROL"
+          "DMG"
         ]
       },
       "backstory": "Arzhelune was just a child when the Great War of LOTC erupted. During the brutal siege of the Luminwood Expanse by the Abyssal Order, a rogue faction of the Umbrakith, his parents, both skilled defenders, fell while protecting their homeland.\n\nOrphaned and alone, Arzhelune survived in the wilds of Elderhaven, sustained only by instinct and an unyielding will to live. Even as a youth, he demonstrated exceptional skill with the bow, swift, focused, and precise, much like his father before him.\n\nOne day, while patrolling the forest outskirts, Floribeth, Warden of the Bloom, noticed the boy practicing with makeshift arrows. She recognized in him the rare harmony between nature and discipline.\n\nMoved by his determination, she took him under her wing. Under her mentorship, Arzhelune was trained in the ancient art of nature-bound archery and Bloomforge discipline.\n\nYears passed. Through perseverance and growth, Arzhelune rose through the ranks and earned the title of Elite Guardian of the Bloom. Now he stands as one of Luminwood's finest marksmen, a silent sentinel watching over the sacred groves, vowing to protect what his parents once died defending.\n\nThey say his arrows strike before the wind whispers. And when darkness fall upon the forest… Arzhelune is already watching."

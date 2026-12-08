@@ -106,13 +106,13 @@ function createBattleDamageRuntime({ state, events, say, effectiveStat, formatio
     if (getPassiveHooks().onDamageTaken) {
       getPassiveHooks().onDamageTaken(target, adjustedAmount, damageType, hpLoss, {
         kind: metadata.kind || "direct", sourceId: sourceActor?.id || null,
-        actionType: metadata.actionType || null, skillKey: metadata.skillKey || null,
+        actionType: metadata.actionType || null, skillKey: metadata.skillKey || null, actionId: metadata.actionId || null,
         absorbedAmount,
       });
     }
     if (getPassiveHooks().onDamageDealt && sourceActor && (metadata.kind || "direct") === "direct") {
       getPassiveHooks().onDamageDealt(sourceActor, target, amount, damageType, {
-        kind: "direct", actionType: metadata.actionType || null, skillKey: metadata.skillKey || null,
+        kind: "direct", actionType: metadata.actionType || null, skillKey: metadata.skillKey || null, actionId: metadata.actionId || null,
       });
     }
 

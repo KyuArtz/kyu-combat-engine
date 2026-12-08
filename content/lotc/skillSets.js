@@ -221,10 +221,10 @@ const mechanics = {
   ],
   zenyxia: [
     skill("enemy", [
-      D("target", 1.20, "Fire", "MPow", { dynamicElementFlag: "elementalAttunement", weaknessBonusPercent: 15 }),
+      D("target", 1.20, "Fire", "MPow", { dynamicElementFlag: "elementalAttunement" }),
     ]),
     skill("enemy", [
-      D("target", 1.50, "Fire", "MPow", { dynamicElementFlag: "elementalAttunement", weaknessBonusPercent: 15 }),
+      D("target", 1.50, "Fire", "MPow", { dynamicElementFlag: "elementalAttunement" }),
       D("adjacentEnemies", .70, "Water", "MPow"),
       S("targetAndTwo", "elemental_convergence_slow", { stat: "SPD", amount: -10, turns: 1, debuff: true }),
     ]),
@@ -234,12 +234,13 @@ const mechanics = {
       { action: "flag", id: "nextElementPenetration", value: true },
     ], ["setup"]),
     skill("none", [
-      D("allEnemies", .37, "Fire", "MPow", { weaknessBonusPercent: 15 }),
-      D("allEnemies", .37, "Water", "MPow", { weaknessBonusPercent: 15 }),
-      D("allEnemies", .37, "Air", "MPow", { weaknessBonusPercent: 15 }),
-      D("allEnemies", .37, "Earth", "MPow", { weaknessBonusPercent: 15 }),
-      D("allEnemies", .37, "Lightning", "MPow", { weaknessBonusPercent: 15 }),
-      D("allEnemies", .37, "Radiant", "MPow", { weaknessBonusPercent: 15 }),
+      D("allEnemies", .37, "Fire", "MPow"),
+      D("allEnemies", .37, "Water", "MPow"),
+      D("allEnemies", .37, "Air", "MPow"),
+      D("allEnemies", .37, "Earth", "MPow"),
+      D("allEnemies", .37, "Lightning", "MPow"),
+      D("allEnemies", .37, "Radiant", "MPow"),
+      S("allEnemies", "elemental_resonance_break", { stat: "RES", amount: -15, turns: 2, debuff: true }),
     ]),
   ],
   arzhelune: [
@@ -247,15 +248,14 @@ const mechanics = {
       D("target", 1.25, "Nature", "ATK", { focusCritFlag: "focus", focusCritBonus: 20, consumeFocus: true }),
     ]),
     skill("none", [
-      D("allEnemies", 1.10, "Physical", "ATK", { bonusPercent: 15, bonusWhenTargetStatus: "arzhelune_mark" }),
+      D("allEnemies", 1.10, "Physical", "ATK", { bonusPercent: 15, bonusWhenTargetStatus: "arzhelune_mark", focusCritFlag: "focus", focusCritBonus: 20, consumeFocus: true }),
       S("allEnemies", "piercing_volley_armor", { stat: "DEF", amount: -10, turns: 2, debuff: true }),
     ]),
     skill("enemy", [
       S("target", "arzhelune_mark", { accuracyPenalty: 20, turns: 2, debuff: true }),
     ], ["setup"]),
-    skill("enemy", [
-      D("target", 1.20, "Nature", "ATK", { bonusPercent: 15, bonusWhenTargetStatus: "arzhelune_mark" }),
-      S("target", "root", { turns: 1, skipTurn: true, debuff: true }),
+    skill("none", [
+      D("allEnemies", .50, "Nature", "ATK", { hits: 4, focusCritFlag: "focus", focusCritBonus: 20, consumeFocus: true }),
     ]),
   ],
   floribeth: [

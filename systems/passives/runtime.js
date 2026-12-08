@@ -66,11 +66,20 @@ function createRuntime(context) {
   function onDamageTaken(target, amount, damageType, hpLoss = amount, metadata = {}) {
     target.damageTakenSinceLastTurn = true;
     passiveRegistry.dispatch(target, "damageTaken", { amount, damageType, hpLoss, ...metadata });
+    for (const ally of state.actors) {
+      if (ally !== target && ally.alive && ally.side === target.side) {
+        passiveRegistry.dispatch(ally, "allyDamageTaken", { target, amount, damageType, hpLoss, ...metadata });
+      }
+    }
   }
 
   function onDamageDealt(actor, target, amount, damageType, metadata = {}) {
     if (!actor || !target) return;
-    passiveRegistry.dispatch(actor, "damageDealt", { target, amount, damageType, ...metadata });
+    const payload = { sourceActor: actor, target, amount, damageType, ...metadata };
+    passiveRegistry.dispatch(actor, "damageDealt", payload);
+    for (const ally of state.actors) {
+      if (ally !== actor && ally.alive && ally.side === actor.side) passiveRegistry.dispatch(ally, "allyDamageDealt", payload);
+    }
   }
 
   function onEvade(actor, attacker) {

@@ -1,4 +1,4 @@
-# Combat Lab 0.1.9
+# Combat Lab 0.1.10
 
 
 A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles with isolated enemy archetypes, enemy skill sets, AI policies and encounter catalogs. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
@@ -92,6 +92,10 @@ LOTC and FOD now ship separate enemy and encounter catalogs. LOTC defaults to `l
 
 An explicit `encounter` selects another encounter from the active profile. An explicit `opponentFactory` continues to take precedence and is useful for faction matches, tests and custom simulations. Shared training opponents remain available through `data/trainingOpponents.js` but are no longer the default profile battle.
 
+## Passive abilities (0.1.10)
+
+LOTC and FOD passives are dispatched through the shared passive lifecycle. All 20 FOD roster characters now have executable passive behavior, including battle-start deployment, turn-start/turn-end timing, direct-damage triggers, status stacking and expiration, ally-heal/damage reactions, charge consumption, and multi-target passive damage. The LOTC audit also corrected Evany's Mischief consumption, Molag's temporary displacement immunity, and Arzhelune's Focus trigger. Follow-up balance tuning gives Ren's unspecified next-basic Fire bonus an initial value of 20% MPow, changes Arzhelune's ultimate to four Nature arrows against every active enemy (50% ATK each), and replaces Zenyxia's enemy-specific elemental-weakness check with a reliable 15 RES reduction on all enemies for 2 turns. Meo-9 now scales from Elishia's ATK, dealing 75% normally and 100% during Nanotech Singularity. Passive regression tests are included in `npm run verify`.
+
 ## Portraits
 
 Character art lives in `ui/web/portraits/<id>.webp` (the same file names the site's `character*Data.json` files point to). The browser lab loads 400 px thumbnails from `ui/web/portraits/thumb/`; any character without art shows `silhouette.webp`, so partially finished rosters never render broken images.
@@ -114,7 +118,7 @@ Requires Python 3 with Pillow (`pip install pillow`). Replaced originals are det
 
 ## Versioning
 
-The current baseline is **0.1.9**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
+The current baseline is **0.1.10**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
 
 ## Profile validation (Phase 15)
 

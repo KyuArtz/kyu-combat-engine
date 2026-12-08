@@ -1,6 +1,7 @@
 "use strict";
 
 const source = require("./characterFodData.json");
+const { makePassive } = require("./passives");
 const ROSTER_KEY = "fod"; // key in the site-facing data file
 
 const D = (target, power, element, scalingStat, extra = {}) =>
@@ -48,8 +49,8 @@ function describeSteps(steps) {
     return `Apply ${step.action} to ${target}.`;
   }).join(" ");
 }
-const skill = (targeting, steps, tags = ["damaging"]) =>
-  ({ targeting, tags, description: describeSteps(steps), message: "FOD technique resolved.", effects: [{ type: "sharedAction", steps }] });
+const skill = (targeting, steps, tags = ["damaging"], description = null) =>
+  ({ targeting, tags, description: description || describeSteps(steps), message: "FOD technique resolved.", effects: [{ type: "sharedAction", steps }] });
 const modeSkill = (modes, tags = ["utility"]) => ({
   targeting: "mode", tags, description: `Choose one mode: ${modes.map((mode) => mode.label).join(", ")}.`,
   modes: modes.map(({ id, label, targeting, steps, description }) => ({
@@ -63,15 +64,15 @@ const mechanics = {
       { id: "repair", label: "Repair", targeting: "ally", description: "Restore 15% Max HP.", steps: [H("target", 15)] },
       { id: "disrupt", label: "Disrupt", targeting: "enemy", description: "Deal Nanotech damage and reduce SPD.", steps: [D("target", .6, "Nanotech", "MPow"), S("target", "nano_disrupt", { stat: "SPD", amount: -10, turns: 2, debuff: true })] },
       { id: "decoy", label: "Decoy", targeting: "none", description: "Gain Evasion.", steps: [S("self", "nano_decoy", { stat: "Evasion", amount: 15, turns: 2 })] },
-    ], ["damaging", "support"]),
+    ], ["damaging", "support", "nanotech"]),
     skill("ally", [SH("target", 25, 2, { adaptive: { resistance: 15 } })], ["guard"]),
-    skill("none", [{ action: "summon", handler: "fodMeo9", name: "Meo-9", turns: 3, skipDeploymentTurn: true, stats: { HP: 1000, MP: 0, ATK: 1, MPow: 1, DEF: 1, RES: 1, SPD: 1, CritRate: 0, Evasion: 0 } }], ["summon"]),
+    skill("none", [{ action: "summon", handler: "fodMeo9", name: "Meo-9", turns: 3, skipDeploymentTurn: true, stats: { HP: 1000, MP: 0, ATK: 1, MPow: 1, DEF: 1, RES: 1, SPD: 1, CritRate: 0, Evasion: 0 } }], ["summon"], "Deploys Meo-9 for 3 subsequent Elishia turns, skipping the deployment turn. After each subsequent Elishia turn, it heals the lowest-HP active ally below 25% Max HP for 10% Max HP instead of attacking; otherwise it fires once for 75% of Elishia's ATK as Physical damage. During Nanotech Singularity, its covering fire increases to 100% of Elishia's ATK. Meo-9 has no destruction or expiration effect."),
     skill("none", [
       B("allAllies", "nano_singularity_atk", "ATK", 15, 3),
       B("allAllies", "nano_singularity_spd", "SPD", 10, 3),
       S("allAllies", "nano_singularity_regen", { hotPercentMaxHP: 5, turns: 3 }),
       S("allEnemies", "nano_singularity_slow", { stat: "SPD", amount: -10, turns: 3, debuff: true }),
-    ], ["support", "form"]),
+    ], ["support", "form", "nanotech"], "Deploys a nanotech field for 3 Elishia turns. All active allies gain ATK +15 and SPD +10, and recover 5% Max HP at the start of their turns. Enemies suffer SPD -10. While Meo-9 is deployed, its covering fire increases to 100% of Elishia's ATK as Physical damage."),
   ],
   evalete: [
     skill("enemy", [D("target", .75, "Energy", "MPow"), S("target", "sentinel_def_down", { stat: "DEF", amount: -15, turns: 2, debuff: true })]),
@@ -158,10 +159,10 @@ const mechanics = {
     skill("none", [D("allEnemies", 1.5, "Toxic", "MPow"), DOT("allEnemies", "claude_poison", "Toxic", .2, 2, "MPow"), B("allAllies", "mayhem_atk", "ATK", 15, 2), B("allAllies", "mayhem_spd", "SPD", 10, 2), S("allEnemies", "mayhem_def", { stat: "DEF", amount: -20, turns: 2, debuff: true })]),
   ],
   tekushiki: [
-    skill("enemy", [D("target", 1, "Toxic", "ATK"), S("target", "corrosion", { turns: 3, stackable: true, maxStacks: 3, debuff: true })]),
-    skill("none", [D("allEnemies", .7, "Toxic", "ATK"), S("allEnemies", "tekushiki_slow", { stat: "SPD", amount: -10, turns: 2, debuff: true }), S("allEnemies", "corrosion", { turns: 3, stackable: true, maxStacks: 3, debuff: true })]),
+    skill("enemy", [D("target", 1, "Toxic", "ATK")]),
+    skill("none", [D("allEnemies", .7, "Toxic", "ATK"), S("allEnemies", "tekushiki_slow", { stat: "SPD", amount: -10, turns: 2, debuff: true })]),
     skill("enemy", [D("target", 1.5, "Toxic", "ATK"), DOT("target", "tekushiki_poison", "Toxic", .15, 2, "ATK"), S("target", "corrosion_def", { stat: "DEF", amount: -10, turns: 2, debuff: true })]),
-    skill("none", [D("allEnemies", 1.2, "Toxic", "ATK"), S("allEnemies", "corrosion", { turns: 3, stackable: true, maxStacks: 3, debuff: true }), S("allEnemies", "tekushiki_slow", { stat: "SPD", amount: -20, turns: 2, debuff: true })]),
+    skill("none", [D("allEnemies", 1.2, "Toxic", "ATK"), S("allEnemies", "tekushiki_slow", { stat: "SPD", amount: -20, turns: 2, debuff: true })]),
   ],
   lexer: [
     skill("enemy", [D("target", .55, "Electromagnetic", "MPow"), S("target", "data_uplink", { damageTakenPercent: 15, turns: 3, debuff: true })]),
@@ -215,7 +216,7 @@ function createSkillSets() {
         category: key === "ultimate" ? "Ultimate" : `Skill ${index + 1}`,
       };
     });
-    return [id, { characterId: id, skills }];
+    return [id, { characterId: id, passive: makePassive(id, character), skills }];
   }));
 }
 

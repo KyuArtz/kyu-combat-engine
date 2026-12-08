@@ -58,7 +58,13 @@ function addStatus(target, key, data) {
   }
   if (!target.alive) return false;
   if (!target.statuses || typeof target.statuses !== "object" || Array.isArray(target.statuses)) target.statuses = {};
-  if ((target.passive?.immunities || []).includes(key)) return false;
+  const immunities = [
+    ...(target.passive?.immunities || []),
+    ...Object.values(target.statuses).flatMap((status) => Array.isArray(status.immunities) ? status.immunities : []),
+  ];
+  const actionDelay = Boolean(data.skipAction || data.skipTurn || (Number.isFinite(data.delayCR) && data.delayCR > 0) || ["stagger", "staggered", "system_lock"].includes(key));
+  const displacement = Boolean(data.displacement || data.forceMove || ["displacement", "knockback", "forced_move"].includes(key));
+  if (immunities.includes(key) || (actionDelay && immunities.includes("action_delay")) || (displacement && immunities.includes("displacement"))) return false;
   // Stagger delays readiness rather than deleting the actor's next action.
   // Reapplication refreshes the marker but never pushes CR back a second time.
   if (key === "staggered" && !target.statuses.staggered && Number.isFinite(data.delayCR) && data.delayCR > 0) {

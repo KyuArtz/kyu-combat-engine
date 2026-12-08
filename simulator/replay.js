@@ -38,7 +38,7 @@ function createReplayRecord(battle, config = {}) {
   return {
     format: "combat-lab-replay",
     formatVersion: 1,
-    engineVersion: "0.1.9",
+    engineVersion: "0.1.10",
     createdAt: new Date().toISOString(),
     config: { ...config },
     outcome: snapshot.result,

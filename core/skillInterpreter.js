@@ -32,7 +32,9 @@ function createSkillInterpreter(context) {
         return false;
       }
     }
-    if (!ready(actor, skill.key, skill.cost)) {
+    const costDiscount = Math.max(0, Number(actor.passiveFlags?.nextSkillDiscount) || 0);
+    const effectiveCost = Math.max(0, skill.cost - costDiscount);
+    if (!ready(actor, skill.key, effectiveCost)) {
       say(skill.unavailableMessage || `${skill.name} is unavailable (MP/cooldown).`);
       return false;
     }
@@ -47,14 +49,16 @@ function createSkillInterpreter(context) {
     const hadBattleTimers = Boolean(state && Object.hasOwn(state, "battleTimers"));
     const timersSnapshot = hadBattleTimers ? structuredClone(state.battleTimers) : null;
     try {
-      pay(actor, skill.cost);
+      pay(actor, effectiveCost);
+      if (costDiscount > 0) actor.passiveFlags.nextSkillDiscount = 0;
       actor.cooldowns ||= {};
       actor.cooldowns[skill.key] = skill.cooldown;
       if (skill.cooldown > 0) {
         actor.cooldownFresh ||= {};
         actor.cooldownFresh[skill.key] = true;
       }
-      const run = { data, skill, actor, target, mode, results: {}, after: [] };
+      const run = { data, skill, actor, target, mode, targeting, results: {}, after: [] };
+      lifecycle.passiveRegistry?.dispatch(actor, "skillStarted", { skill, target, mode, run });
       const messageValues = { actor: actor.name, target: target && target.name };
       if (variant.announce) say(formatMessage(variant.announce, messageValues));
       for (const effect of variant.effects) effectRegistry.dispatch(effect, run);
@@ -66,6 +70,9 @@ function createSkillInterpreter(context) {
         for (const effect of hook.effects) effectRegistry.dispatch(effect, run);
       }
       lifecycle.passiveRegistry?.dispatch(actor, "skillUsed", { skill, target, mode, run });
+      for (const ally of state?.actors || []) {
+        if (ally !== actor && ally.alive && ally.side === actor.side) lifecycle.passiveRegistry?.dispatch(ally, "allySkillUsed", { actor, skill, target, mode, run });
+      }
       return true;
     } catch (error) {
       for (const { unit, values } of snapshots) {
