@@ -19,6 +19,7 @@
     "fod:web": "COMBATLAB_PROFILE=fod node ui/web/server.js",
     "replay": "node simulator/replayCli.js",
     "benchmark": "node simulator/benchmarkCli.js",
+    "benchmark:encounters": "node simulator/encounterBenchmark.js",
     "validate:profiles": "node simulator/profileValidationCli.js",
     "portraits": "node scripts/portraits.js",
     "experiment": "node simulator/experimentCli.js",

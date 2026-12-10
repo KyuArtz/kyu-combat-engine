@@ -1,5 +1,5 @@
 'use strict';
-const { runProfileBatch } = require('./profileBatch');
+const { runProfileBatch, validateEncounterId } = require('./profileBatch');
 
 function wilsonInterval(successes, trials, z = 1.96) {
   if (!Number.isInteger(successes) || !Number.isInteger(trials) || trials <= 0 || successes < 0 || successes > trials) return null;
@@ -61,12 +61,13 @@ async function runBenchmarkSuite(profile, {
     ids.add(scenario.id);
     const team = scenario.partyIds || profile.characterIds.slice(0, 3);
     if (!Array.isArray(team) || team.length < 1 || team.some((id) => !profile.characterIds.includes(id)) || new Set(team).size !== team.length) throw new TypeError(`Scenario ${scenario.id} has invalid partyIds.`);
+    try { validateEncounterId(profile, scenario.encounterId); } catch (error) { error.message = `Scenario ${scenario.id}: ${error.message}`; throw error; }
   }
   const generatedAt = new Date().toISOString();
   const records = [];
   for (const scenario of scenarioList) {
-    const batch = await runProfileBatch(profile, { battles, startSeed, maxTurns, policy, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) });
-    records.push({ scenario: { id: scenario.id, name: scenario.name || scenario.id, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) }, config: batch.config, metrics: metricsFromBatch(batch), failures: batch.failures });
+    const batch = await runProfileBatch(profile, { battles, startSeed, maxTurns, policy, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3), encounterId: scenario.encounterId ?? null });
+    records.push({ scenario: { id: scenario.id, name: scenario.name || scenario.id, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3), ...(scenario.encounterId ? { encounterId: scenario.encounterId } : {}) }, config: batch.config, metrics: metricsFromBatch(batch), failures: batch.failures });
   }
   return { schemaVersion: suiteId, labVersion: '0.1.11', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
 }
@@ -86,6 +87,10 @@ function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {
     const oldParty = old.config?.partyIds || old.scenario?.partyIds || [];
     const newParty = current.config?.partyIds || current.scenario?.partyIds || [];
     if (JSON.stringify(oldParty) !== JSON.stringify(newParty)) configDifferences.push({ key: 'partyIds', baseline: oldParty, candidate: newParty });
+    // Older reports have no encounterId; a missing value means "the profile's default encounter" and compares as null.
+    const oldEncounter = old.config?.encounterId ?? old.scenario?.encounterId ?? null;
+    const newEncounter = current.config?.encounterId ?? current.scenario?.encounterId ?? null;
+    if (oldEncounter !== newEncounter) configDifferences.push({ key: 'encounterId', baseline: oldEncounter, candidate: newEncounter });
     if (configDifferences.length) flags.push(`CONFIGURATION_CHANGED: ${configDifferences.map((item) => item.key).join(', ')} differ; this is not a strict paired benchmark.`);
     if (b.completed < limits.minimumBattles || c.completed < limits.minimumBattles) flags.push(`LOW_SAMPLE_SIZE: each side should complete at least ${limits.minimumBattles} battles.`);
     const winDelta = c.winRate - b.winRate;

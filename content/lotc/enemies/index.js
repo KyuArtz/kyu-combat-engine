@@ -55,5 +55,26 @@ module.exports = createProfileEnemyContent({
       reinforcements: [{ id: "cinder-reinforcements", trigger: { type: "enemyDefeatedCount", atLeast: 3 }, enemies: [{ enemy: "lotc_hound", instanceId: "reinforcement", stats: { HP: 360 } }] }],
       rewards: { encounterPoints: 100 },
     },
+    // Optional veteran encounter. Every spawned enemy has a unique instanceId so actor ids never collide across waves.
+    lotc_ashen_siege: {
+      id: "lotc_ashen_siege", name: "Ashen Siege Line",
+      description: "A veteran siege line: a bulwark and hound hold the breach, hexers and hounds press the flanks, and a hardened bulwark anchors the commander's stand.",
+      waves: [
+        { id: "siege-vanguard", name: "Siege Vanguard", enemies: [
+          { enemy: "lotc_ashguard", instanceId: "vanguard", stats: { HP: 980, ATK: 88, DEF: 68 } },
+          { enemy: "lotc_hound", instanceId: "vanguard", stats: { HP: 520, ATK: 94 } },
+        ] },
+        { id: "siege-casters", name: "Siege Casters", enemies: [
+          { enemy: "lotc_hexer", instanceId: "casters", stats: { HP: 680, MPow: 104, SPD: 106 } },
+          { enemy: "lotc_hound", instanceId: "casters-a", stats: { HP: 520, ATK: 94 } },
+          { enemy: "lotc_hound", instanceId: "casters-b", stats: { HP: 470, ATK: 90 } },
+        ] },
+        { id: "siege-commander", name: "Siege Commander", enemies: [
+          { enemy: "lotc_ashguard", instanceId: "commander", stats: { HP: 1120, ATK: 92, DEF: 74 } },
+          { enemy: "lotc_hexer", instanceId: "commander", stats: { HP: 640, MPow: 100 } },
+        ] },
+      ],
+      reinforcements: [{ id: "siege-last-hound", trigger: { type: "enemyDefeatedCount", atLeast: 5 }, enemies: [{ enemy: "lotc_hound", instanceId: "last-hound", stats: { HP: 440, ATK: 96 } }] }],
+    },
   },
 });
