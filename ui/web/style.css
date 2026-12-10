@@ -212,7 +212,7 @@ main {
     0 7px 22px #0005;
 }
 .hero-art {
-  height: 112px;
+  height: 250px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2692,3 +2692,5 @@ main {
 .unit-card.fx-target::before {
   background: #ffd166;
 }
+
+.analytics-caveat { margin: 4px 0 8px; color: #8796aa; font: 8px/1.5 \"DM Sans\"; }

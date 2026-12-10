@@ -13,6 +13,10 @@ test('benchmark suite runs a reproducible profile scenario and stores metrics/co
   assert.equal(report.scenarios[0].config.startSeed, 7200);
   assert.equal(report.scenarios[0].metrics.completed, 1);
   assert.ok(report.scenarios[0].metrics.winRate95CI);
+  assert.equal(typeof report.scenarios[0].metrics.averageDifficultyScore, 'number');
+  assert.ok(report.scenarios[0].metrics.difficultyDistribution);
+  assert.ok(report.scenarios[0].metrics.ai);
+  assert.ok(Array.isArray(report.scenarios[0].metrics.waves));
 });
 
 test('benchmark comparison flags shifts and low samples, compares character metrics', () => {
@@ -30,4 +34,17 @@ test('benchmark comparison flags shifts and low samples, compares character metr
 test('benchmark suite validates scenario configuration and comparison inputs', async () => {
   await assert.rejects(runBenchmarkSuite(loadProfile('fod'), { scenarios: [] }), /non-empty array/);
   assert.throws(() => compareBenchmarkSuites({}, {}), /valid benchmark suite reports/);
+});
+
+
+test('benchmark comparison flags material encounter difficulty and AI diagnostic shifts', () => {
+  const baseMetrics = { completed: 100, failures: 0, wins: 70, winRate: .7, averageRounds: 8, allyDamagePerBattle: 1000, enemyDamagePerBattle: 500, allySurvivalRate: .9, allyRemainingHpRatio: .8, averageDifficultyScore: 20, ai: { validDecisionRate: .98, noObservedEffectRate: .02 }, perCharacter: [] };
+  const candidateMetrics = { ...baseMetrics, averageDifficultyScore: 35, ai: { validDecisionRate: .85, noObservedEffectRate: .2 } };
+  const base = { kind: 'combat-lab-benchmark', scenarios: [{ scenario: { id: 'main' }, config: {}, metrics: baseMetrics }] };
+  const candidate = { kind: 'combat-lab-benchmark', scenarios: [{ scenario: { id: 'main' }, config: {}, metrics: candidateMetrics }] };
+  const item = compareBenchmarkSuites(base, candidate).comparisons[0];
+  assert.equal(item.status, 'WARNING');
+  assert.ok(item.flags.some((flag) => flag.startsWith('DIFFICULTY_SHIFT')));
+  assert.ok(item.flags.some((flag) => flag.startsWith('AI_VALID_DECISION_SHIFT')));
+  assert.ok(item.flags.some((flag) => flag.startsWith('AI_NO_OBSERVED_EFFECT_SHIFT')));
 });

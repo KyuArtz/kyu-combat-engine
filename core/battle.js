@@ -263,9 +263,9 @@ function createBattle({
       ...(standaloneMatch ? { standalone: true } : {}),
     };
     emitCombatEvent(events, "BattleStarted", { seed: state.rng.seed });
-    emitCombatEvent(events, "EncounterStarted", { encounterId, waveCount: waves.length });
+    emitCombatEvent(events, "EncounterStarted", { encounterId, waveCount: waves.length, round: state.round });
     emitCombatEvent(events, "EncounterWaveStarted", {
-      encounterId, waveIndex: 1, waveId: waves[0].id || "main", name: waves[0].name || "Main Wave",
+      encounterId, waveIndex: 1, waveId: waves[0].id || "main", name: waves[0].name || "Main Wave", round: state.round,
     });
     for (const unit of initialSummons) {
       emitCombatEvent(events, "ActorSummoned", { actorId: unit.id, ownerId: unit.ownerId || "unknown", side: unit.side, round: state.round });

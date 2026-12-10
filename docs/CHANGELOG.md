@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.11 — Character balance, elemental defense and advanced encounter analytics
+
+- Extended encounter analytics with per-wave start/clear rounds, duration, damage, enemy knockouts and reinforcement counts; encounter lifecycle events now include optional round metadata.
+- Added per-enemy AI diagnostics for target-selection strategy, chosen candidate rank/chance, target switches, rejected decisions and turns with no event-observed combat effect.
+- Added difficulty, round-count and allied-survival distributions with sample-quality labels, plus difficulty/AI diagnostic deltas in stress and benchmark comparisons. Stress comparisons also report per-wave and per-enemy changes; composition rankings expose team difficulty and AI rates.
+- Expanded browser batch reports with encounter difficulty, enemy decision and wave breakdowns; heuristic limitations are displayed alongside the metrics.
+
+### Breaking changes
+
+- None. All analytics and diagnostic additions are additive and opt-in.
+
 ## 0.1.10 — Passive ability runtime audit and completion
 
 - Set Ren's next-basic Fire bonus to an initial 20% MPow value and documented the coefficient in his passive description.
@@ -15,6 +26,7 @@
 ### Breaking changes
 
 - No public API signatures were removed. Passive lifecycle event support is additive. Custom `ready` and `pay` callbacks receive the effective skill cost when an active passive discount is available.
+- Removed `weaknessBonusPercent` processing from shared skill damage resolution. Zenyxia no longer requires enemy `elementalWeaknesses` metadata; her ultimate now applies a general RES debuff instead.
 
 ## 0.1.9 — Profile-authored enemies and encounter foundation
 

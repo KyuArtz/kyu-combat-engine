@@ -23,6 +23,22 @@ function metricsFromBatch(batch) {
     enemyDamagePerBattle: analytics.sides?.enemy?.damagePerBattle || 0,
     allySurvivalRate: analytics.encounter?.averageAllySurvivalRate || 0,
     allyRemainingHpRatio: analytics.encounter?.averageAllyRemainingHpRatio || 0,
+    averageDifficultyScore: analytics.encounter?.averageDifficultyScore || 0,
+    difficultyDistribution: analytics.encounter?.difficultyDistribution || null,
+    roundDistribution: analytics.encounter?.roundDistribution || null,
+    sampleQuality: analytics.encounter?.sampleQuality || 'unknown',
+    reinforcements: analytics.reinforcements || { groups: 0, queued: 0 },
+    ai: analytics.ai ? {
+      acceptedDecisions: analytics.ai.acceptedDecisions || 0,
+      rejectedDecisions: analytics.ai.rejectedDecisions || 0,
+      validDecisionRate: analytics.ai.validDecisionRate ?? 1,
+      noObservedEffectRate: analytics.ai.noObservedEffectRate || 0,
+      finishOpportunityConversion: analytics.ai.finishOpportunityConversion ?? null,
+      averageChosenCandidateRank: analytics.ai.averageChosenCandidateRank ?? null,
+      averageChosenTargetChance: analytics.ai.averageChosenTargetChance ?? null,
+      perEnemy: analytics.ai.perEnemy || [],
+    } : null,
+    waves: analytics.waves || [],
     perCharacter: (analytics.perCharacter || []).map((actor) => ({
       actorId: actor.actorId, name: actor.name, damagePerAppearance: actor.damagePerAppearance,
       survivalRate: actor.survivalRate, appearances: actor.appearances,
@@ -52,12 +68,12 @@ async function runBenchmarkSuite(profile, {
     const batch = await runProfileBatch(profile, { battles, startSeed, maxTurns, policy, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) });
     records.push({ scenario: { id: scenario.id, name: scenario.name || scenario.id, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3) }, config: batch.config, metrics: metricsFromBatch(batch), failures: batch.failures });
   }
-  return { schemaVersion: suiteId, labVersion: '0.1.10', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
+  return { schemaVersion: suiteId, labVersion: '0.1.11', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
 }
 
 function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {
   if (!baseline?.scenarios || !candidate?.scenarios || baseline.kind !== 'combat-lab-benchmark' || candidate.kind !== 'combat-lab-benchmark') throw new TypeError('Both inputs must be valid benchmark suite reports.');
-  const limits = { winRateDelta: 0.10, damageRelative: 0.15, roundsRelative: 0.20, survivalDelta: 0.10, minimumBattles: 30, ...thresholds };
+  const limits = { winRateDelta: 0.10, damageRelative: 0.15, roundsRelative: 0.20, survivalDelta: 0.10, difficultyScoreDelta: 10, aiValidDecisionRateDelta: 0.05, aiNoObservedEffectRateDelta: 0.10, minimumBattles: 30, ...thresholds };
   const oldById = new Map(baseline.scenarios.map((s) => [s.scenario.id, s]));
   const comparisons = candidate.scenarios.map((current) => {
     const old = oldById.get(current.scenario.id);
@@ -82,6 +98,12 @@ function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {
     if (roundsRel !== null && Math.abs(roundsRel) > limits.roundsRelative) flags.push(`BATTLE_LENGTH_SHIFT: ${(roundsRel * 100).toFixed(1)}% relative change exceeds ${limits.roundsRelative * 100}%.`);
     const survivalDelta = c.allySurvivalRate - b.allySurvivalRate;
     if (Math.abs(survivalDelta) > limits.survivalDelta) flags.push(`SURVIVAL_SHIFT: ${(survivalDelta * 100).toFixed(1)} percentage-point change exceeds ${limits.survivalDelta * 100}.`);
+    const difficultyDelta = (c.averageDifficultyScore || 0) - (b.averageDifficultyScore || 0);
+    if (Math.abs(difficultyDelta) > limits.difficultyScoreDelta) flags.push(`DIFFICULTY_SHIFT: ${difficultyDelta.toFixed(1)} points exceeds ${limits.difficultyScoreDelta}.`);
+    const aiValidDelta = c.ai && b.ai ? (c.ai.validDecisionRate || 0) - (b.ai.validDecisionRate || 0) : null;
+    if (aiValidDelta !== null && Math.abs(aiValidDelta) > limits.aiValidDecisionRateDelta) flags.push(`AI_VALID_DECISION_SHIFT: ${(aiValidDelta * 100).toFixed(1)} percentage-point change exceeds ${limits.aiValidDecisionRateDelta * 100}.`);
+    const aiNoEffectDelta = c.ai && b.ai ? (c.ai.noObservedEffectRate || 0) - (b.ai.noObservedEffectRate || 0) : null;
+    if (aiNoEffectDelta !== null && Math.abs(aiNoEffectDelta) > limits.aiNoObservedEffectRateDelta) flags.push(`AI_NO_OBSERVED_EFFECT_SHIFT: ${(aiNoEffectDelta * 100).toFixed(1)} percentage-point change exceeds ${limits.aiNoObservedEffectRateDelta * 100}.`);
     if (c.failures > 0) flags.push(`SIMULATION_FAILURES: ${c.failures} candidate battle(s) failed.`);
     const oldChars = new Map((b.perCharacter || []).map((actor) => [actor.actorId, actor]));
     const characterChanges = (c.perCharacter || []).map((actor) => {
@@ -90,9 +112,9 @@ function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {
     });
     let severity = 'NORMAL';
     if (flags.some((f) => f.startsWith('SIMULATION_FAILURES:'))) severity = 'CRITICAL';
-    else if (configDifferences.length || flags.some((f) => ['WIN_RATE_SHIFT:', 'DAMAGE_SHIFT:', 'SURVIVAL_SHIFT:', 'BATTLE_LENGTH_SHIFT:'].some((prefix) => f.startsWith(prefix)))) severity = 'WARNING';
+    else if (configDifferences.length || flags.some((f) => ['WIN_RATE_SHIFT:', 'DAMAGE_SHIFT:', 'SURVIVAL_SHIFT:', 'BATTLE_LENGTH_SHIFT:', 'DIFFICULTY_SHIFT:', 'AI_VALID_DECISION_SHIFT:', 'AI_NO_OBSERVED_EFFECT_SHIFT:'].some((prefix) => f.startsWith(prefix)))) severity = 'WARNING';
     else if (flags.length) severity = 'NOTICE';
-    return { scenarioId: current.scenario.id, scenarioName: current.scenario.name, status: severity, flags, configDifferences, deltas: { winRate: winDelta, winRatePercentagePoints: winDelta * 100, allyDamagePerBattle: damageDelta, allyDamageRelative: damageRel, averageRoundsRelative: roundsRel, allySurvivalRate: survivalDelta }, baseline: b, candidate: c, characterChanges };
+    return { scenarioId: current.scenario.id, scenarioName: current.scenario.name, status: severity, flags, configDifferences, deltas: { winRate: winDelta, winRatePercentagePoints: winDelta * 100, allyDamagePerBattle: damageDelta, allyDamageRelative: damageRel, averageRoundsRelative: roundsRel, allySurvivalRate: survivalDelta, averageDifficultyScore: difficultyDelta, aiValidDecisionRate: aiValidDelta, aiNoObservedEffectRate: aiNoEffectDelta }, baseline: b, candidate: c, characterChanges };
   });
   const missing = baseline.scenarios.filter((s) => !candidate.scenarios.some((c) => c.scenario.id === s.scenario.id)).map((s) => s.scenario.id);
   if (missing.length) comparisons.push({ status: 'REMOVED_SCENARIOS', flags: missing.map((id) => `Baseline scenario missing from candidate: ${id}`), scenarioIds: missing });
