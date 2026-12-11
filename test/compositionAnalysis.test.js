@@ -33,6 +33,9 @@ test('composition analysis compares team candidates with shared seeds and respec
   assert.equal(report.config.sampling, 'seeded-random');
   assert.equal(report.ranking.length, 2);
   assert.ok(report.ranking.every(team => team.completed === 1 && team.characterIds.length === 3));
+  assert.ok(report.ranking.every(team => typeof team.averageDifficultyScore === "number"));
+  assert.ok(report.ranking.every(team => team.difficultyDistribution?.samples === 1));
+  assert.ok(report.ranking.every(team => typeof team.aiValidDecisionRate === "number"));
   assert.equal(report.ranking[0].rank, 1);
 });
 

@@ -13,12 +13,13 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
     throw new RangeError('lowHpThreshold must be between 0 and 1.');
   }
   const actors = new Map(battle.state.actors.map((actor) => [actor.id, actor]));
+  const sideById = new Map(battle.state.actors.map((actor) => [actor.id, actor.side || null]));
   const byActor = {};
   const skills = {};
   const side = {};
   const metrics = (id) => byActor[id] ||= {
     actorId: id, name: actors.get(id)?.name || id, faction: actors.get(id)?.faction || null,
-    side: actors.get(id)?.side || null, appearances: 1, damageDealt: 0, hpDamageDealt: 0,
+    side: actors.get(id)?.side || sideById.get(id) || null, appearances: 1, damageDealt: 0, hpDamageDealt: 0,
     shieldDamageDealt: 0, damageReceived: 0, healingGiven: 0, healingReceived: 0,
     shieldsGiven: 0, statusesApplied: 0, skillUses: 0, basicAttacks: 0, knockouts: 0,
     survived: Boolean(actors.get(id)?.alive), survivalRate: actors.get(id)?.alive ? 1 : 0, remainingHpRatio: actors.get(id)?.stats?.HP > 0
@@ -30,8 +31,20 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
   };
   const activeAction = new Map();
   const lastDamageSource = new Map();
-  const ai = { decisions: 0, rejected: 0, finishOpportunities: 0, missedFinishOpportunities: 0, targetSwitches: 0 };
+  const currentTurnActor = new Map();
+  const ai = { decisions: 0, rejected: 0, finishOpportunities: 0, missedFinishOpportunities: 0, targetSwitches: 0, noObservedEffect: 0, targetChoices: 0, chosenTopRank: 0, chosenRankSamples: 0, chosenChance: 0, chosenChanceSamples: 0 };
+  const aiActors = {};
   const lastTarget = new Map();
+  const waves = new Map();
+  let currentWaveIndex = null;
+  let encounterId = null;
+  const aiMetric = (id) => aiActors[id] ||= { actorId: id, decisions: 0, rejectedDecisions: 0, noObservedEffect: 0, targetChoices: 0, targetSwitches: 0, strategies: {}, chosenTopRank: 0, chosenRankSamples: 0, chosenChance: 0, chosenChanceSamples: 0, candidateCount: 0 };
+  const waveMetric = (event) => {
+    const index = Number.isInteger(event?.waveIndex) ? event.waveIndex : (currentWaveIndex || 1);
+    const key = `${event?.encounterId || encounterId || 'encounter'}:${index}`;
+    if (!waves.has(key)) waves.set(key, { encounterId: event?.encounterId || encounterId || null, waveIndex: index, waveId: event?.waveId || `wave-${index}`, name: event?.name || `Wave ${index}`, startRound: null, clearRound: null, durationRounds: null, allyTurns: 0, enemyTurns: 0, allyDamage: 0, enemyDamage: 0, enemyKnockouts: 0, reinforcementGroups: 0, reinforcementsQueued: 0 });
+    return waves.get(key);
+  };
   const allies = battle.state.actors.filter((actor) => actor.side === 'ally');
   const enemies = battle.state.actors.filter((actor) => actor.side === 'enemy');
   const sideMetrics = (name) => side[name] ||= { actors: 0, survivingActors: 0, knockouts: 0, damageDealt: 0, damageReceived: 0, healing: 0 };
@@ -39,12 +52,54 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
 
   for (const event of battle.events.history) {
     const actorId = event.actorId || event.sourceId;
-    if (event.type === 'TurnStarted') activeAction.delete(event.actorId);
+    if (event.type === 'EncounterStarted') encounterId = event.encounterId || null;
+    if (event.type === 'EncounterWaveStarted') {
+      currentWaveIndex = event.waveIndex;
+      const wave = waveMetric(event);
+      wave.waveId = event.waveId || wave.waveId;
+      wave.name = event.name || wave.name;
+      if (wave.startRound === null && finite(event.round)) wave.startRound = event.round;
+    }
+    if (event.type === 'EncounterWaveCleared') {
+      const wave = waveMetric(event);
+      wave.clearRound = finite(event.round) ? event.round : null;
+      wave.durationRounds = wave.startRound === null || wave.clearRound === null ? null : Math.max(1, wave.clearRound - wave.startRound + 1);
+    }
+    if (event.type === 'ReinforcementsQueued') {
+      const wave = waveMetric({ waveIndex: currentWaveIndex });
+      wave.reinforcementGroups++;
+      wave.reinforcementsQueued += Math.max(0, Number(event.count || 0));
+    }
+    if (event.type === 'TurnStarted') {
+      activeAction.delete(event.actorId);
+      const turnSide = event.side || actors.get(event.actorId)?.side || null;
+      if (turnSide) sideById.set(event.actorId, turnSide);
+      currentTurnActor.set(turnSide, event.actorId);
+      const wave = waveMetric({ waveIndex: currentWaveIndex });
+      if (event.side === 'ally') wave.allyTurns++;
+      if (event.side === 'enemy') wave.enemyTurns++;
+    }
+    if (event.type === 'EnemyTargetChosen') {
+      const m = aiMetric(event.actorId);
+      const candidates = Array.isArray(event.candidates) ? event.candidates : [];
+      const rank = candidates.findIndex((candidate) => candidate.id === event.targetId);
+      const chosen = rank >= 0 ? candidates[rank] : null;
+      m.targetChoices++; m.strategies[event.strategy || 'unknown'] = (m.strategies[event.strategy || 'unknown'] || 0) + 1;
+      m.candidateCount += candidates.length;
+      if (rank >= 0) { m.chosenTopRank += rank + 1; m.chosenRankSamples++; }
+      if (finite(chosen?.chance)) { m.chosenChance += chosen.chance; m.chosenChanceSamples++; }
+      ai.targetChoices++;
+      if (rank >= 0) { ai.chosenTopRank += rank + 1; ai.chosenRankSamples++; }
+      if (finite(chosen?.chance)) { ai.chosenChance += chosen.chance; ai.chosenChanceSamples++; }
+    }
     if (event.type === 'ActionChosen') {
       const decision = event.decision || {};
+      if (event.kind === 'enemy') sideById.set(event.actorId, 'enemy');
+      if (event.kind === 'player') sideById.set(event.actorId, 'ally');
       const action = { type: decision.type, skillKey: decision.skillKey || null, targetId: decision.targetId || null, rejected: false,
+        effects: { damage: 0, healing: 0, shielding: 0, statuses: 0, knockouts: 0 },
         skill: (decision.type === 'skill' || decision.type === 'enemySkill') ? skillMetric(event.actorId, decision.skillKey || 'unknown') : null };
-      if (actors.get(event.actorId)?.side === 'enemy' && decision.targetId) {
+      if (sideById.get(event.actorId) === 'enemy' && decision.targetId) {
         const opposing = battle.state.actors.filter((unit) => unit.alive && unit.side === 'ally');
         const low = opposing.filter((unit) => finite(unit.stats?.HP) && unit.stats.HP > 0 && unit.hp / unit.stats.HP <= lowHpThreshold);
         action.finishOpportunity = low.length > 0;
@@ -52,8 +107,9 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
       }
       activeAction.set(event.actorId, action);
     }
-    if (event.type === 'DecisionRejected' && actors.get(event.actorId)?.side === 'enemy') {
+    if (event.type === 'DecisionRejected' && (event.kind === 'enemy' || sideById.get(event.actorId) === 'enemy')) {
       ai.rejected++;
+      aiMetric(event.actorId).rejectedDecisions++;
       const rejectedAction = activeAction.get(event.actorId);
       if (rejectedAction) rejectedAction.rejected = true;
     }
@@ -76,7 +132,11 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
         const m = metrics(source); m.damageDealt += total; m.hpDamageDealt += hp; m.shieldDamageDealt += shield;
         sideMetrics(m.side).damageDealt += total;
         const action = activeAction.get(source);
+        if (action) action.effects.damage += total;
         if (action?.skill) { action.skill.damage += total; action.skill.hpDamage += hp; action.skill.shieldDamage += shield; }
+        const wave = waveMetric({ waveIndex: currentWaveIndex });
+        if (event.sourceSide === 'ally' || actors.get(source)?.side === 'ally') wave.allyDamage += total;
+        else if (event.sourceSide === 'enemy' || actors.get(source)?.side === 'enemy') wave.enemyDamage += total;
       }
       if (target) { const m = metrics(target); m.damageReceived += total; sideMetrics(m.side).damageReceived += total; }
       if (target) lastDamageSource.set(target, source || null);
@@ -84,42 +144,48 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
     if (event.type === 'Healed') {
       const amount = Math.max(0, Number(event.healed || 0));
       metrics(event.targetId).healingReceived += amount;
-      const source = [...activeAction.keys()].at(-1);
+      const source = currentTurnActor.get('ally') || currentTurnActor.get('enemy');
       if (source) {
         metrics(source).healingGiven += amount;
         sideMetrics(metrics(source).side).healing += amount;
-        const action = activeAction.get(source); if (action?.skill) action.skill.healing += amount;
+        const action = activeAction.get(source); if (action) action.effects.healing += amount;
+        if (action?.skill) action.skill.healing += amount;
       }
     }
     if (event.type === 'ShieldGained') {
       const amount = Math.max(0, Number(event.amount || 0));
-      const source = [...activeAction.keys()].at(-1);
-      if (source) { metrics(source).shieldsGiven += amount; const action = activeAction.get(source); if (action?.skill) action.skill.shielding += amount; }
+      const source = currentTurnActor.get('ally') || currentTurnActor.get('enemy');
+      if (source) { metrics(source).shieldsGiven += amount; const action = activeAction.get(source); if (action) action.effects.shielding += amount; if (action?.skill) action.skill.shielding += amount; }
     }
     if (event.type === 'StatusApplied') {
-      const source = [...activeAction.keys()].at(-1);
-      if (source) { const action = activeAction.get(source); if (action?.skill) action.skill.statusesApplied++; }
+      const source = currentTurnActor.get('ally') || currentTurnActor.get('enemy');
+      if (source) { metrics(source).statusesApplied++; const action = activeAction.get(source); if (action) action.effects.statuses++; if (action?.skill) action.skill.statusesApplied++; }
       if (event.targetId) metrics(event.targetId);
     }
     if (event.type === 'ActorDied') {
       metrics(event.actorId).knockouts++;
       const source = lastDamageSource.get(event.actorId);
-      if (source) { const action = activeAction.get(source); if (action?.skill) action.skill.knockouts++; }
+      if (source) { const action = activeAction.get(source); if (action) action.effects.knockouts++; if (action?.skill) action.skill.knockouts++; }
       sideMetrics(event.side).knockouts++;
+      if (event.side === 'enemy') waveMetric({ waveIndex: currentWaveIndex }).enemyKnockouts++;
     }
     if (event.type === 'TurnEnded' && event.actorId) {
       const completedAction = activeAction.get(event.actorId);
-      if (actors.get(event.actorId)?.side === 'enemy' && completedAction && !completedAction.rejected) {
+      if ((event.side === 'enemy' || sideById.get(event.actorId) === 'enemy') && completedAction && !completedAction.rejected) {
         ai.decisions++;
+        const actorAi = aiMetric(event.actorId);
+        actorAi.decisions++;
+        if (Object.values(completedAction.effects || {}).every((value) => value === 0)) { ai.noObservedEffect++; actorAi.noObservedEffect++; }
         if (completedAction.finishOpportunity) ai.finishOpportunities++;
         if (completedAction.missedFinishOpportunity) ai.missedFinishOpportunities++;
         if (completedAction.targetId) {
           const previous = lastTarget.get(event.actorId);
-          if (previous && previous !== completedAction.targetId) ai.targetSwitches++;
+          if (previous && previous !== completedAction.targetId) { ai.targetSwitches++; actorAi.targetSwitches++; }
           lastTarget.set(event.actorId, completedAction.targetId);
         }
       }
       activeAction.delete(event.actorId);
+      currentTurnActor.delete(event.side || sideById.get(event.actorId) || actors.get(event.actorId)?.side);
     }
   }
 
@@ -156,16 +222,32 @@ function analyzeBattle(battle, { lowHpThreshold = 0.2 } = {}) {
       finishOpportunities: ai.finishOpportunities, missedFinishOpportunities: ai.missedFinishOpportunities,
       finishOpportunityConversion: ai.finishOpportunities ? round((ai.finishOpportunities - ai.missedFinishOpportunities) / ai.finishOpportunities, 4) : null,
       targetSwitches: ai.targetSwitches,
-      note: 'Heuristic indicators only; finish opportunities use the configured low-HP threshold and do not establish optimal play.',
+      noObservedEffectTurns: ai.noObservedEffect,
+      noObservedEffectRate: ai.decisions ? round(ai.noObservedEffect / ai.decisions, 4) : 0,
+      targetChoices: ai.targetChoices,
+      chosenTopRank: ai.chosenTopRank, chosenRankSamples: ai.chosenRankSamples,
+      chosenChance: ai.chosenChance, chosenChanceSamples: ai.chosenChanceSamples,
+      averageChosenCandidateRank: ai.chosenRankSamples ? round(ai.chosenTopRank / ai.chosenRankSamples, 2) : null,
+      averageChosenTargetChance: ai.chosenChanceSamples ? round(ai.chosenChance / ai.chosenChanceSamples, 2) : null,
+      perEnemy: Object.values(aiActors).map((item) => ({ ...item,
+        averageChosenCandidateRank: item.targetChoices ? round(item.chosenTopRank / item.targetChoices, 2) : null,
+        averageChosenTargetChance: item.targetChoices ? round(item.chosenChance / item.targetChoices, 2) : null,
+        averageCandidateCount: item.targetChoices ? round(item.candidateCount / item.targetChoices, 2) : 0,
+      })),
+      note: 'Heuristic indicators only. No-observed-effect turns exclude effects not represented in the event stream; finish opportunities use the configured low-HP threshold and do not establish optimal play. Candidate rank follows the target-choice event ordering, not a proof of tactical optimality.',
     },
+    waves: [...waves.values()].sort((a, b) => a.waveIndex - b.waveIndex),
+    reinforcements: [...waves.values()].reduce((sum, wave) => ({ groups: sum.groups + wave.reinforcementGroups, queued: sum.queued + wave.reinforcementsQueued }), { groups: 0, queued: 0 }),
   };
 }
 
 function createAnalyticsAccumulator() {
   return {
     battles: 0, outcomes: {}, difficulties: {}, rounds: 0, allyKnockouts: 0, allySurvivalRate: 0, allyRemainingHp: 0, difficultyScore: 0,
-    actors: new Map(), skills: new Map(), sides: {},
-    ai: { acceptedDecisions: 0, rejectedDecisions: 0, finishOpportunities: 0, missedFinishOpportunities: 0, targetSwitches: 0 },
+    actors: new Map(), skills: new Map(), sides: {}, waves: new Map(),
+    difficultySamples: [], roundSamples: [], survivalSamples: [],
+    ai: { acceptedDecisions: 0, rejectedDecisions: 0, finishOpportunities: 0, missedFinishOpportunities: 0, targetSwitches: 0, noObservedEffectTurns: 0, targetChoices: 0, chosenTopRank: 0, chosenRankSamples: 0, chosenChance: 0, chosenChanceSamples: 0 },
+    aiActors: new Map(), reinforcements: { groups: 0, queued: 0 },
   };
 }
 
@@ -178,6 +260,19 @@ function addBattleAnalytics(acc, report) {
   acc.allyKnockouts += report.encounter.allyKnockouts;
   acc.allySurvivalRate += report.encounter.allySurvivalRate;
   acc.allyRemainingHp += report.encounter.averageAllyRemainingHpRatio;
+  acc.difficultySamples.push(report.encounter.difficultyScore);
+  acc.roundSamples.push(report.encounter.rounds);
+  acc.survivalSamples.push(report.encounter.allySurvivalRate);
+  acc.reinforcements.groups += report.reinforcements?.groups || 0;
+  acc.reinforcements.queued += report.reinforcements?.queued || 0;
+  for (const wave of report.waves || []) {
+    const key = `${wave.waveIndex}:${wave.waveId}`;
+    const a = acc.waves.get(key) || { waveIndex: wave.waveIndex, waveId: wave.waveId, name: wave.name, appearances: 0, durationRounds: 0, durationSamples: 0, allyTurns: 0, enemyTurns: 0, allyDamage: 0, enemyDamage: 0, enemyKnockouts: 0, reinforcementGroups: 0, reinforcementsQueued: 0 };
+    a.appearances++;
+    if (finite(wave.durationRounds)) { a.durationRounds += wave.durationRounds; a.durationSamples++; }
+    for (const field of ['allyTurns', 'enemyTurns', 'allyDamage', 'enemyDamage', 'enemyKnockouts', 'reinforcementGroups', 'reinforcementsQueued']) a[field] += wave[field] || 0;
+    acc.waves.set(key, a);
+  }
   for (const [key, m] of Object.entries(report.sides)) {
     const a = acc.sides[key] ||= { battles: 0, actors: 0, survivingActors: 0, knockouts: 0, damageDealt: 0, damageReceived: 0, healing: 0 };
     a.battles++;
@@ -197,8 +292,25 @@ function addBattleAnalytics(acc, report) {
     for (const field of ['uses', 'damage', 'hpDamage', 'shieldDamage', 'healing', 'shielding', 'statusesApplied', 'knockouts']) a[field] += m[field];
     acc.skills.set(key, a);
   }
-  for (const field of Object.keys(acc.ai)) acc.ai[field] += report.ai[field];
+  for (const field of Object.keys(acc.ai)) acc.ai[field] += report.ai[field] || 0;
+  for (const item of report.ai.perEnemy || []) {
+    const a = acc.aiActors.get(item.actorId) || { actorId: item.actorId, decisions: 0, rejectedDecisions: 0, noObservedEffect: 0, targetChoices: 0, targetSwitches: 0, chosenTopRank: 0, chosenRankSamples: 0, chosenChance: 0, chosenChanceSamples: 0, candidateCount: 0, strategies: {} };
+    for (const field of ['decisions', 'rejectedDecisions', 'noObservedEffect', 'targetChoices', 'targetSwitches', 'chosenTopRank', 'chosenRankSamples', 'chosenChance', 'chosenChanceSamples', 'candidateCount']) a[field] += item[field] || 0;
+    for (const [strategy, count] of Object.entries(item.strategies || {})) a.strategies[strategy] = (a.strategies[strategy] || 0) + count;
+    acc.aiActors.set(item.actorId, a);
+  }
   return acc;
+}
+
+function sampleDistribution(values) {
+  const sorted = values.filter(finite).sort((a, b) => a - b);
+  if (!sorted.length) return { samples: 0, min: null, median: null, p90: null, max: null, standardDeviation: null };
+  const at = (p) => sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * p) - 1)];
+  const mean = sorted.reduce((sum, value) => sum + value, 0) / sorted.length;
+  const variance = sorted.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / sorted.length;
+  const middle = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  return { samples: sorted.length, min: round(sorted[0]), median: round(median), p90: round(at(0.9)), max: round(sorted.at(-1)), standardDeviation: round(Math.sqrt(variance)) };
 }
 
 function finalizeAnalytics(acc) {
@@ -209,6 +321,11 @@ function finalizeAnalytics(acc) {
     averageAllySurvivalRate: n ? round(acc.allySurvivalRate / n) : 0,
     averageAllyRemainingHpRatio: n ? round(acc.allyRemainingHp / n) : 0,
     averageDifficultyScore: n ? round(acc.difficultyScore / n, 2) : 0, difficulties: acc.difficulties,
+    difficultyDistribution: sampleDistribution(acc.difficultySamples),
+    roundDistribution: sampleDistribution(acc.roundSamples),
+    allySurvivalDistribution: sampleDistribution(acc.survivalSamples),
+    sampleQuality: n < 30 ? 'low' : n < 100 ? 'moderate' : 'strong',
+    sampleQualityThresholds: { lowBelow: 30, moderateBelow: 100, strongFrom: 100 },
   };
   const perCharacter = [...acc.actors.values()].map((a) => ({
     ...a, damagePerAppearance: round(a.damageDealt / a.appearances), healingPerAppearance: round(a.healingGiven / a.appearances),
@@ -218,12 +335,19 @@ function finalizeAnalytics(acc) {
   const perSkill = [...acc.skills.values()].map((s) => ({ ...s, damagePerUse: round(s.damage / Math.max(1, s.uses)), utilityPerUse: round((s.healing + s.shielding) / Math.max(1, s.uses)) }));
   const sides = Object.fromEntries(Object.entries(acc.sides).map(([key, s]) => [key, { ...s, survivalRate: s.actors ? round(s.survivingActors / s.actors, 4) : 0, damagePerBattle: round(s.damageDealt / Math.max(1, s.battles)) }]));
   const aiAttempts = acc.ai.acceptedDecisions + acc.ai.rejectedDecisions;
-  return {
-    battles: n, encounter, perCharacter, perSkill, sides,
-    ai: { ...acc.ai, validDecisionRate: aiAttempts ? round(acc.ai.acceptedDecisions / aiAttempts, 4) : 1,
-      finishOpportunityConversion: acc.ai.finishOpportunities ? round((acc.ai.finishOpportunities - acc.ai.missedFinishOpportunities) / acc.ai.finishOpportunities, 4) : null,
-      note: 'AI quality metrics are diagnostic heuristics, not a claim of optimal tactical play.' },
-  };
+  const ai = { ...acc.ai, validDecisionRate: aiAttempts ? round(acc.ai.acceptedDecisions / aiAttempts, 4) : 1,
+    finishOpportunityConversion: acc.ai.finishOpportunities ? round((acc.ai.finishOpportunities - acc.ai.missedFinishOpportunities) / acc.ai.finishOpportunities, 4) : null,
+    noObservedEffectRate: acc.ai.acceptedDecisions ? round(acc.ai.noObservedEffectTurns / acc.ai.acceptedDecisions, 4) : 0,
+    averageChosenCandidateRank: acc.ai.chosenRankSamples ? round(acc.ai.chosenTopRank / acc.ai.chosenRankSamples, 2) : null,
+    averageChosenTargetChance: acc.ai.chosenChanceSamples ? round(acc.ai.chosenChance / acc.ai.chosenChanceSamples, 2) : null,
+    perEnemy: [...acc.aiActors.values()].map((item) => ({ ...item,
+      averageChosenCandidateRank: item.chosenRankSamples ? round(item.chosenTopRank / item.chosenRankSamples, 2) : null,
+      averageChosenTargetChance: item.chosenChanceSamples ? round(item.chosenChance / item.chosenChanceSamples, 2) : null,
+      averageCandidateCount: item.targetChoices ? round(item.candidateCount / item.targetChoices, 2) : 0,
+    })),
+    note: 'AI quality metrics are diagnostic heuristics, not a claim of optimal tactical play. No-observed-effect turns exclude effects not represented in the event stream; target candidate rank is not a proof of tactical optimality.' };
+  const waveAnalytics = [...acc.waves.values()].sort((a, b) => a.waveIndex - b.waveIndex).map((wave) => ({ ...wave, averageDurationRounds: wave.durationSamples ? round(wave.durationRounds / wave.durationSamples) : null }));
+  return { battles: n, encounter, perCharacter, perSkill, sides, ai, waves: waveAnalytics, reinforcements: { ...acc.reinforcements } };
 }
 
 function aggregateAnalytics(battleAnalytics) {
@@ -248,6 +372,27 @@ function compareStressReports(baseline, candidate) {
       survivalRateDelta: before && after ? delta(before.survivalRate, after.survivalRate) : null,
       availability: !before ? 'candidate-only' : !after ? 'baseline-only' : 'both' };
   });
+  const waveMap = (items) => new Map((items || []).map((item) => [`${item.waveIndex}:${item.waveId}`, item]));
+  const beforeWaves = waveMap(baselineAnalytics.waves), afterWaves = waveMap(candidateAnalytics.waves);
+  const waveChanges = [...new Set([...beforeWaves.keys(), ...afterWaves.keys()])].sort().map((key) => {
+    const before = beforeWaves.get(key), after = afterWaves.get(key);
+    return { key, availability: !before ? 'candidate-only' : !after ? 'baseline-only' : 'both',
+      averageDurationRoundsDelta: before && after ? delta(before.averageDurationRounds, after.averageDurationRounds) : null,
+      allyDamageDelta: before && after ? delta(before.allyDamage, after.allyDamage) : null,
+      enemyDamageDelta: before && after ? delta(before.enemyDamage, after.enemyDamage) : null,
+      enemyKnockoutsDelta: before && after ? delta(before.enemyKnockouts, after.enemyKnockouts) : null,
+      reinforcementsQueuedDelta: before && after ? delta(before.reinforcementsQueued, after.reinforcementsQueued) : null };
+  });
+  const aiActorMap = (items) => new Map((items || []).map((item) => [item.actorId, item]));
+  const beforeAiActors = aiActorMap(baselineAnalytics.ai?.perEnemy), afterAiActors = aiActorMap(candidateAnalytics.ai?.perEnemy);
+  const perEnemyChanges = [...new Set([...beforeAiActors.keys(), ...afterAiActors.keys()])].sort().map((id) => {
+    const before = beforeAiActors.get(id), after = afterAiActors.get(id);
+    return { actorId: id, availability: !before ? 'candidate-only' : !after ? 'baseline-only' : 'both',
+      decisionsDelta: before && after ? delta(before.decisions, after.decisions) : null,
+      rejectedDecisionsDelta: before && after ? delta(before.rejectedDecisions, after.rejectedDecisions) : null,
+      noObservedEffectDelta: before && after ? delta(before.noObservedEffect, after.noObservedEffect) : null,
+      targetSwitchesDelta: before && after ? delta(before.targetSwitches, after.targetSwitches) : null };
+  });
   return {
     baselineVersion: baseline.version || null, candidateVersion: candidate.version || null,
     analyticsAvailability: { baseline: Boolean(baseline.analytics), candidate: Boolean(candidate.analytics) },
@@ -258,7 +403,19 @@ function compareStressReports(baseline, candidate) {
       winRateRelativeChange: pct(baseline.summary.winRate, candidate.summary.winRate),
       averageRoundsDelta: delta(baseline.summary.averageRounds, candidate.summary.averageRounds),
       failuresDelta: delta(baseline.summary.failed, candidate.summary.failed),
+      difficultyScoreDelta: baselineAnalytics.encounter && candidateAnalytics.encounter ? delta(baselineAnalytics.encounter.averageDifficultyScore, candidateAnalytics.encounter.averageDifficultyScore) : null,
+      allySurvivalRateDelta: baselineAnalytics.encounter && candidateAnalytics.encounter ? delta(baselineAnalytics.encounter.averageAllySurvivalRate, candidateAnalytics.encounter.averageAllySurvivalRate) : null,
+      aiValidDecisionRateDelta: baselineAnalytics.ai && candidateAnalytics.ai ? delta(baselineAnalytics.ai.validDecisionRate, candidateAnalytics.ai.validDecisionRate) : null,
+      aiNoObservedEffectRateDelta: baselineAnalytics.ai && candidateAnalytics.ai ? delta(baselineAnalytics.ai.noObservedEffectRate, candidateAnalytics.ai.noObservedEffectRate) : null,
     },
+    encounterChanges: {
+      baselineDifficulty: baselineAnalytics.encounter?.averageDifficultyScore ?? null,
+      candidateDifficulty: candidateAnalytics.encounter?.averageDifficultyScore ?? null,
+      baselineRoundDistribution: baselineAnalytics.encounter?.roundDistribution ?? null,
+      candidateRoundDistribution: candidateAnalytics.encounter?.roundDistribution ?? null,
+      baselineWaves: baselineAnalytics.waves || [], candidateWaves: candidateAnalytics.waves || [],
+    },
+    aiChanges: { baseline: baselineAnalytics.ai || null, candidate: candidateAnalytics.ai || null },
     characterChanges,
     skillChanges: (() => {
       const beforeSkills = new Map((baselineAnalytics.perSkill || []).map((item) => [`${item.actorId}:${item.skillKey}`, item]));

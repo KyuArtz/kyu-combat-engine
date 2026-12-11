@@ -9,13 +9,27 @@ const { analyzeBattle, aggregateAnalytics } = require("./balanceAnalytics");
 // engine's real enemy AI (targeting rules and skill policies); the player side plays random or basic.
 const BATCH_POLICIES = Object.freeze(["random", "basic", "ai", "ai-basic"]);
 
-async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = 180, policy = "random", partyIds = null } = {}) {
+// An encounter ID is valid only when it belongs to the active profile's own encounter catalog, so LOTC and FOD
+// encounters stay isolated. A missing ID (null/undefined) means "use the profile's default encounter".
+function validateEncounterId(profile, encounterId) {
+  if (encounterId == null) return null;
+  if (typeof encounterId !== "string" || !encounterId.trim()) throw new TypeError("encounterId must be a non-empty string.");
+  const catalog = profile?.enemyContent?.encounters;
+  if (!catalog || !Object.hasOwn(catalog, encounterId)) {
+    const available = catalog ? Object.keys(catalog).join(", ") : "none";
+    throw new RangeError(`Unknown encounter "${encounterId}" for profile "${profile?.id}". Available encounters: ${available}.`);
+  }
+  return encounterId;
+}
+
+async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = 180, policy = "random", partyIds = null, encounterId = null } = {}) {
   if (!profile || typeof profile.createBattle !== "function" || !Array.isArray(profile.characterIds)) throw new TypeError("A valid content profile is required.");
   if (!Number.isInteger(battles) || battles < 1 || battles > 250) throw new RangeError("battles must be an integer between 1 and 250.");
   if (!Number.isInteger(startSeed)) throw new TypeError("startSeed must be an integer.");
   if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 1000) throw new RangeError("maxTurns must be between 1 and 1000.");
   if (!BATCH_POLICIES.includes(policy)) throw new RangeError(`policy must be one of: ${BATCH_POLICIES.join(", ")}.`);
   if (partyIds != null && !Array.isArray(partyIds)) throw new TypeError("partyIds must be an array of character IDs.");
+  const selectedEncounterId = validateEncounterId(profile, encounterId);
   const selectedIds = partyIds == null ? [...profile.characterIds] : [...partyIds];
   if (selectedIds.length < 1 || (partyIds != null && selectedIds.length > 5) || selectedIds.some(id => !profile.characterIds.includes(id)) || new Set(selectedIds).size !== selectedIds.length) {
     throw new TypeError("partyIds must contain between 1 and 5 unique valid character IDs from the active profile.");
@@ -30,6 +44,7 @@ async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns 
     try {
       battle = profile.createBattle({
         ui: createHeadlessUI(), output: { log() {} }, events: createEventBus({ record: true }), seed, maxTurns,
+        ...(selectedEncounterId ? { encounter: selectedEncounterId } : {}),
         partyFactory: () => actorFactory("ally"), partyOrder: [...selectedIds], maxActive: partyIds ? selectedIds.length : 3,
         controllers: { player: playerBasic ? createBasicAttackController() : createRandomController({ seed: seed + 101, allowSwitch: true }), ...(enemyAI ? {} : { enemy: playerBasic ? createBasicAttackController() : createRandomController({ seed: seed + 202, allowSwitch: true }) }) },
       });
@@ -49,9 +64,9 @@ async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns 
   const avg = (key) => completed ? analytics.reduce((sum, report) => sum + Number(report[key] || 0), 0) / completed : 0;
   return {
     version: "combat-lab-batch-1", profile: { id: profile.id, name: profile.name },
-    config: { battles, startSeed, endSeed: startSeed + battles - 1, maxTurns, policy, activeCount: selectedIds.length, partyIds: selectedIds },
+    config: { battles, startSeed, endSeed: startSeed + battles - 1, maxTurns, policy, activeCount: selectedIds.length, partyIds: selectedIds, ...(selectedEncounterId ? { encounterId: selectedEncounterId } : {}) },
     summary: { requested: battles, completed, failed: failures.length, outcomes, winRate: completed ? (outcomes.VICTORY || 0) / completed : 0, averageRounds: aggregate?.encounter?.averageRounds || 0, averageTurns: completed ? Number((totalTurns / completed).toFixed(2)) : 0, elapsedMs: Date.now() - startedAt },
     analytics: aggregate, failures, battleSummaries: battlesList,
   };
 }
-module.exports = { runProfileBatch, BATCH_POLICIES };
+module.exports = { runProfileBatch, validateEncounterId, BATCH_POLICIES };

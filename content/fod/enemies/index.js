@@ -57,5 +57,26 @@ module.exports = createProfileEnemyContent({
       reinforcements: [{ id: "drone-backup", trigger: { type: "enemyDefeatedCount", atLeast: 3 }, enemies: [{ enemy: "fod_scrap_hunter", instanceId: "backup", stats: { HP: 360 } }] }],
       rewards: { salvageData: 100 },
     },
+    // Optional veteran encounter. Every spawned enemy has a unique instanceId so actor ids never collide across waves.
+    fod_relay_breach: {
+      id: "fod_relay_breach", name: "Relay Breach Protocol",
+      description: "A veteran breach: a security drone and scrap hunter screen the relay, rogue synths and hunters disrupt the approach, and an overseer drone anchors the final lockdown.",
+      waves: [
+        { id: "breach-screen", name: "Breach Screen", enemies: [
+          { enemy: "fod_security_drone", instanceId: "screen", stats: { HP: 1020, ATK: 86, MPow: 90, DEF: 68 } },
+          { enemy: "fod_scrap_hunter", instanceId: "screen", stats: { HP: 520, ATK: 94 } },
+        ] },
+        { id: "breach-disruptors", name: "Breach Disruptors", enemies: [
+          { enemy: "fod_rogue_synth", instanceId: "disruptors", stats: { HP: 700, MPow: 108, SPD: 132 } },
+          { enemy: "fod_scrap_hunter", instanceId: "disruptors-a", stats: { HP: 510, ATK: 92 } },
+          { enemy: "fod_scrap_hunter", instanceId: "disruptors-b", stats: { HP: 470, ATK: 90 } },
+        ] },
+        { id: "breach-overseer", name: "Breach Overseer", enemies: [
+          { enemy: "fod_security_drone", instanceId: "overseer", stats: { HP: 1100, ATK: 90, MPow: 100, DEF: 74 } },
+          { enemy: "fod_rogue_synth", instanceId: "overseer", stats: { HP: 660, MPow: 104 } },
+        ] },
+      ],
+      reinforcements: [{ id: "breach-last-hunter", trigger: { type: "enemyDefeatedCount", atLeast: 5 }, enemies: [{ enemy: "fod_scrap_hunter", instanceId: "last-hunter", stats: { HP: 440, ATK: 96 } }] }],
+    },
   },
 });

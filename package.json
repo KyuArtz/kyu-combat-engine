@@ -1,6 +1,6 @@
 {
   "name": "kyu-combat-engine",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "private": true,
   "description": "Profile-driven neutral turn-based combat engine and analysis lab with deterministic batch simulation, scenario building, composition and statistical analysis.",
   "main": "index.js",
@@ -19,6 +19,7 @@
     "fod:web": "COMBATLAB_PROFILE=fod node ui/web/server.js",
     "replay": "node simulator/replayCli.js",
     "benchmark": "node simulator/benchmarkCli.js",
+    "benchmark:encounters": "node simulator/encounterBenchmark.js",
     "validate:profiles": "node simulator/profileValidationCli.js",
     "portraits": "node scripts/portraits.js",
     "experiment": "node simulator/experimentCli.js",

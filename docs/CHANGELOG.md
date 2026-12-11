@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.11 — Character balance, elemental defense and advanced encounter analytics
+
+- Extended encounter analytics with per-wave start/clear rounds, duration, damage, enemy knockouts and reinforcement counts; encounter lifecycle events now include optional round metadata.
+- Added per-enemy AI diagnostics for target-selection strategy, chosen candidate rank/chance, target switches, rejected decisions and turns with no event-observed combat effect.
+- Added difficulty, round-count and allied-survival distributions with sample-quality labels, plus difficulty/AI diagnostic deltas in stress and benchmark comparisons. Stress comparisons also report per-wave and per-enemy changes; composition rankings expose team difficulty and AI rates.
+- Expanded browser batch reports with encounter difficulty, enemy decision and wave breakdowns; heuristic limitations are displayed alongside the metrics.
+- Added one optional three-wave veteran encounter per profile: LOTC `lotc_ashen_siege` (Ashen Siege Line) and FOD `fod_relay_breach` (Relay Breach Protocol), each with a five-defeat reinforcement group. Default starter encounters are unchanged.
+- Profile batches and benchmark scenarios accept an optional `encounterId`, validated against the active profile and recorded in report configuration. Benchmark comparisons flag encounter changes and remain compatible with older reports that lack the field.
+- Added `simulator/encounterBenchmark.js` and `npm run benchmark:encounters -- [battles] [seed] [output.json]`, which benchmarks each profile's starter and veteran encounter and writes one JSON report. In the initial calibration (100 battles each, seeds 62000–62099, `ai-basic`) the veteran encounters scored 27.1 (LOTC) and 29.1 (FOD) difficulty against 5.9 and 7.2 for their starters, with no simulation failures.
+
+### Breaking changes
+
+- None. All analytics, diagnostic and encounter additions are additive and opt-in; reports created without an encounter keep their previous configuration shape.
+
 ## 0.1.10 — Passive ability runtime audit and completion
 
 - Set Ren's next-basic Fire bonus to an initial 20% MPow value and documented the coefficient in his passive description.

@@ -22,6 +22,7 @@ function createBattleEncounterFlow({ state, encounter, standaloneMatch, content,
         reinforcementId: reinforcement.id,
         count: incoming.length,
         triggeredByActorId: downedActor.id,
+        round: state.round,
       });
       say(`${incoming.length} reinforcements are dispatched to the enemy reserve!`);
     }
@@ -45,7 +46,7 @@ function createBattleEncounterFlow({ state, encounter, standaloneMatch, content,
       : [{ id: "main", name: definition.name || "Main Wave", enemies: definition.enemies }];
     const currentWave = waves[runtime.waveIndex];
     emitCombatEvent(events, "EncounterWaveCleared", {
-      encounterId: encounter, waveIndex: runtime.waveIndex + 1, waveId: currentWave.id || `wave-${runtime.waveIndex + 1}`,
+      encounterId: encounter, waveIndex: runtime.waveIndex + 1, waveId: currentWave.id || `wave-${runtime.waveIndex + 1}`, round: state.round,
     });
     if (runtime.waveIndex + 1 < waves.length) {
       runtime.waveIndex++;
@@ -64,6 +65,7 @@ function createBattleEncounterFlow({ state, encounter, standaloneMatch, content,
         waveIndex: runtime.waveIndex + 1,
         waveId: nextWave.id || `wave-${runtime.waveIndex + 1}`,
         name: nextWave.name || `Wave ${runtime.waveIndex + 1}`,
+        round: state.round,
       });
       say(`Enemy reinforcements form the next wave: ${nextWave.name || `Wave ${runtime.waveIndex + 1}`}!`);
       return null;

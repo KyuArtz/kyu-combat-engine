@@ -83,3 +83,77 @@ test('build comparison accepts legacy 0.1.4 reports without analytics', () => {
   assert.equal(comparison.summary.winRateDelta, 0.05);
   assert.equal(comparison.characterChanges.length, 2);
 });
+
+test('advanced encounter analytics records wave timing, reinforcements and per-enemy target heuristics', () => {
+  const battle = fixtureBattle();
+  battle.rounds = 3;
+  battle.events.history = [
+    { type: 'EncounterStarted', encounterId: 'test_encounter', waveCount: 2, round: 1 },
+    { type: 'EncounterWaveStarted', encounterId: 'test_encounter', waveIndex: 1, waveId: 'opening', name: 'Opening', round: 1 },
+    { type: 'TurnStarted', actorId: 'foe', side: 'enemy', round: 1 },
+    { type: 'EnemyTargetChosen', actorId: 'foe', targetId: 'hero', strategy: 'smart', round: 1, candidates: [
+      { id: 'hero', chance: 80, score: 10 }, { id: 'reserve', chance: 20, score: 5 },
+    ] },
+    { type: 'ActionChosen', actorId: 'foe', kind: 'enemy', decision: { type: 'basic', targetId: 'hero' } },
+    { type: 'DamageApplied', sourceId: 'foe', sourceSide: 'enemy', targetId: 'hero', hpLoss: 10, absorbedAmount: 0 },
+    { type: 'TurnEnded', actorId: 'foe', side: 'enemy', round: 1 },
+    { type: 'ReinforcementsQueued', encounterId: 'test_encounter', reinforcementId: 'backup', count: 2, triggeredByActorId: 'foe', round: 2 },
+    { type: 'EncounterWaveCleared', encounterId: 'test_encounter', waveIndex: 1, waveId: 'opening', round: 2 },
+    { type: 'EncounterWaveStarted', encounterId: 'test_encounter', waveIndex: 2, waveId: 'final', name: 'Final', round: 2 },
+    { type: 'EncounterWaveCleared', encounterId: 'test_encounter', waveIndex: 2, waveId: 'final', round: 3 },
+  ];
+  const report = analyzeBattle(battle);
+  assert.equal(report.waves.length, 2);
+  assert.equal(report.waves[0].durationRounds, 2);
+  assert.equal(report.waves[1].durationRounds, 2);
+  assert.deepEqual(report.reinforcements, { groups: 1, queued: 2 });
+  assert.equal(report.ai.targetChoices, 1);
+  assert.equal(report.ai.averageChosenCandidateRank, 1);
+  assert.equal(report.ai.averageChosenTargetChance, 80);
+  assert.equal(report.ai.perEnemy[0].strategies.smart, 1);
+  assert.equal(report.ai.noObservedEffectTurns, 0);
+  const aggregated = aggregateAnalytics([report]);
+  assert.equal(aggregated.ai.averageChosenCandidateRank, 1);
+  assert.equal(aggregated.ai.averageChosenTargetChance, 80);
+});
+
+test('advanced analytics aggregation exposes encounter distributions and wave summaries', () => {
+  const first = analyzeBattle(fixtureBattle());
+  const secondBattle = fixtureBattle({ allyHp: 10 });
+  secondBattle.rounds = 3;
+  const report = aggregateAnalytics([first, analyzeBattle(secondBattle)]);
+  assert.equal(report.encounter.difficultyDistribution.samples, 2);
+  assert.ok(report.encounter.difficultyDistribution.max >= report.encounter.difficultyDistribution.min);
+  assert.equal(report.encounter.roundDistribution.median, 2);
+  assert.equal(report.encounter.sampleQuality, 'low');
+  assert.ok(Array.isArray(report.ai.perEnemy));
+  assert.ok(Array.isArray(report.waves));
+});
+
+test('comparison includes difficulty and enemy AI diagnostic deltas', () => {
+  const baselineAnalytics = aggregateAnalytics([analyzeBattle(fixtureBattle())]);
+  const candidateBattle = fixtureBattle({ allyHp: 10 });
+  const candidateAnalytics = aggregateAnalytics([analyzeBattle(candidateBattle)]);
+  const comparison = compareStressReports(
+    { version: '0.1.11', summary: { completed: 1, winRate: 1, averageRounds: 1, failed: 0 }, analytics: baselineAnalytics },
+    { version: '0.1.11', summary: { completed: 1, winRate: 1, averageRounds: 1, failed: 0 }, analytics: candidateAnalytics },
+  );
+  assert.ok(Object.hasOwn(comparison.summary, 'difficultyScoreDelta'));
+  assert.ok(Object.hasOwn(comparison.summary, 'aiNoObservedEffectRateDelta'));
+  assert.ok(comparison.encounterChanges);
+  assert.ok(comparison.aiChanges);
+});
+
+
+test('legacy wave events without round metadata do not fabricate wave durations', () => {
+  const battle = fixtureBattle();
+  battle.events.history = [
+    { type: 'EncounterStarted', encounterId: 'legacy', waveCount: 1 },
+    { type: 'EncounterWaveStarted', encounterId: 'legacy', waveIndex: 1, waveId: 'old-wave', name: 'Old wave' },
+    { type: 'EncounterWaveCleared', encounterId: 'legacy', waveIndex: 1, waveId: 'old-wave' },
+  ];
+  const report = analyzeBattle(battle);
+  assert.equal(report.waves[0].startRound, null);
+  assert.equal(report.waves[0].clearRound, null);
+  assert.equal(report.waves[0].durationRounds, null);
+});

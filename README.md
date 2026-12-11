@@ -1,7 +1,7 @@
-# Combat Lab 0.1.10
+# Combat Lab 0.1.11
 
 
-A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles with isolated enemy archetypes, enemy skill sets, AI policies and encounter catalogs. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
+A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles with isolated enemy archetypes, enemy skill sets, AI policies and encounter catalogs. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), wave-aware encounter analytics, enemy AI diagnostics, difficulty consistency distributions, encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
 
 ## Requirements
 
@@ -49,6 +49,7 @@ npm run fod:web
 | `npm run replay -- [seed] [output-file]` | Create and verify a reproducible sample replay record |
 | `npm run benchmark -- run [profile] [battles] [seed] [output.json]` | Run and save a baseline benchmark suite |
 | `npm run benchmark -- compare <baseline.json> <candidate.json>` | Compare benchmark reports and flag regression shifts |
+| `npm run benchmark:encounters -- [battles] [seed] [output.json]` | Benchmark the starter and veteran encounter of LOTC and FOD (defaults: 100 battles, seed 62000, `benchmark-encounters.json`) |
 | `npm run combatlab:web` | Launch the neutral browser lab |
 | `npm run fod:web` | Launch the browser lab with FOD content |
 | `npm run lotc:web` | Launch the browser lab with LOTC content |
@@ -70,7 +71,9 @@ The local web API returns `400` for malformed JSON, `422` for valid-but-rejected
 - **Composition analysis:** compare candidate teams with shared seed ranges.
 - **Role coverage:** summarizes heuristic role breadth for tested teams. Pair-correlation scoring was removed to keep the lab focused and avoid overstating observational results.
 - **Statistical analysis (0.1.8):** Wilson 95% confidence intervals, exploratory two-proportion tests and Bonferroni-adjusted p-values. Comparisons are observational, share samples and should not be interpreted as causal proof.
-- **Regression benchmarks (Phase 14):** scenario-based baseline runs and comparisons for win rate, damage, battle length and survival; low-sample warnings; candidate failure alerts; character-level damage/survival deltas. Benchmark flags are diagnostic and require review, not automatic balance verdicts.
+- **Advanced encounter analytics (0.1.11):** wave timing, damage and enemy knockout breakdowns, reinforcement counts, per-enemy targeting diagnostics, rejected decisions and turns with no event-observed effect. Seeded batches report difficulty/round/survival distributions and sample-quality labels; build comparisons include difficulty and AI diagnostic deltas. Composition analysis also includes each team’s difficulty score and enemy-AI diagnostics. Distribution sample labels are low below 30 battles, moderate from 30–99, and strong from 100 onward. These are heuristics, not proof of optimal AI or calibrated player-perceived difficulty.
+- **Regression benchmarks (Phase 14):** scenario-based baseline runs and comparisons for win rate, damage, battle length, survival, difficulty and enemy AI diagnostics; low-sample warnings; candidate failure alerts; character-level damage/survival deltas. Benchmark flags are diagnostic and require review, not automatic balance verdicts.
+- **Encounter benchmarks (0.1.11):** `npm run benchmark:encounters` runs the starter and veteran encounter of each profile with the first three playable characters, the `ai-basic` policy, a 500-turn limit and one shared seed range, then saves a single JSON report with every scenario's configuration and metrics. Seeded batches and benchmark scenarios accept an optional `encounterId`; it is validated against the active profile and recorded in the report configuration. Benchmark comparisons flag encounter changes and still accept older reports that have no `encounterId`. The default output name matches the `benchmark-*.json` ignore rule, so generated reports are not committed by accident.
 
 ## Project structure
 
@@ -92,7 +95,27 @@ LOTC and FOD now ship separate enemy and encounter catalogs. LOTC defaults to `l
 
 An explicit `encounter` selects another encounter from the active profile. An explicit `opponentFactory` continues to take precedence and is useful for faction matches, tests and custom simulations. Shared training opponents remain available through `data/trainingOpponents.js` but are no longer the default profile battle.
 
-## Passive abilities (0.1.10)
+### Veteran encounters (0.1.11)
+
+Each profile also ships one optional three-wave veteran encounter next to its default. Defaults are unchanged.
+
+| Profile | Encounter | Waves | Reinforcement |
+|---|---|---|---|
+| LOTC | `lotc_ashen_siege` — Ashen Siege Line | `siege-vanguard`, `siege-casters`, `siege-commander` | `siege-last-hound` adds one Ember Hound after five enemy defeats |
+| FOD | `fod_relay_breach` — Relay Breach Protocol | `breach-screen`, `breach-disruptors`, `breach-overseer` | `breach-last-hunter` adds one Scrap Hunter after five enemy defeats |
+
+Select them with the `encounter` battle option, or with `encounterId` in batch and benchmark runs. The browser lab does not offer an encounter picker yet. Stat overrides are initial calibration values rather than fixed balance decisions. Calibration run (100 battles per scenario, seeds 62000–62099, `ai-basic`, 500-turn limit, first three playable characters, zero simulation failures):
+
+| Scenario | Win rate | Avg rounds | Difficulty | Ally survival | Remaining HP |
+|---|---:|---:|---:|---:|---:|
+| LOTC starter | 100% | 4.87 | 5.9 | 100% | 0.933 |
+| LOTC veteran | 100% | 11.25 | 27.1 | 84.3% | 0.668 |
+| FOD starter | 100% | 10.84 | 7.2 | 100% | 1.000 |
+| FOD veteran | 100% | 27.15 | 29.1 | 100% | 0.725 |
+
+The veteran encounters are meaningfully harder and longer, but this party never lost to them under this policy. The five-defeat reinforcement always fires in these encounters because the first two waves contain exactly five enemies.
+
+## Passive abilities (0.1.11)
 
 LOTC and FOD passives are dispatched through the shared passive lifecycle. All 20 FOD roster characters now have executable passive behavior, including battle-start deployment, turn-start/turn-end timing, direct-damage triggers, status stacking and expiration, ally-heal/damage reactions, charge consumption, and multi-target passive damage. The LOTC audit also corrected Evany's Mischief consumption, Molag's temporary displacement immunity, and Arzhelune's Focus trigger. Follow-up balance tuning gives Ren's unspecified next-basic Fire bonus an initial value of 20% MPow, changes Arzhelune's ultimate to four Nature arrows against every active enemy (50% ATK each), and replaces Zenyxia's enemy-specific elemental-weakness check with a reliable 15 RES reduction on all enemies for 2 turns. Meo-9 now scales from Elishia's ATK, dealing 75% normally and 100% during Nanotech Singularity. Passive regression tests are included in `npm run verify`.
 
@@ -118,7 +141,7 @@ Requires Python 3 with Pillow (`pip install pillow`). Replaced originals are det
 
 ## Versioning
 
-The current baseline is **0.1.10**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
+The current baseline is **0.1.11**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
 
 ## Profile validation (Phase 15)
 

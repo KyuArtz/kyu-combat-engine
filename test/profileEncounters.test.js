@@ -42,6 +42,9 @@ for (const [profileId, encounterId] of [["lotc", "lotc_ashen_border"], ["fod", "
       assert.equal(history.find((event) => event.type === "EncounterStarted")?.encounterId, encounterId);
       assert.ok(history.filter((event) => event.type === "EncounterWaveStarted").length >= 2);
       assert.ok(history.some((event) => event.type === "ReinforcementsQueued"));
+      for (const type of ["EncounterStarted", "EncounterWaveStarted", "EncounterWaveCleared", "ReinforcementsQueued"]) {
+        for (const event of history.filter((item) => item.type === type)) assert.ok(Number.isInteger(event.round) && event.round >= 1, `${type} should include its event round`);
+      }
       const enemyIds = new Set(Object.keys(profile.enemyContent.enemies));
       const enemySkillEvents = history.filter((event) => event.type === "SkillUsed" && enemyIds.has(event.actorId));
       assert.ok(enemySkillEvents.length > 0, "profile enemy AI should use its declarative skills");
