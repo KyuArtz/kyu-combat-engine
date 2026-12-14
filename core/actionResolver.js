@@ -79,6 +79,7 @@ function createActionResolver({
       ...(options.skillKey ? { skillKey: options.skillKey } : {}),
       ...(options.targeting ? { targeting: options.targeting } : {}),
       ...(options.actionId ? { actionId: options.actionId } : {}),
+      crit: Boolean(outcome.crit),
     });
     return outcome;
   }
@@ -103,6 +104,7 @@ function createActionResolver({
       ...(options.skillKey ? { skillKey: options.skillKey } : {}),
       ...(options.targeting ? { targeting: options.targeting } : {}),
       ...(options.actionId ? { actionId: options.actionId } : {}),
+      crit: Boolean(outcome.crit),
     });
     say(
       `  ${target.name} takes ${outcome.damage} ${type} damage${outcome.crit ? " (CRIT)" : ""}.`,

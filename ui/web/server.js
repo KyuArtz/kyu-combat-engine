@@ -30,7 +30,7 @@ function activateProfile(nextProfile) {
   if (!validation.valid) throw new Error(`Profile validation failed for ${nextProfile.id}: ${validation.issues.filter((issue) => issue.severity === "error").map((issue) => `${issue.path}: ${issue.message}`).join("; ")}`);
   profile = nextProfile; profileValidation = validation; source = profile.source || {}; roster = profile.listCharacters(); characterById = new Map(roster.map((entry) => [entry.id, entry]));
 }
-const staticTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp" };
+const staticTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp" };
 let session = null;
 let resolveDecision = null;
 let diagnosticsCache = null;
@@ -103,21 +103,37 @@ function snapshotDiagnostics(snapshot) {
   }
   return diagnosticsCache.value;
 }
-function actorView(actor) {
+function actorView(actor, reserve = false) {
   const shields = (actor.shields || []).reduce((sum, item) => sum + item.value, 0);
   return {
     id: actor.id, name: actor.name, side: actor.side, faction: actor.loreFaction || actor.faction,
     role: actor.role, roles: actor.roles || [], hp: actor.hp, maxHp: actor.stats.HP,
     mp: actor.mp, maxMp: actor.stats.MP, alive: actor.alive, summon: Boolean(actor.summon),
-    shields, statuses: Object.entries(actor.statuses || {}).map(([key, value]) => ({ key, turns: value.turns, value })),
+    shields, stats: { ATK: actor.stats.ATK, MPow: actor.stats.MPow, DEF: actor.stats.DEF, RES: actor.stats.RES, SPD: actor.stats.SPD },
+    skills: (() => { const info = source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}; const characterSkills = [info.skill1, info.skill2, info.skill3, info.ultimate].filter(Boolean).map((skill) => ({ name: skill.title || skill.name || "Ability", description: skill.description || skill.desc || "" })); if (characterSkills.length) return characterSkills; return (profile.enemyContent?.enemySkills?.[actor.skillSet]?.skills || []).map((skill) => ({ name: skill.name || skill.key || "Enemy skill", description: skill.description || skill.message || "No description provided by the content profile." })); })(),
+    passive: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.title || "",
+    passiveDescription: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.description || "",
+    reserve: Boolean(reserve), incapacitated: !actor.alive,
+    passiveSummon: Boolean(actor.passiveSummon), untargetable: Boolean(actor.untargetable),
+    targetableByEnemy: Boolean(actor.targetableByEnemy), ownerId: actor.ownerId || null,
+    summonTurns: actor.summonTurns ?? null,
+    statuses: Object.entries(actor.statuses || {}).map(([key, value]) => ({ key, turns: value.turns, value })),
     cooldowns: { ...(actor.cooldowns || {}) },
   };
 }
 function snapshot() {
   if (!session) return { phase: "lobby", contentProfile: { id: profile.id, name: profile.name }, characters: roster };
   const state = session.battle.state;
-  const player = { active: state.party.active.map(actorView), reserve: state.party.reserve.map(actorView) };
-  const enemies = state.enemyParty.active.concat(state.enemyParty.reserve).map(actorView);
+  const player = { active: state.party.active.map((actor) => actorView(actor)), reserve: state.party.reserve.map((actor) => actorView(actor, true)) };
+  const enemyReserveIds = new Set(state.enemyParty.reserve.map((actor) => actor.id));
+  // Keep defeated/incapacitated enemies in the snapshot while the battle state retains them.
+  const enemyActorsById = new Map();
+  for (const actor of [
+    ...state.actors.filter((entry) => entry.side === "enemy" && !entry.summon),
+    ...state.enemyParty.active,
+    ...state.enemyParty.reserve,
+  ]) enemyActorsById.set(actor.id, actor);
+  const enemies = [...enemyActorsById.values()].map((actor) => actorView(actor, enemyReserveIds.has(actor.id)));
   const summons = state.actors.filter((actor) => actor.summon).map(actorView);
   return {
     phase: session.phase,
@@ -300,8 +316,8 @@ const server = http.createServer(async (req, res) => {
     if (relativeFile === ".." || relativeFile.startsWith(`..${path.sep}`) || path.isAbsolute(relativeFile)) {
       return json(res, 403, { error: "Forbidden" });
     }
-    const allowedStatic = ["index.html", "app.js", "style.css"].includes(relativeFile) ||
-      relativeFile.startsWith(`portraits${path.sep}`);
+    const allowedStatic = ["index.html", "app.js", "app.mjs", "style.css"].includes(relativeFile) ||
+      relativeFile.startsWith(`modules${path.sep}`) || relativeFile.startsWith(`portraits${path.sep}`) || relativeFile.startsWith(`unit-icons${path.sep}`);
     if (!allowedStatic) return json(res, 404, { error: "Not found" });
     fs.readFile(file, (error, data) => {
       if (error) {

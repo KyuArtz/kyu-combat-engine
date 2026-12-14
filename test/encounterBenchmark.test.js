@@ -21,9 +21,9 @@ test('encounter benchmark covers the starter and veteran encounter of each profi
   assert.deepEqual({ battles: DEFAULTS.battles, startSeed: DEFAULTS.startSeed, maxTurns: DEFAULTS.maxTurns, policy: DEFAULTS.policy, output: DEFAULTS.output }, { battles: 100, startSeed: 62000, maxTurns: 500, policy: 'ai-basic', output: 'benchmark-encounters.json' });
 });
 
-test('encounter benchmark report holds every scenario, its configuration and its metrics at engine version 0.1.11', async () => {
+test('encounter benchmark report holds every scenario, its configuration and its metrics at engine version 0.1.12', async () => {
   const report = await runEncounterBenchmarks({ battles: 2 });
-  assert.equal(report.labVersion, '0.1.11');
+  assert.equal(report.labVersion, '0.1.12');
   assert.equal(report.kind, 'combat-lab-benchmark');
   assert.deepEqual(report.runConfig, { battles: 2, startSeed: 62000, endSeed: 62001, maxTurns: 500, policy: 'ai-basic', party: 'first three playable characters of each profile' });
   assert.deepEqual(report.profiles.map((profile) => profile.id), ['lotc', 'fod']);
@@ -74,7 +74,7 @@ test('encounter benchmark command writes a JSON report and rejects bad arguments
   }
   try {
     const saved = JSON.parse(fs.readFileSync(output, 'utf8'));
-    assert.equal(saved.labVersion, '0.1.11');
+    assert.equal(saved.labVersion, '0.1.12');
     assert.equal(saved.scenarios.length, 4);
     assert.equal(saved.runConfig.battles, 2);
     assert.match(writes.join(''), /lotc-veteran\s+lotc_ashen_siege/);
@@ -86,8 +86,8 @@ test('encounter benchmark command writes a JSON report and rejects bad arguments
   }
 });
 
-test('package scripts expose the encounter benchmark without changing the version', () => {
+test('package scripts expose the encounter benchmark and track the current release version', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.1.11');
+  assert.equal(pkg.version, '0.1.12');
   assert.equal(pkg.scripts['benchmark:encounters'], 'node simulator/encounterBenchmark.js');
 });

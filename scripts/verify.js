@@ -14,7 +14,7 @@ function collectJavaScript(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (!excludedDirs.has(entry.name)) files.push(...collectJavaScript(path.join(dir, entry.name)));
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+    } else if (entry.isFile() && (entry.name.endsWith('.js') || entry.name.endsWith('.mjs'))) {
       files.push(path.join(dir, entry.name));
     }
   }

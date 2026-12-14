@@ -5,7 +5,7 @@ const { loadProfile } = require('../content/profiles');
 const { runBenchmarkSuite } = require('./benchmarkSuite');
 
 const SCHEMA_VERSION = 'combat-lab-encounter-benchmark-1';
-const LAB_VERSION = '0.1.11';
+const LAB_VERSION = '0.1.12';
 const DEFAULTS = Object.freeze({ battles: 100, startSeed: 62000, maxTurns: 500, policy: 'ai-basic', output: 'benchmark-encounters.json' });
 
 // Each profile is benchmarked on its starter (default) encounter and its optional veteran encounter.

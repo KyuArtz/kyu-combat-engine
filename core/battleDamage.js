@@ -102,6 +102,7 @@ function createBattleDamageRuntime({ state, events, say, effectiveStat, formatio
       hpLoss: actualHpLoss,
       absorbedAmount,
       damageType: damageType || "Unspecified",
+      crit: Boolean(metadata.crit),
     });
     if (getPassiveHooks().onDamageTaken) {
       getPassiveHooks().onDamageTaken(target, adjustedAmount, damageType, hpLoss, {

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.12 — Combat UI/UX overhaul and browser refactor
+
+- Reorganized the browser workspace into four persistent tabs: Character roster, Multi-battle analysis, Formation & team composition, and Import & compare previous runs. Tab switching preserves panel state and entered results.
+- Refined roster and combat cards with denser stat hierarchy and responsive wrapping. Replaced per-card ACTIVE/INCAPACITATED labels with a dedicated status-icon rail below the arena: living units remain colored and incapacitated units are grayed out.
+- Kept incapacitated enemies visible in their own area while excluding them from active targeting rows. Enemy reserve cards are hidden until game logic makes them targetable; allied reserves remain available.
+- Anchored passive/untargetable summon pills to the top-left of their owner card. Targetable summons remain standalone arena cards, capped at two per side; summons are never placed into character reserve slots.
+- Centered the combat formations, removed arena-internal scrolling, and made the command dock float/stick at the viewport edge while the document handles scrolling. Fullscreen retains the command dock.
+- Replaced state/effect hit-shake feedback with a contained ripple pulse distinct from the attack impact animation.
+- Extended combat feedback with critical-hit metadata, floating healing values, shield gains and status-application indicators. Floating indicators render outside the clipped portrait surface.
+- Extracted workspace behavior and combat-card rendering into focused browser ES modules. Kept `/app.js` as a compatibility loader while the interface uses `/app.mjs`.
+- Added targeted GUI regression coverage for tab persistence, summon/reserve/incapacitated presentation, fullscreen layout, combat feedback events and module serving.
+
+### Breaking changes
+
+- None. The `DamageApplied` event's `crit` field and the browser snapshot's reserve/incapacitated/summon metadata are additive. Existing combat calculations, encounter rules and public engine APIs remain unchanged.
+
 ## 0.1.11 — Character balance, elemental defense and advanced encounter analytics
 
 - Extended encounter analytics with per-wave start/clear rounds, duration, damage, enemy knockouts and reinforcement counts; encounter lifecycle events now include optional round metadata.

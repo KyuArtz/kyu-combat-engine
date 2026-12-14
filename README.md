@@ -1,4 +1,4 @@
-# Combat Lab 0.1.11
+# Combat Lab 0.1.12
 
 
 A profile-driven turn-based combat engine and browser testing laboratory. The npm package is named `kyu-combat-engine`; the user-facing product remains Combat Lab. The engine is content-neutral; LOTC and FOD are separate content profiles with isolated enemy archetypes, enemy skill sets, AI policies and encounter catalogs. Combat Lab provides battle playback, event inspection, state diagnostics, battle reports, multi-battle batch analysis (Phase 7), wave-aware encounter analytics, enemy AI diagnostics, difficulty consistency distributions, encounter scenarios, team composition comparisons, heuristic role coverage, statistical analysis, replay tools, regression benchmarks, profile validation and experiment portability. Pair-correlation scoring is intentionally excluded to keep conclusions conservative.
@@ -73,6 +73,7 @@ The local web API returns `400` for malformed JSON, `422` for valid-but-rejected
 - **Statistical analysis (0.1.8):** Wilson 95% confidence intervals, exploratory two-proportion tests and Bonferroni-adjusted p-values. Comparisons are observational, share samples and should not be interpreted as causal proof.
 - **Advanced encounter analytics (0.1.11):** wave timing, damage and enemy knockout breakdowns, reinforcement counts, per-enemy targeting diagnostics, rejected decisions and turns with no event-observed effect. Seeded batches report difficulty/round/survival distributions and sample-quality labels; build comparisons include difficulty and AI diagnostic deltas. Composition analysis also includes each team’s difficulty score and enemy-AI diagnostics. Distribution sample labels are low below 30 battles, moderate from 30–99, and strong from 100 onward. These are heuristics, not proof of optimal AI or calibrated player-perceived difficulty.
 - **Regression benchmarks (Phase 14):** scenario-based baseline runs and comparisons for win rate, damage, battle length, survival, difficulty and enemy AI diagnostics; low-sample warnings; candidate failure alerts; character-level damage/survival deltas. Benchmark flags are diagnostic and require review, not automatic balance verdicts.
+- **Combat UI/UX overhaul (0.1.12):** separated the browser workspace into persistent Character roster, Multi-battle analysis, Formation & composition, and Import & compare tabs; compacted roster and combat cards; added active/reserve/incapacitated status presentation, passive summon pills and targetable summon cards; added an arena fullscreen stage that keeps the command dock visible; and added floating critical, healing, shield and status feedback. Browser rendering and workspace state are split into focused ES modules. Combat rules and encounter balance are unchanged.
 - **Encounter benchmarks (0.1.11):** `npm run benchmark:encounters` runs the starter and veteran encounter of each profile with the first three playable characters, the `ai-basic` policy, a 500-turn limit and one shared seed range, then saves a single JSON report with every scenario's configuration and metrics. Seeded batches and benchmark scenarios accept an optional `encounterId`; it is validated against the active profile and recorded in the report configuration. Benchmark comparisons flag encounter changes and still accept older reports that have no `encounterId`. The default output name matches the `benchmark-*.json` ignore rule, so generated reports are not committed by accident.
 
 ## Project structure
@@ -86,7 +87,7 @@ The local web API returns `400` for malformed JSON, `422` for valid-but-rejected
 - `simulator/` — stress, batch, build comparison, composition, role coverage, statistics and replay tools.
 - `docs/` — project documentation and changelog history.
 - `ai/` — generic targeting and enemy decision logic.
-- `ui/` — terminal interface and browser Combat Lab.
+- `ui/` — terminal interface and browser Combat Lab; browser workspace state and combat presentation are separated into ES modules.
 - `test/` — regression tests; kept as part of the baseline to protect engine behavior.
 
 ## Profile-authored encounters (0.1.9)
@@ -141,7 +142,7 @@ Requires Python 3 with Pillow (`pip install pillow`). Replaced originals are det
 
 ## Versioning
 
-The current baseline is **0.1.11**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
+The current baseline is **0.1.12**. Release notes are maintained in `docs/CHANGELOG.md`; historical entries are preserved and the latest release entry is kept at the top.
 
 ## Profile validation (Phase 15)
 

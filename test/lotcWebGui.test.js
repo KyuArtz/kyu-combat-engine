@@ -100,7 +100,7 @@ function getStatus(port, requestPath, headers) {
   assert.ok(state.enemies.every((enemy) => !enemy.id.startsWith("training-unit-")), "training opponents should not replace profile encounters in the browser");
   const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
-  const app = await (await fetch(`${base}/app.js`)).text();
+  const app = await (await fetch(`${base}/app.mjs`)).text();
   const css = await (await fetch(`${base}/style.css`)).text();
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
   assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
@@ -162,7 +162,7 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
 
 test('GUI serves only the public static allowlist', async (t) => {
   const { base } = await startServer(t);
-  for (const file of ['/', '/app.js', '/style.css', '/portraits/thumb/silhouette.webp']) {
+  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/portraits/thumb/silhouette.webp']) {
     assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
   }
   for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {
@@ -234,7 +234,7 @@ test('GUI state polls return diagnostics for the current phase and pending actio
 
 test('GUI polling schedules after completion and cannot overlap requests', async (t) => {
   const { base } = await startServer(t);
-  const app = await (await fetch(`${base}/app.js`)).text();
+  const app = await (await fetch(`${base}/app.mjs`)).text();
   assert.match(app, /async\s+function\s+poll\(\)\s*\{\s*if\s*\(polling\)\s*return;/);
   assert.match(app, /finally\s*\{\s*polling\s*=\s*false;\s*if\s*\(pollingActive\)\s*pollTimer\s*=\s*setTimeout\(poll\s*,\s*350\)\s*;\s*\}/);
   assert.match(app, /function\s+stopPolling\(\)\s*\{\s*pollingActive\s*=\s*false;/);
