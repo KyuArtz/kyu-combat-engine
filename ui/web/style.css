@@ -274,6 +274,7 @@ main {
 .hero-info {
   padding: 8px 10px 10px;
   background: linear-gradient(0deg, #151a25ef, #151a25d9);
+  height: 100%;
 }
 
 .hero-name {
