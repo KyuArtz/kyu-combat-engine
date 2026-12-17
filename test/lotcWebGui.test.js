@@ -163,9 +163,13 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
 
 test('GUI serves only the public static allowlist', async (t) => {
   const { base } = await startServer(t);
-  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', ...getUiStylePaths(path.resolve(__dirname, '..')), '/portraits/thumb/silhouette.webp']) {
+  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/favicon/combat-lab.svg', ...getUiStylePaths(path.resolve(__dirname, '..')), '/portraits/thumb/silhouette.webp']) {
     assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
   }
+  const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\/combat-lab\.svg"/);
+  const favicon = await fetch(`${base}/favicon/combat-lab.svg`);
+  assert.match(favicon.headers.get('content-type') || '', /image\/svg\+xml/);
   for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {
     assert.equal((await fetch(`${base}${file}`)).status, 404, `${file} should not be public`);
   }

@@ -329,7 +329,8 @@ const server = http.createServer(async (req, res) => {
     }
     const allowedStatic = ["index.html", "app.js", "app.mjs", "style.css"].includes(relativeFile) ||
       relativeFile.startsWith(`modules${path.sep}`) || relativeFile.startsWith(`portraits${path.sep}`) ||
-      relativeFile.startsWith(`styles${path.sep}`) || relativeFile.startsWith(`unit-icons${path.sep}`);
+      relativeFile.startsWith(`styles${path.sep}`) || relativeFile.startsWith(`favicon${path.sep}`) ||
+      relativeFile.startsWith(`unit-icons${path.sep}`);
     if (!allowedStatic) return json(res, 404, { error: "Not found" });
     fs.readFile(file, (error, data) => {
       if (error) {
