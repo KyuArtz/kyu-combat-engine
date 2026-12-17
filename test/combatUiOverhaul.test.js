@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
+const { readUiStyles } = require('./helpers/uiStyles');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -48,7 +49,7 @@ test('Combat Lab workspace is tabbed and preserves panel content while switching
 
 test('combat presentation separates passive summons, active summons, reserves and incapacitated enemies', () => {
   const view = read('ui/web/modules/combatPresentation.mjs');
-  const css = read('ui/web/style.css');
+  const css = readUiStyles(root);
   const server = read('ui/web/server.js');
   assert.match(view, /passiveSummon\s*\|\|\s*unit\.untargetable/);
   assert.match(readUi(), /hero-ability/);
@@ -79,7 +80,7 @@ test('combat presentation separates passive summons, active summons, reserves an
 
 test('arena fullscreen stage contains the command dock and uses a fluid arena', () => {
   const html = read('ui/web/index.html');
-  const css = read('ui/web/style.css');
+  const css = readUiStyles(root);
   const workspace = read('ui/web/modules/workspace.mjs');
   const stageStart = html.indexOf('id="battle-stage"');
   const stageEnd = html.indexOf('id="combat-log-panel"');
@@ -133,7 +134,7 @@ test('GUI serves the new UI modules and snapshot includes explicit reserve/incap
 
 test('untargetable summons render as full disabled arena cards and shield feedback stays visible', () => {
   const view = read('ui/web/modules/combatPresentation.mjs');
-  const css = read('ui/web/style.css');
+  const css = readUiStyles(root);
   assert.match(view, /untargetableSummon[\s\S]*?unit\.passiveSummon[\s\S]*?unit\.targetableByEnemy\s*===\s*false/);
   assert.match(view, /passiveAllies[\s\S]*?unitCard\(unit, i, "ally"\)/);
   assert.match(view, /passiveEnemies[\s\S]*?unitCard\(unit, i, "enemy"\)/);

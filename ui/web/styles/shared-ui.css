@@ -1,0 +1,298 @@
+/* 0.1.12: app feel, HP shield overlay, roles, incapacitated state, floating numbers */
+input,
+textarea,
+pre,
+.lineup-dialog p {
+  user-select: text;
+}
+
+.hp-stack {
+  position: relative;
+}
+
+.hp-shield {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #fff;
+  opacity: .85;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: width .3s;
+}
+
+.unit-role {
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9aa6bd;
+}
+
+.unit-card.down.incapacitated {
+  opacity: .6;
+  filter: grayscale(1);
+  transition: opacity .6s, filter .6s;
+}
+
+.float-number.floating {
+  position: fixed;
+  z-index: 60;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 20px;
+  text-shadow: 0 2px 4px #000;
+  animation: fx-rise 1.2s ease-out forwards;
+}
+
+.float-number.floating.crit {
+  color: #ffd34d;
+  font-size: 28px;
+  animation-name: fx-crit;
+}
+
+.float-number.floating.effect {
+  color: #cdb4ff;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+@keyframes fx-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -40px);
+  }
+}
+
+@keyframes fx-crit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.6);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-number.floating {
+    animation-duration: .01s;
+    animation-fill-mode: none;
+  }
+}
+
+/* Native-app touches */
+button {
+  touch-action: manipulation;
+  transition: transform .1s, filter .15s;
+}
+
+button:not(:disabled):active {
+  transform: scale(.96);
+}
+
+/* Header and resource bars */
+.topbar {
+  height: 76px;
+  border-bottom: 1px solid #343849;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--gold2);
+  text-decoration: none;
+  font: 600 16px "Space Grotesk", serif;
+  letter-spacing: 2px;
+}
+
+.brand small {
+  display: block;
+  color: #9298a9;
+  font: 600 8px "DM Sans";
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.brand-mark {
+  font-size: 28px;
+  color: var(--gold);
+}
+
+.top-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9ca4b4;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+.top-meta b {
+  color: var(--gold2);
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 58px;
+  }
+
+  .top-meta {
+    font-size: 8px;
+    gap: 5px;
+    letter-spacing: .5px;
+  }
+}
+
+.engine-offline .engine-dot {
+  background: #e5635c;
+  box-shadow: none;
+}
+
+.hp-stack,
+.mp-stack {
+  position: relative;
+  margin-top: 4px;
+}
+
+.unit-card .hp-stack .bar-wrap,
+.unit-card .mp-stack .bar-wrap {
+  height: 16px;
+  margin: 0;
+}
+
+.unit-card .hp-stack .bar,
+.unit-card .mp-stack .bar {
+  height: 100%;
+  margin: 0;
+}
+
+.bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.unit-card .hp-shield {
+  top: auto;
+  height: 4px;
+}
+
+/* Initiative order bar, centred between the round counter and fullscreen */
+.initiative-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 8px;
+}
+
+.turn-token {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid #4fc3b5;
+  overflow: hidden;
+}
+
+.turn-token.enemy {
+  border-color: #d96a66;
+}
+
+.turn-token img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.turn-token.now {
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 0 10px #fff8;
+  border-color: #fff;
+}
+
+/* Role icons on the portrait; square bars with a full-height shield overlay */
+.unit-portrait .unit-role {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 3;
+  display: flex;
+  gap: 3px;
+}
+
+.role-badge {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: #0b0f19d9;
+  font-style: normal;
+  font-size: 10px;
+  color: #fff;
+}
+
+.role-badge svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.unit-card .hp-stack .bar-wrap,
+.unit-card .mp-stack .bar-wrap,
+.unit-card .bar,
+.unit-card .hp-shield {
+  border-radius: 0;
+}
+
+.unit-card .hp-shield {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  opacity: .7;
+}
+
+.bar-text {
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000;
+}

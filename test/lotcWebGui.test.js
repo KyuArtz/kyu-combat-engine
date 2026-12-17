@@ -5,6 +5,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
+const { fetchUiStyles, getUiStylePaths } = require('./helpers/uiStyles');
 
 async function freePort() {
   const probe = net.createServer();
@@ -101,7 +102,7 @@ function getStatus(port, requestPath, headers) {
   const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
   const app = await (await fetch(`${base}/app.mjs`)).text();
-  const css = await (await fetch(`${base}/style.css`)).text();
+  const css = await fetchUiStyles(base);
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
   assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
@@ -162,7 +163,7 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
 
 test('GUI serves only the public static allowlist', async (t) => {
   const { base } = await startServer(t);
-  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/portraits/thumb/silhouette.webp']) {
+  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', ...getUiStylePaths(path.resolve(__dirname, '..')), '/portraits/thumb/silhouette.webp']) {
     assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
   }
   for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {

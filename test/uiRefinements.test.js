@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const { readUiStyles } = require('./helpers/uiStyles');
 
 const readUi = () => [ 'ui/web/app.mjs', ...require('node:fs').readdirSync('ui/web/modules').map((n) => 'ui/web/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test("arena cards expose only HP and MP resource bars and values", () => {
@@ -39,7 +40,7 @@ test("defeated units are retained briefly for combat impact animation", () => {
 });
 
 test("status effect feedback uses shimmer and summon cards have no outline border", () => {
-  const css = read("ui/web/style.css");
+  const css = readUiStyles(root);
   assert.match(css, /@keyframes status-shimmer/);
   assert.match(css, /\.summon-card\s*\{[^}]*outline:\s*0\s*!important/s);
 });
