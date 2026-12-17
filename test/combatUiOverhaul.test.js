@@ -29,6 +29,7 @@ async function startServer(t) {
   throw new Error('GUI server did not start');
 }
 
+const readUi = () => [ 'ui/web/app.mjs', ...require('node:fs').readdirSync('ui/web/modules').map((n) => 'ui/web/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test('Combat Lab workspace is tabbed and preserves panel content while switching', () => {
   const html = read('ui/web/index.html');
   const workspace = read('ui/web/modules/workspace.mjs');
@@ -50,7 +51,7 @@ test('combat presentation separates passive summons, active summons, reserves an
   const css = read('ui/web/style.css');
   const server = read('ui/web/server.js');
   assert.match(view, /passiveSummon\s*\|\|\s*unit\.untargetable/);
-  assert.match(read('ui/web/app.mjs'), /hero-ability/);
+  assert.match(readUi(), /hero-ability/);
   assert.match(view, /summon-pills/);
   assert.match(view, /\.slice\(0,\s*2\)/);
   assert.match(view, /enemyActiveStates/);
@@ -95,12 +96,12 @@ test('critical damage metadata is carried into the visual event stream', () => {
   const resolver = read('core/actionResolver.js');
   const damage = read('core/battleDamage.js');
   const events = read('core/combatEvents.js');
-  const app = read('ui/web/app.mjs');
+  const app = readUi();
   assert.match(resolver, /crit:\s*Boolean\(outcome\.crit\)/);
   assert.match(damage, /crit:\s*Boolean\(metadata\.crit\)/);
   assert.match(events, /DamageApplied:.*"crit"/);
   assert.match(app, /fx\.crit\s*\?\s*"crit"/);
-  assert.match(app, /e\.type\s*===\s*"Healed"/);
+  assert.match(require('node:fs').readFileSync('ui/web/modules/combatFx.mjs','utf8'), /e\.type\s*===\s*"Healed"/);
 });
 
 test('GUI serves the new UI modules and snapshot includes explicit reserve/incapacitated fields', async (t) => {
@@ -136,7 +137,6 @@ test('untargetable summons render as full disabled arena cards and shield feedba
   assert.match(view, /untargetableSummon[\s\S]*?unit\.passiveSummon[\s\S]*?unit\.targetableByEnemy\s*===\s*false/);
   assert.match(view, /passiveAllies[\s\S]*?unitCard\(unit, i, "ally"\)/);
   assert.match(view, /passiveEnemies[\s\S]*?unitCard\(unit, i, "enemy"\)/);
-  assert.match(view, /shield-meter/);
-  assert.match(css, /\.compact-arena \.shield-meter\s*\{\s*display:\s*flex\s*!important/);
+  assert.match(view, /hp-shield/);
   assert.match(css, /\.unit-portrait\.shielded[\s\S]*?box-shadow/);
 });

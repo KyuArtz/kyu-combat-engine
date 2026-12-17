@@ -7,6 +7,8 @@ const { URL } = require("node:url");
 const { createHeadlessUI } = require("../../core/headlessUI");
 const { createEventBus } = require("../../core/eventBus");
 const { diagnoseCombatSnapshot } = require("../../core/combatDiagnostics");
+const { forecastTurns } = require("../../systems/turnForecast");
+const { effectiveStat } = require("../../systems/statusEffects");
 const { createBattleReport } = require("../../core/battleReport");
 const { runProfileBatch, BATCH_POLICIES } = require("../../simulator/profileBatch");
 const { analyzeCompositions } = require("../../simulator/compositionAnalysis");
@@ -114,6 +116,7 @@ function actorView(actor, reserve = false) {
     passive: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.title || "",
     passiveDescription: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.description || "",
     reserve: Boolean(reserve), incapacitated: !actor.alive,
+    fielded: Boolean(session?.battle.state.enemyParty.active.includes(actor)),
     passiveSummon: Boolean(actor.passiveSummon), untargetable: Boolean(actor.untargetable),
     targetableByEnemy: Boolean(actor.targetableByEnemy), ownerId: actor.ownerId || null,
     summonTurns: actor.summonTurns ?? null,
@@ -134,7 +137,13 @@ function snapshot() {
     ...state.enemyParty.reserve,
   ]) enemyActorsById.set(actor.id, actor);
   const enemies = [...enemyActorsById.values()].map((actor) => actorView(actor, enemyReserveIds.has(actor.id)));
-  const summons = state.actors.filter((actor) => actor.summon).map(actorView);
+  // Enemies from later waves do not exist as actors yet; list them as reserve.
+  const upcoming = (state.encounter?.waveRosters || []).slice((state.encounter?.waveIndex ?? 0) + 1).flat()
+    .map((id) => ({ id, name: id.replace(/^(lotc|fod)_/, "").replaceAll("_", " "), reserve: true, alive: true }));
+  const acting = session.pending && state.actors.find((actor) => actor.alive && actor.id === session.pending.actor.id);
+  const initiative = session.phase === "finished" ? [] : forecastTurns(state, (actor, stat) => effectiveStat(state, actor, stat), acting || null)
+    .map((actor) => ({ id: actor.id, name: actor.name, side: actor.side }));
+  const summons = state.actors.filter((actor) => actor.summon).map((actor) => actorView(actor));
   return {
     phase: session.phase,
     error: session.error || null,
@@ -143,6 +152,8 @@ function snapshot() {
     seed: state.rng.seed,
     player,
     enemies,
+    upcoming,
+    initiative,
     summons,
     pending: session.pending ? {
       actor: session.pending.actor, round: session.pending.round,
@@ -322,7 +333,7 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(file, (error, data) => {
       if (error) {
         // Portraits are still being produced: serve the silhouette instead of a broken image.
-        if (file.startsWith(PORTRAIT_DIR + path.sep) && path.extname(file) === ".webp") {
+        if ((file.startsWith(PORTRAIT_DIR + path.sep) || relativeFile.startsWith(`unit-icons${path.sep}`)) && path.extname(file) === ".webp") {
           return fs.readFile(PORTRAIT_FALLBACK, (fallbackError, fallback) => {
             if (fallbackError) return json(res, 404, { error: "Not found" });
             res.writeHead(200, { "content-type": staticTypes[".webp"], "cache-control": "no-cache", "x-portrait-fallback": "1" });

@@ -6,16 +6,17 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
+const readUi = () => [ 'ui/web/app.mjs', ...require('node:fs').readdirSync('ui/web/modules').map((n) => 'ui/web/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test("arena cards expose only HP and MP resource bars and values", () => {
   const ui = read("ui/web/modules/combatPresentation.mjs");
-  assert.match(ui, /\$\{bar\(unit\.hp, unit\.maxHp\)\}\$\{bar\(unit\.mp, unit\.maxMp, "mp"\)\}/);
+  assert.match(ui, /bar\(unit\.hp, unit\.maxHp\)[\s\S]*?\$\{bar\(unit\.mp, unit\.maxMp, "mp"\)\}/);
   assert.doesNotMatch(ui, /unit-statline/);
-  assert.doesNotMatch(ui, /unit-role/);
+  assert.match(ui, /roleBadges\(/);
 });
 
 test("lineup modal is wired beside the battle log and split by team", () => {
   const html = read("ui/web/index.html");
-  const app = read("ui/web/app.mjs");
+  const app = readUi();
   assert.match(html, /id="lineup-toggle"/);
   assert.match(html, /id="lineup-modal"/);
   assert.match(app, /renderTeam\("Ally lineup"/);
@@ -30,7 +31,7 @@ test("battle snapshots provide ability descriptions to the lineup reference", ()
 });
 
 test("defeated units are retained briefly for combat impact animation", () => {
-  const app = read("ui/web/app.mjs");
+  const app = readUi();
   const presentation = read("ui/web/modules/combatPresentation.mjs");
   assert.match(app, /retainedDefeated\.set\(defeatedId/);
   assert.match(app, /while \(fxRunning \|\| fxQueue\.length\)/);

@@ -259,7 +259,8 @@ function createBattle({
         : [{ id: "main", name: encounterDefinition.name || "Main Wave", enemies: encounterDefinition.enemies }];
     const encounterId = standaloneMatch ? "factionDuel" : encounter;
     state.encounter = {
-      id: encounterId, waveIndex: 0, enemyDefeatedCount: 0, triggeredReinforcements: [],
+      id: encounterId, waveIndex: 0,
+      waveRosters: waves.map((wave) => (wave.enemies || []).map((entry) => (typeof entry === "string" ? entry : entry.enemy))), enemyDefeatedCount: 0, triggeredReinforcements: [],
       ...(standaloneMatch ? { standalone: true } : {}),
     };
     emitCombatEvent(events, "BattleStarted", { seed: state.rng.seed });

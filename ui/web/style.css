@@ -32,51 +32,6 @@ body {
   padding: 0 42px;
 }
 
-.topbar {
-  height: 76px;
-  border-bottom: 1px solid #343849;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--gold2);
-  text-decoration: none;
-  font: 600 16px "Space Grotesk", serif;
-  letter-spacing: 2px;
-}
-
-.brand small {
-  display: block;
-  color: #9298a9;
-  font: 600 8px "DM Sans";
-  letter-spacing: 3px;
-  margin-top: 4px;
-}
-
-.brand-mark {
-  font-size: 28px;
-  color: var(--gold);
-}
-
-.top-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #9ca4b4;
-  font-size: 10px;
-  letter-spacing: 1.6px;
-}
-
-.top-meta b {
-  color: var(--gold2);
-}
-
-.engine-dot,
 .live-pulse {
   width: 7px;
   height: 7px;
@@ -872,9 +827,7 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .top-meta {
-    font-size: 8px;
-  }
+
 
   .app-shell {
     padding: 0 12px;
@@ -1189,7 +1142,7 @@ main {
   position: fixed;
   z-index: 20;
   right: max(22px, calc((100vw - 1420px) / 2));
-  bottom: 50px;
+  bottom: 20px;
   width: min(390px, calc(100vw - 32px));
   padding: 12px 14px;
   background: #171d2bf5;
@@ -1583,19 +1536,7 @@ main {
   animation: shield-pulse 2.6s ease-in-out infinite;
 }
 
-.shield-meter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 4px;
-  padding: 3px 6px;
-  border: 1px solid #67bddd66;
-  border-radius: 3px;
-  background: #16415b70;
-  color: #a8e7ff;
-  font-size: 7px;
-  letter-spacing: 0.8px;
-}
+
 
 .status-pills {
   display: flex;
@@ -2131,7 +2072,7 @@ main {
 }
 
 .combat-log-panel {
-  max-height: min(590px, calc(100vh - 80px));
+  max-height: min(590px, calc(100vh - 30px));
   overflow: hidden;
 }
 
@@ -3601,15 +3542,9 @@ main {
     padding: 0 12px;
   }
 
-  .topbar {
-    height: 58px;
-  }
 
-  .top-meta {
-    font-size: 8px;
-    gap: 5px;
-    letter-spacing: .5px;
-  }
+
+
 
   .hero {
     padding: 22px 0 15px;
@@ -3905,13 +3840,6 @@ main {
   z-index: 20;
 }
 
-.command-dock {
-  position: sticky;
-  bottom: 10px;
-  z-index: 20;
-  box-shadow: 0 10px 30px #0006;
-}
-
 /* Enemy reserves remain hidden; summons are never demoted into character reserve slots. */
 #enemy-reserve {
   display: none !important;
@@ -4068,8 +3996,7 @@ main {
 
 /* v0.1.12 UI refinement: arena cards expose only resource bars; detailed data lives in Lineup. */
 .compact-arena .unit-role,
-.compact-arena .unit-statline,
-.compact-arena .shield-meter {
+.compact-arena .unit-statline {
   display: flex !important;
 }
 
@@ -4402,27 +4329,6 @@ main {
   border-style: solid;
 }
 
-.unit-card .shield-meter {
-  display: flex;
-  margin-top: 3px;
-  padding: 3px 6px;
-  min-height: 16px;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid #78d5ffb8;
-  border-radius: 4px;
-  background: linear-gradient(100deg, #164c6dcc, #15354be8);
-  color: #c5efff;
-  box-shadow: 0 0 10px #52bfff45, inset 0 0 8px #65caff22;
-  font-size: 9px;
-  letter-spacing: .06em;
-}
-
-.unit-card .shield-meter strong {
-  color: #e4f8ff;
-  font-size: 10px;
-}
-
 .unit-portrait.shielded {
   border-color: #9be5ff !important;
   box-shadow: inset 0 0 22px #65c9f066, 0 0 0 1px #8de0ff88, 0 0 18px #65c9f088 !important;
@@ -4433,4 +4339,330 @@ main {
   border-width: 2px;
   border-color: #b4edff;
   box-shadow: inset 0 0 22px #5ac8ff66, 0 0 16px #5ac8ff99;
+}
+
+/* 0.1.12: app feel, HP shield overlay, roles, incapacitated state, floating numbers */
+body {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+input,
+textarea,
+pre,
+.lineup-dialog p {
+  user-select: text;
+}
+
+.hp-stack {
+  position: relative;
+}
+
+.hp-shield {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #fff;
+  opacity: .85;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: width .3s;
+}
+
+.unit-role {
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9aa6bd;
+}
+
+.unit-card.down.incapacitated {
+  opacity: .6;
+  filter: grayscale(1);
+  transition: opacity .6s, filter .6s;
+}
+
+.float-number.floating {
+  position: fixed;
+  z-index: 60;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 20px;
+  text-shadow: 0 2px 4px #000;
+  animation: fx-rise 1.2s ease-out forwards;
+}
+
+.float-number.floating.crit {
+  color: #ffd34d;
+  font-size: 28px;
+  animation-name: fx-crit;
+}
+
+.float-number.floating.effect {
+  color: #cdb4ff;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+@keyframes fx-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -40px);
+  }
+}
+
+@keyframes fx-crit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.6);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-number.floating {
+    animation-duration: .01s;
+    animation-fill-mode: none;
+  }
+}
+
+/* Native-app touches */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+button {
+  touch-action: manipulation;
+  transition: transform .1s, filter .15s;
+}
+
+button:not(:disabled):active {
+  transform: scale(.96);
+}
+
+/* Header and resource bars */
+.topbar {
+  height: 76px;
+  border-bottom: 1px solid #343849;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--gold2);
+  text-decoration: none;
+  font: 600 16px "Space Grotesk", serif;
+  letter-spacing: 2px;
+}
+
+.brand small {
+  display: block;
+  color: #9298a9;
+  font: 600 8px "DM Sans";
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.brand-mark {
+  font-size: 28px;
+  color: var(--gold);
+}
+
+.top-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9ca4b4;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+.top-meta b {
+  color: var(--gold2);
+}
+
+.engine-dot,
+.live-pulse {
+  width: 7px;
+  height: 7px;
+  background: #7bb89a;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #7bb89a;
+}
+
+@media (max-width: 760px) {
+  .top-meta {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 58px;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-meta {
+    font-size: 8px;
+    gap: 5px;
+    letter-spacing: .5px;
+  }
+}
+
+.engine-offline .engine-dot {
+  background: #e5635c;
+  box-shadow: none;
+}
+
+.hp-stack,
+.mp-stack {
+  position: relative;
+  margin-top: 4px;
+}
+
+.unit-card .hp-stack .bar-wrap,
+.unit-card .mp-stack .bar-wrap {
+  height: 16px;
+  margin: 0;
+}
+
+.unit-card .hp-stack .bar,
+.unit-card .mp-stack .bar {
+  height: 100%;
+  margin: 0;
+}
+
+.bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.unit-card .hp-shield {
+  top: auto;
+  height: 4px;
+}
+
+/* Initiative order bar, centred between the round counter and fullscreen */
+.initiative-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 8px;
+}
+
+.turn-token {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid #4fc3b5;
+  overflow: hidden;
+}
+
+.turn-token.enemy {
+  border-color: #d96a66;
+}
+
+.turn-token img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.turn-token.now {
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 0 10px #fff8;
+  border-color: #fff;
+}
+
+/* Role icons on the portrait; square bars with a full-height shield overlay */
+.unit-portrait .unit-role {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 3;
+  display: flex;
+  gap: 3px;
+}
+
+.role-badge {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: #0b0f19d9;
+  font-style: normal;
+  font-size: 10px;
+  color: #fff;
+}
+
+.role-badge svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.unit-card .hp-stack .bar-wrap,
+.unit-card .mp-stack .bar-wrap,
+.unit-card .bar,
+.unit-card .hp-shield {
+  border-radius: 0;
+}
+
+.unit-card .hp-shield {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  opacity: .7;
+}
+
+.bar-text {
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000;
 }

@@ -56,3 +56,23 @@ export function initArenaFullscreen() {
   });
   document.addEventListener("fullscreenchange", sync);
 }
+
+// Let the arena use whatever viewport height is left under the battle stage.
+export function initArenaFit() {
+  const stage = document.getElementById("battle-stage");
+  const arena = stage?.querySelector(".compact-arena");
+  if (!arena) return;
+  const fit = () => {
+    arena.style.height = "";
+    if (!arena.offsetHeight || document.fullscreenElement || stage.classList.contains("fullscreen-fallback")) return;
+    const spare = window.innerHeight - ((document.getElementById("battle") || stage).getBoundingClientRect().bottom + window.scrollY) - 12;
+    if (spare > 0) arena.style.height = `${arena.offsetHeight + spare}px`;
+  };
+  window.addEventListener("resize", fit);
+  document.addEventListener("fullscreenchange", fit);
+  // Also fires when the battle first appears and when the command dock changes size.
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => requestAnimationFrame(fit));
+    for (const node of stage.children) if (node !== arena) observer.observe(node);
+  }
+}

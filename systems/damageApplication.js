@@ -13,6 +13,8 @@ function applyDamage(target, amount, say, onIncapacitated = () => {}, damageType
   });
   const absorbedAmount = Math.max(0, Math.min(amount, shieldBefore - target.shields.reduce((sum, shield) => sum + shield.value, 0)));
   target.hp = Math.max(0, target.hp - remaining);
+  // A fraction of 1 HP renders as an empty bar, so it counts as 0.
+  if (target.hp < 1) target.hp = 0;
   if (target.hp <= 0 && target.alive) {
     const defeatStatuses = { ...target.statuses };
     target.alive = false;

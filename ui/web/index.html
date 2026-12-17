@@ -22,12 +22,6 @@
       <main>
         <section id="lobby" class="screen">
           <div class="hero">
-            <div class="eyebrow">COMBAT SIMULATION LAB · CONTENT PROFILE</div>
-            <h1>Configure your <em>simulation.</em></h1>
-            <p>
-              Configure a roster, test abilities, and observe combat resolution
-              turn by turn.
-            </p>
             <div class="profile-control">
               <label for="profile-select">CONTENT PROFILE</label
               ><select
@@ -51,7 +45,6 @@
             <section class="roster-panel">
               <div class="section-head">
                 <div>
-                  <div class="eyebrow">AVAILABLE CHARACTERS</div>
                   <h2>Character roster <small id="roster-count">14</small></h2>
                 </div>
                 <div class="filter-wrap">
@@ -63,7 +56,6 @@
               <div id="roster-grid" class="roster-grid"></div>
             </section>
             <aside class="deployment-panel">
-              <div class="eyebrow">CONFIGURABLE DEPLOYMENT</div>
               <h2>Deployment <span id="selected-count">0 / 5</span></h2>
               <div class="deployment-config">
                 <label
@@ -121,7 +113,6 @@
           <section class="batch-panel" id="batch-panel">
             <div class="batch-panel-head">
               <div>
-                <div class="eyebrow">REPEATABLE TESTING</div>
                 <h2>Multi-battle analysis</h2>
                 <p>
                   Run seeded batches against the active profile to compare
@@ -162,7 +153,6 @@
           <section class="composition-panel" id="composition-panel">
             <div class="composition-panel-head">
               <div>
-                <div class="eyebrow">TEAM EXPERIMENTS</div>
                 <h2>Formation &amp; team composition analysis</h2>
                 <p>
                   Select a candidate pool, then compare every possible team
@@ -223,7 +213,6 @@
           <section class="experiment-import-panel" id="experiment-import-panel">
             <div class="batch-panel-head">
               <div>
-                <div class="eyebrow">PORTABLE EXPERIMENTS</div>
                 <h2>Import &amp; compare previous runs</h2>
                 <p>
                   Import a validated experiment JSON file. If a matching run is
@@ -261,7 +250,7 @@
         <section id="battle" class="screen battle-screen hidden">
           <div id="battle-stage" class="battle-stage">
           <div class="arena compact-arena" id="combat-arena">
-            <div class="arena-toolbar"><span class="arena-round">ROUND <b id="round-number">1</b></span><button id="arena-fullscreen" class="mini-button" type="button" aria-pressed="false">⛶ FULLSCREEN</button></div>
+            <div class="arena-toolbar"><span class="arena-round">ROUND <b id="round-number">1</b></span><div id="initiative-bar" class="initiative-bar" aria-label="Initiative order"></div><button id="arena-fullscreen" class="mini-button" type="button" aria-pressed="false">⛶ FULLSCREEN</button></div>
             <div class="arena-grid"></div>
             <div class="arena-topline">
               <span>TEAM A</span><span>VS</span><span>TEAM B</span>
@@ -281,7 +270,6 @@
             <section class="command-dock">
               <div class="dock-head">
                 <div>
-                  <div class="eyebrow">COMMAND INTERFACE</div>
                   <h2 id="turn-title">Awaiting initiative</h2>
                 </div>
                 <div class="dock-tools">
@@ -318,7 +306,6 @@
             >
               <div class="effects-head">
                 <div>
-                  <div class="eyebrow">ACTIVE CONDITIONS</div>
                   <h2>Battle effects</h2>
                 </div>
                 <div class="effects-head-tools">
@@ -348,7 +335,6 @@
           <aside id="combat-log-panel" class="combat-log-panel collapsed">
             <div class="section-head">
               <div>
-                <div class="eyebrow">COMBAT TELEMETRY</div>
                 <h2>Battle log</h2>
               </div>
               <span class="log-live">LIVE</span>
@@ -357,7 +343,6 @@
             <div class="inspector-divider"></div>
             <div class="inspector-head">
               <div>
-                <div class="eyebrow">EVENT INSPECTOR</div>
                 <h3>Combat timeline</h3>
               </div>
               <div class="inspector-controls">
@@ -381,7 +366,6 @@
             <div class="inspector-divider"></div>
             <div class="diagnostics-head">
               <div>
-                <div class="eyebrow">INTEGRITY CHECKS</div>
                 <h3>Combat diagnostics</h3>
               </div>
               <span id="diagnostics-status" class="diagnostic-status idle"
@@ -398,7 +382,6 @@
             <section class="battle-report" id="battle-report">
               <div class="diagnostics-head">
                 <div>
-                  <div class="eyebrow">POST-BATTLE ANALYTICS</div>
                   <h3>Battle report</h3>
                 </div>
                 <span class="diagnostic-status idle" id="report-status"
