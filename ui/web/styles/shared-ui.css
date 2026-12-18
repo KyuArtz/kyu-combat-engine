@@ -251,7 +251,7 @@ button:not(:disabled):active {
 /* Role icons on the portrait; square bars with a full-height shield overlay */
 .unit-portrait .unit-role {
   position: absolute;
-  top: 4px;
+  top: 0;
   left: 4px;
   z-index: 3;
   display: flex;
@@ -267,6 +267,7 @@ button:not(:disabled):active {
   font-style: normal;
   font-size: 10px;
   color: #fff;
+  border-radius: 4px;
 }
 
 .role-badge svg {
