@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.12 — Combat UI/UX overhaul and browser refactor (In progress)
+
+- Reorganized the browser workspace into four persistent tabs: Character roster, Multi-battle analysis, Formation & team composition, and Import & compare previous runs. Tab switching preserves panel state and entered results.
+- Refined roster and combat cards with denser stat hierarchy and responsive wrapping. Replaced per-card ACTIVE/INCAPACITATED labels with a dedicated status-icon rail below the arena: living units remain colored and incapacitated units are grayed out.
+- Incapacitated enemies show greyed out briefly, then leave the field and remain as greyed icons in the arena status bar. Enemy reserve cards stay hidden until targetable.
+- Anchored passive/untargetable summon pills to the top-left of their owner card. Targetable summons remain standalone arena cards, capped at two per side; summons are never placed into character reserve slots.
+- Centered the combat formations, removed arena-internal scrolling, and made the command dock float/stick at the viewport edge while the document handles scrolling. Fullscreen retains the command dock.
+- Replaced state/effect hit-shake feedback with a contained ripple pulse distinct from the attack impact animation.
+- Moved battle reports and the event inspector out of `app.mjs` into `modules/reports.mjs` and `modules/eventInspector.mjs`. Removed the unreferenced `core/telemetry/battleTelemetry.js` and dead header styles.
+- Adjusted non-attack effect timing and added press feedback and a system font.
+- Moved attack animation, roster/deployment and team composition out of `app.mjs` into `modules/attackFx.mjs`, `modules/deployment.mjs` and `modules/composition.mjs`.
+- Restored the header with the engine online/offline indicator; HP and MP values now sit inside taller bars.
+- Fixed: skills and cards could stay disabled on "Action resolving" when the next turn looked identical; scrolling locked after leaving a fullscreen battle; later-wave enemies were missing from the reserve.
+- Downed enemies now stay on the field for about two seconds before the next wave or replacement is drawn, and the arena fills spare viewport height.
+- Added an initiative order bar between the round counter and the fullscreen button (a forecast; speed and readiness effects can change it).
+- Roles now show as icons on the portrait, replacing the role text and the portrait status badge. Bars are square, and the shield covers the full HP bar height.
+- Floating damage, critical, heal, shield and status numbers render in an overlay layer (also in fullscreen) and survive card redraws.
+- HP and shield changes are now released in event order when each animation lands; shields show as a white overlay on the HP bar.
+- Added role labels to combat cards, unit icons in the battle lineup, and summons in the arena status bar. Removed the top header and eyebrow labels.
+- Fixed: summons after the first were flagged as reserve; fractional HP below 1 left a unit fighting with an empty bar; missing unit icons returned 404.
+- Extracted workspace behavior and combat-card rendering into focused browser ES modules. Kept `/app.js` as a compatibility loader while the interface uses `/app.mjs`.
+- Added targeted GUI regression coverage for tab persistence, summon/reserve/incapacitated presentation, fullscreen layout, combat feedback events and module serving.
+- Rebuilt the default LOTC and FOD encounters as role-balanced three-wave combat trials (3v5, 3v4 and 3v3), with per-wave stat/MP tuning and an empowered elite duelist as the final-wave boss. Each enemy retains one active skill, a passive and its profile-specific AI policy.
+- Tuned FOD repair behavior and encounter durability to avoid excessive sustain while keeping the healer/support role represented in the opening wave. Raised default batch and benchmark turn limits to 300 actor turns for the longer multi-wave default encounters.
+- Restructured project documentation: the README is now a short entry point, with dedicated User Guide, API Reference, Content Authoring and Development guides. Reworked the architecture map and roadmap to define staged Domain, Combat Core, Content, Adapters and Tooling boundaries.
+- Added automated dependency-boundary regression checks to prevent combat core and content definitions from acquiring new adapter/tooling dependencies; the legacy LOTC launcher remains an explicitly tracked migration exception.
+
+### Breaking changes
+
+- None. The `DamageApplied` event's `crit` field and the browser snapshot's reserve/incapacitated/summon metadata are additive. Existing combat calculations, encounter rules and public engine APIs remain unchanged.
+
 ## 0.1.11 — Character balance, elemental defense and advanced encounter analytics
 
 - Extended encounter analytics with per-wave start/clear rounds, duration, damage, enemy knockouts and reinforcement counts; encounter lifecycle events now include optional round metadata.

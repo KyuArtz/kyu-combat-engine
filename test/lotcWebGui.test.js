@@ -5,6 +5,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
+const { fetchUiStyles, getUiStylePaths } = require('./helpers/uiStyles');
 
 async function freePort() {
   const probe = net.createServer();
@@ -96,12 +97,12 @@ function getStatus(port, requestPath, headers) {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   assert.ok(state.pending, 'battle should expose a pending player action');
-  assert.ok(state.enemies.some((enemy) => enemy.id === "lotc_ashguard"), "browser battles should use the LOTC profile encounter by default");
+  assert.ok(state.enemies.some((enemy) => enemy.id === "lotc_ashguard" || enemy.id.startsWith("lotc_ashguard-")), "browser battles should use the LOTC profile encounter by default");
   assert.ok(state.enemies.every((enemy) => !enemy.id.startsWith("training-unit-")), "training opponents should not replace profile encounters in the browser");
   const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
-  const app = await (await fetch(`${base}/app.js`)).text();
-  const css = await (await fetch(`${base}/style.css`)).text();
+  const app = await (await fetch(`${base}/app.mjs`)).text();
+  const css = await fetchUiStyles(base);
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
   assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
@@ -162,9 +163,13 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
 
 test('GUI serves only the public static allowlist', async (t) => {
   const { base } = await startServer(t);
-  for (const file of ['/', '/app.js', '/style.css', '/portraits/thumb/silhouette.webp']) {
+  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/favicon/combat-lab.svg', ...getUiStylePaths(path.resolve(__dirname, '..')), '/portraits/thumb/silhouette.webp']) {
     assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
   }
+  const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\/combat-lab\.svg"/);
+  const favicon = await fetch(`${base}/favicon/combat-lab.svg`);
+  assert.match(favicon.headers.get('content-type') || '', /image\/svg\+xml/);
   for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {
     assert.equal((await fetch(`${base}${file}`)).status, 404, `${file} should not be public`);
   }
@@ -234,7 +239,7 @@ test('GUI state polls return diagnostics for the current phase and pending actio
 
 test('GUI polling schedules after completion and cannot overlap requests', async (t) => {
   const { base } = await startServer(t);
-  const app = await (await fetch(`${base}/app.js`)).text();
+  const app = await (await fetch(`${base}/app.mjs`)).text();
   assert.match(app, /async\s+function\s+poll\(\)\s*\{\s*if\s*\(polling\)\s*return;/);
   assert.match(app, /finally\s*\{\s*polling\s*=\s*false;\s*if\s*\(pollingActive\)\s*pollTimer\s*=\s*setTimeout\(poll\s*,\s*350\)\s*;\s*\}/);
   assert.match(app, /function\s+stopPolling\(\)\s*\{\s*pollingActive\s*=\s*false;/);

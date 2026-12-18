@@ -8,59 +8,122 @@ module.exports = createProfileEnemyContent({
       id: "fod_security_drone", name: "Security Drone", faction: "automated-security", role: "Vanguard / Suppression",
       roles: ["vanguard", "suppression"], targetSelection: "highestThreat", aiPolicy: "droneTactics", skillSet: "fod_security_drone",
       capabilities: ["mechanical", "electronic-systems", "synthetic"],
+      passive: { name: "Armor Lattice", description: "Layered plating resists focused attacks.", singleTargetDefensePercent: 12 },
       stats: { HP: 720, MP: 80, ATK: 66, MPow: 72, DEF: 52, RES: 46, SPD: 82 },
     },
     fod_rogue_synth: {
-      id: "fod_rogue_synth", name: "Rogue Synth", faction: "rogue-machines", role: "Assassin / Disruptor",
-      roles: ["assassin", "disruptor"], targetSelection: "supportPriority", aiPolicy: "synthTactics", skillSet: "fod_rogue_synth",
+      id: "fod_rogue_synth", name: "Rogue Synth", faction: "rogue-machines", role: "Mage / Disruptor",
+      roles: ["mage", "disruptor"], targetSelection: "supportPriority", aiPolicy: "synthTactics", skillSet: "fod_rogue_synth",
       capabilities: ["mechanical", "electronic-systems", "synthetic"],
+      passive: {
+        name: "Exploit Routine", description: "Deals bonus Nanotech damage to disrupted targets.",
+        conditionalDamageMods: [{ damageType: "Nanotech", targetStatus: "fod_system_disrupted", percent: 12 }],
+      },
       stats: { HP: 500, MP: 125, ATK: 50, MPow: 82, DEF: 30, RES: 50, SPD: 116 },
     },
     fod_scrap_hunter: {
-      id: "fod_scrap_hunter", name: "Scrap Hunter", faction: "salvage-raiders", role: "Skirmisher",
-      roles: ["skirmisher"], targetSelection: "weakest", aiPolicy: "hunterTactics",
-      stats: { HP: 430, MP: 20, ATK: 74, MPow: 38, DEF: 25, RES: 26, SPD: 108 },
+      id: "fod_scrap_hunter", name: "Scrap Hunter", faction: "salvage-raiders", role: "Assassin / Skirmisher",
+      roles: ["assassin", "skirmisher"], targetSelection: "weakest", aiPolicy: "hunterTactics", skillSet: "fod_scrap_hunter",
+      passive: {
+        name: "Targeting Cache", description: "Identifies weak points on exposed targets.",
+        critRateVsStatuses: ["fod_exposed", "fod_system_disrupted"],
+      },
+      stats: { HP: 430, MP: 42, ATK: 74, MPow: 42, DEF: 25, RES: 26, SPD: 108, CritRate: 16 },
+    },
+    fod_field_repairer: {
+      id: "fod_field_repairer", name: "Field Repair Unit", faction: "automated-security", role: "Support / Healer",
+      roles: ["support", "healer"], targetSelection: "weakest", aiPolicy: "repairerTactics", skillSet: "fod_field_repairer",
+      capabilities: ["mechanical", "electronic-systems", "synthetic"],
+      passive: { name: "Emergency Plating", description: "Self-sealing armor limits incoming damage.", damageTakenPercent: -8 },
+      stats: { HP: 480, MP: 115, ATK: 38, MPow: 66, DEF: 32, RES: 54, SPD: 76 },
+    },
+    fod_veteran_enforcer: {
+      id: "fod_veteran_enforcer", name: "Veteran Enforcer", faction: "rogue-machines", role: "Duelist / Tactician",
+      roles: ["duelist", "tactician"], targetSelection: "supportPriority", aiPolicy: "enforcerTactics", skillSet: "fod_veteran_enforcer",
+      capabilities: ["mechanical", "electronic-systems", "synthetic"],
+      passive: {
+        name: "Combat Prediction", description: "Punishes exposed targets with precise critical strikes.",
+        critRateVsStatuses: ["fod_enforcer_exposed"],
+        conditionalDamageMods: [{ damageType: "Electromagnetic", targetStatus: "fod_enforcer_exposed", percent: 10 }],
+      },
+      stats: { HP: 700, MP: 105, ATK: 74, MPow: 78, DEF: 46, RES: 50, SPD: 96, CritRate: 18 },
     },
   },
   enemySkills: {
     fod_security_drone: { characterId: "fod_security_drone", skills: [
-      { key: "pulse_burst", name: "Pulse Burst", cost: 16, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "damage", element: "Electromagnetic", power: 1.05, scalingStat: "MPow" }] },
-      { key: "defense_grid", name: "Defense Grid", cost: 22, cooldown: 4, targeting: "none", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "buff", id: "drone_defense_grid", to: "self", stat: "DEF", amount: 25, turns: 2 }] },
+      { key: "pulse_burst", name: "Pulse Burst", cost: 18, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "masteryHit", element: "Electromagnetic", power: 1.0, scalingStat: "MPow" }] },
     ] },
     fod_rogue_synth: { characterId: "fod_rogue_synth", skills: [
-      { key: "system_spike", name: "System Spike", cost: 20, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
-        { type: "damage", element: "Nanotech", power: 0.9, scalingStat: "MPow" },
-        { type: "status", id: "synth_system_spike", stat: "SPD", amount: -12, turns: 2, debuff: true },
+      { key: "system_spike", name: "System Spike", cost: 22, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+        { type: "status", id: "fod_system_disrupted", stat: "SPD", amount: -12, turns: 2, debuff: true },
+        { type: "masteryHit", element: "Nanotech", power: 0.9, scalingStat: "MPow", critRateBonus: 5 },
       ] },
-      { key: "overload_strike", name: "Overload Strike", cost: 34, cooldown: 4, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "damage", element: "Energy", power: 1.45, scalingStat: "MPow" }] },
+    ] },
+    fod_scrap_hunter: { characterId: "fod_scrap_hunter", skills: [
+      { key: "salvage_ambush", name: "Salvage Ambush", cost: 16, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+        { type: "status", id: "fod_exposed", turns: 2, debuff: true, mark: true },
+        { type: "masteryHit", element: "Energy", power: 0.8, scalingStat: "ATK", critRateBonus: 5 },
+      ] },
+    ] },
+    fod_field_repairer: { characterId: "fod_field_repairer", skills: [
+      { key: "repair_wave", name: "Repair Wave", cost: 30, cooldown: 4, targeting: "none", tags: ["enemy", "support"], message: "Enemy technique resolved.", effects: [
+        { type: "healAllies", percentMaxHP: 6 },
+        { type: "cleanseAllies" },
+      ] },
+    ] },
+    fod_veteran_enforcer: { characterId: "fod_veteran_enforcer", skills: [
+      { key: "electrocuting_verdict", name: "Electrocuting Verdict", cost: 26, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+        { type: "status", id: "fod_enforcer_exposed", stat: "RES", amount: -10, turns: 2, debuff: true },
+        { type: "masteryHit", element: "Electromagnetic", power: 1.05, scalingStat: "MPow", critRateBonus: 8 },
+      ] },
     ] },
   },
   enemyPolicies: {
     droneTactics: { id: "droneTactics", rules: [
-      { when: [{ type: "skillReady", key: "defense_grid" }, { type: "hpRatioAtMost", value: 0.5 }], action: { type: "skill", key: "defense_grid", target: "current" } },
       { when: [{ type: "skillReady", key: "pulse_burst" }], action: { type: "skill", key: "pulse_burst", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
     synthTactics: { id: "synthTactics", rules: [
-      { when: [{ type: "skillReady", key: "overload_strike" }, { type: "hpRatioAtMost", value: 0.7 }], action: { type: "skill", key: "overload_strike", target: "current" } },
-      { when: [{ type: "skillReady", key: "system_spike" }, { type: "targetMissingStatus", key: "synth_system_spike" }], action: { type: "skill", key: "system_spike", target: "current" } },
+      { when: [{ type: "skillReady", key: "system_spike" }], action: { type: "skill", key: "system_spike", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
-    hunterTactics: { id: "hunterTactics", rules: [], fallback: { type: "basic", target: "current" } },
+    hunterTactics: { id: "hunterTactics", rules: [
+      { when: [{ type: "skillReady", key: "salvage_ambush" }, { type: "targetMissingStatus", key: "fod_exposed" }], action: { type: "skill", key: "salvage_ambush", target: "current" } },
+    ], fallback: { type: "basic", target: "current" } },
+    repairerTactics: { id: "repairerTactics", rules: [
+      { when: [{ type: "skillReady", key: "repair_wave" }, { type: "hpRatioAtMost", value: 0.65 }], action: { type: "skill", key: "repair_wave", target: "current" } },
+    ], fallback: { type: "basic", target: "current" } },
+    enforcerTactics: { id: "enforcerTactics", rules: [
+      { when: [{ type: "skillReady", key: "electrocuting_verdict" }], action: { type: "skill", key: "electrocuting_verdict", target: "current" } },
+    ], fallback: { type: "basic", target: "current" } },
   },
   encounters: {
     fod_salvage_intercept: {
-      id: "fod_salvage_intercept", name: "Salvage Yard Intercept",
-      description: "Automated security units protect a damaged relay while rogue machines close in.",
+      id: "fod_salvage_intercept", name: "Relay Combat Trials",
+      description: "A role-balanced three-wave combat test: a full five-role opening formation, a focused four-unit assault, and a three-unit command team led by an empowered Veteran Enforcer.",
       waves: [
-        { id: "relay-guard", name: "Relay Guard", enemies: ["fod_security_drone"] },
-        { id: "salvage-sweep", name: "Salvage Sweep", enemies: ["fod_rogue_synth", { enemy: "fod_scrap_hunter", instanceId: "one" }] },
+        { id: "relay-guard", name: "Wave 1 — Security Screen", enemies: [
+          { enemy: "fod_security_drone", instanceId: "relay", stats: { HP: 560, MP: 80 } },
+          { enemy: "fod_rogue_synth", instanceId: "relay", stats: { HP: 400, MP: 125 } },
+          { enemy: "fod_scrap_hunter", instanceId: "relay", stats: { HP: 350, MP: 42 } },
+          { enemy: "fod_field_repairer", instanceId: "relay", stats: { HP: 390, MP: 115 } },
+          { enemy: "fod_veteran_enforcer", instanceId: "relay", stats: { HP: 560, MP: 105 } },
+        ] },
+        { id: "salvage-sweep", name: "Wave 2 — Disruption Line", enemies: [
+          { enemy: "fod_security_drone", instanceId: "sweep", stats: { HP: 560, MP: 80 } },
+          { enemy: "fod_rogue_synth", instanceId: "sweep", stats: { HP: 400, MP: 125 } },
+          { enemy: "fod_scrap_hunter", instanceId: "sweep", stats: { HP: 350, MP: 42 } },
+          { enemy: "fod_veteran_enforcer", instanceId: "sweep", stats: { HP: 620, MP: 118, ATK: 80, MPow: 84, DEF: 50, RES: 52, SPD: 100, CritRate: 20 } },
+        ] },
+        { id: "phantom-overseer", name: "Wave 3 — Overseer Command", enemies: [
+          { enemy: "fod_security_drone", instanceId: "final", stats: { HP: 650, MP: 92, DEF: 60, RES: 50 } },
+          { enemy: "fod_scrap_hunter", instanceId: "final", stats: { HP: 400, MP: 54, ATK: 82, SPD: 116 } },
+          { enemy: "fod_veteran_enforcer", instanceId: "final", stats: { HP: 900, MP: 130, ATK: 86, MPow: 90, DEF: 56, RES: 54, SPD: 104, CritRate: 22 } },
+        ] },
       ],
-      reinforcements: [{ id: "drone-backup", trigger: { type: "enemyDefeatedCount", atLeast: 3 }, enemies: [{ enemy: "fod_scrap_hunter", instanceId: "backup", stats: { HP: 360 } }] }],
       rewards: { salvageData: 100 },
     },
-    // Optional veteran encounter. Every spawned enemy has a unique instanceId so actor ids never collide across waves.
     fod_relay_breach: {
       id: "fod_relay_breach", name: "Relay Breach Protocol",
-      description: "A veteran breach: a security drone and scrap hunter screen the relay, rogue synths and hunters disrupt the approach, and an overseer drone anchors the final lockdown.",
+      description: "A veteran breach that escalates from a fortified screen to a hardened command group.",
       waves: [
         { id: "breach-screen", name: "Breach Screen", enemies: [
           { enemy: "fod_security_drone", instanceId: "screen", stats: { HP: 1020, ATK: 86, MPow: 90, DEF: 68 } },

@@ -1,107 +1,139 @@
 # Architecture
 
-Short map of the engine and its registered content profiles.
+This document records the current 0.1.12 implementation and the intended long-term architecture. The codebase is transitional: several boundaries already exist, but folder names and dependency directions are not yet consistently enforced.
 
-## Layers
+## 1. Goals
 
-- **`core/battle.js`** is the composition root for state, event bus, skills, controllers,
-  turn engine and formation. Party selection is in `core/battlePartySetup.js`; encounter/wave
-  lifecycle is in `core/battleEncounterFlow.js`; damage handling is in
-  `core/battleDamage.js`; content adapters are resolved by `core/battleContent.js`;
-  side/stat configuration is normalized by `core/battleConfig.js`.
-  `createBattle(options)` returns `{ run, close, state, events, dealDamage }`.
-- **`core/turnEngine.js` / `core/turnRunner.js`** run rounds and individual turns. The
-  runner asks a *controller* for a decision each turn.
-- **Controllers** (`player`, `enemy`, `summon`) are functions or `{ chooseAction(view) }`
-  objects. Headless controllers live in `core/controllers.js`; the terminal menu is `ui/battleMenu.js`.
-- **`core/turnView.js`** builds the read-only view a controller sees (legal actions and targets).
-- **Skills** are declarative data, validated by `core/skillDataValidation.js` and executed by
-  `core/skillInterpreter.js`. Effects, passives and summons dispatch through the registries in
-  `systems/effects`, `systems/passives` and `systems/summons`.
-- **Readiness** is pluggable: `systems/thresholdCombatReadiness.js` (default) or
-  `systems/combatReadiness.js` (legacy). `systems/openingInitiative.js` optionally lets the
-  player's side act first.
-- **Formation** (`systems/formation.js`) manages active slots, the reserve queue, deployment
-  on defeat, and win/loss detection.
-- **Events**: `core/combatEvents.js` and `core/eventBus.js` emit typed events (optionally
-  recorded) alongside the readable log from `core/battleLog.js`.
-- **Determinism**: all randomness flows through `core/rng.js`; the same seed and decisions
-  replay the same battle.
+The engine should remain content-neutral, deterministic, adapter-driven, extensible, testable and portable. Combat rules must not branch on LOTC/FOD IDs. Terminal, browser, headless and future integrations should use the same battle/application contracts. Seeded battles should reproduce for fixed rules, content and decisions.
 
-## UI boundary
+## 2. Target logical boundaries
 
-`core/` never touches the terminal. `createBattle({ ui })` takes an object with `ask`, `close`,
-`showParty`, `showStatus`, `createBattleMenu` and `createDeploymentSelector`
-(`core/headlessUI.js` defines the contract and a silent default; `ui/terminal.js` is the
-readline implementation). A test guards that `core/` stays free of readline/stdin/`ui/` imports.
+| Boundary | Owns | Must not depend on |
+|---|---|---|
+| **Domain** | Actor/side concepts, stat definitions, damage identities, statuses, effect/passive concepts, combat value rules and domain events. | Battle orchestration, profile content, UI, filesystem, CLI, simulator. |
+| **Combat Core** | Battle lifecycle, turn scheduling, action resolution, formation, targeting coordination, RNG port, skill interpretation, event publication and battle state. | Browser/terminal UI, CLI/benchmark tooling, concrete LOTC/FOD data. |
+| **Content** | Profile data, characters, skills, passives, enemies, AI policies, encounters and profile composition. | UI implementations, CLI handlers, simulator internals and browser server. |
+| **Adapters** | Terminal/browser/headless I/O, HTTP routes, input translation, presentation and external runtime integration. | Ownership of combat rules or duplicated damage/turn logic. |
+| **Tooling** | Test harnesses, stress runners, benchmarks, replay CLI, experiment import/export, validation and asset scripts. | Being imported by domain/combat/content production modules. |
 
-## Content boundaries
+Intended composition:
 
-The engine never branches on character ids. Content enters through registries:
+```text
+Domain
+  ↑
+Combat Core
+  ↑
+Content Composition
+  ↑
+Application Ports
+  ├── Adapters (terminal, browser, headless)
+  └── Tooling (tests, simulator, validation, assets)
+```
 
-All registries accept `register(id, definition)` at runtime (`core/registry.js`);
-factions use `registerFaction()`.
+The arrows describe dependency direction: higher-level composition depends on lower-level contracts. Content and combat core meet through explicit contracts and injected loaders/handlers; generic combat rules do not depend on concrete profile data.
 
-The LOTC and FOD content profiles are registered in `content/profiles/index.js` (LOTC
-first, FOD second). Their adapters expose profile-specific rosters, actor factories and
-battle factories and isolated enemy-content bundles. `content/shared/runtime.js` contains
-effect, passive and summon handlers shared by the profile skill runtimes;
-`content/shared/enemyContent.js` validates and builds profile-scoped enemy, skill, AI and
-encounter loaders. Profile battles default to their own encounter; shared training opponents
-remain an explicit test fixture.
+## 3. Current physical layout and destination
 
-| Registry | File |
-|---|---|
-| Playable factions | `characters/roster.js` |
-| Character skill data | `characters/skillData/index.js` |
-| Engine-level enemies | `data/enemies/index.js` |
-| Engine-level enemy skills | `data/enemySkills/index.js` |
-| Engine-level enemy AI policies | `data/enemyAI/index.js` |
-| Engine-level encounters | `data/encounters/index.js` |
-| LOTC enemies / skills / policies / encounters | `content/lotc/enemies/index.js` |
-| FOD enemies / skills / policies / encounters | `content/fod/enemies/index.js` |
-| Faction ids / affinities | `systems/factionAffinities.js`, `data/factionAffinities.js` |
+| Current path | Current responsibility | Long-term owner |
+|---|---|---|
+| `core/` | Battle composition, state, turns, skill interpretation, events, reports and validation. | Combat Core, with domain concepts extracted where appropriate. |
+| `systems/` | Damage, statuses, shields, cooldowns, readiness, formation, effects, passives and summons. | Split between Domain and Combat Core by rule ownership. |
+| `ai/` | Enemy action selection and target scoring. | Combat Core policy mechanism; profile-authored policy data stays in Content. |
+| `characters/` | Actor factory, shared roster/skill registries and legacy shared character data. | Domain actor model plus Content registries/data. |
+| `data/` | Shared training fixtures and legacy/global enemy/encounter registries. | Content for shared catalogs; Tooling for test-only fixtures. |
+| `content/` | LOTC/FOD profiles, profile registry, shared content runtime and enemy-content factory. | Content, with composition moved to an application composition root. |
+| `ui/` | Terminal UI, browser server/client and presentation. | Adapters. |
+| `simulator/` | Batch, stress, benchmark, replay, analytics and experiment workflows. | Tooling. |
+| `scripts/` | Verification and portrait asset scripts. | Tooling. |
+| `test/`, `testkit/` | Regression suite and test factories. | Tooling. |
+| `index.js` | Terminal startup plus broad simulator re-exports. | Thin executable entry point and deliberate public API module. |
 
-## Passive ability runtime
+## 4. Current composition
 
-- LOTC passive definitions are attached by `content/lotc/skillSets.js` and dispatched through the shared handlers in `content/shared/runtime.js`.
-- FOD passive definitions are attached by `content/fod/skillSets.js`; profile-specific behavior lives in `content/fod/passives.js`. All 20 FOD roster passives are executable.
-- `systems/passives/registry.js` validates and dispatches lifecycle events. In addition to actor-local events, it supports allied damage and allied skill events so support passives can react to other party members.
-- `data/placeholderPassive.js` remains the no-effect fallback for content without an authored passive.
-- **Roles:** `ROLE_PRIORITY` in `ai/targeting.js` maps profile-authored role labels to support-priority weights; the separate smart-target role keyword scoring remains heuristic.
+- `core/battle.js` is the battle composition root. It assembles state, events, content loaders, controllers, turn runner and encounter flow. Supporting modules include `battleConfig.js`, `battleContent.js`, `battlePartySetup.js`, `battleEncounterFlow.js` and `battleDamage.js`.
+- `core/turnEngine.js` and `core/turnRunner.js` execute rounds and actor turns. `core/turnView.js` provides the read-only decision view.
+- `systems/` contains reusable mechanics. Effects, passives and summons dispatch through registries.
+- `content/profiles/` registers LOTC and FOD profile objects. Each profile supplies actor and battle factories plus its own enemy-content bundle.
+- `content/shared/runtime.js` currently contains a large mixed effect/passive/summon runtime. Split it by mechanic family and capability, not arbitrary line count.
+- `ui/terminal.js` implements the UI contract; `ui/web/server.js` hosts the browser app and HTTP API.
+- `simulator/` consumes profiles and battle factories for deterministic analysis and replay.
 
-## Configurable battle composition
+## 5. Dependency rules
 
-`createBattle()` accepts optional `content`, `sides` and `statSet` configuration:
+1. Domain imports only domain code and language/runtime primitives.
+2. Combat Core imports domain and combat-core modules; never adapters or tooling.
+3. Content imports domain and explicit combat extension contracts; never adapters or simulator code.
+4. Adapters call application/profile factories and translate I/O. They do not implement damage, turn order or status rules.
+5. Tooling calls the same public factories as applications. Production modules never import tests or test fixtures.
+6. Cross-profile sharing is explicit. LOTC and FOD definitions remain isolated; shared mechanics do not contain profile-ID conditionals.
+7. Registries are composition-time extension points, not a reason for arbitrary modules to import one another.
+8. Compatibility wrappers may preserve old paths during moves, but new code uses canonical paths.
 
-- `content` overrides the default loaders (`encounters`, `validateEncounterData`,
-  `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`,
-  `playableFactions`, `createSkills` and `enemyPolicies`). Omitted entries retain their
-  default implementation, so applications can replace only the loaders they own.
-- `sides` is an array of `{ id, allegiance, label }` descriptors. Any number of named
-  sides can be defined and actors may carry a `sideId` (summons inherit their owner's named
-  side); each named side maps to the existing `ally` or `enemy` allegiance. `actor.side` remains `ally`/`enemy` for compatibility, while
-  `sideId` preserves the specific named side. The current combat rules still resolve
-  hostility and victory across those two allegiances; this is not free-for-all combat.
-- `statSet` is an array of stat names required on every actor. It must retain the engine's
-  core `HP`, `MP`, `ATK`, `MPow`, `DEF`, `RES` and `SPD` stats, and may add custom numeric
-  stats for skills, passives or application-specific systems. The default also validates
-  `CritRate` and `Evasion`.
+## 6. Boundary pressure points found in the current baseline
 
-`partyFactory` and `opponentFactory` receive `{ side, sideId, statSet }`. Existing factories
-that accept only `{ side }` remain compatible because the added arguments are optional.
+- `content/shared/runtime.js` is a large mixed effect/passive/summon module and contains actor-ID-specific content behavior. Separate genuinely shared mechanics from profile-specific handlers.
+- `content/lotc/launch.js` imports the terminal adapter; an application entry point currently lives inside the content tree.
+- `index.js` combines terminal startup and simulator re-exports instead of exposing a small intentional public API.
+- `characters/`, `data/`, `core/`, `systems/` and `ai/` divide concepts by historical folder rather than domain ownership.
+- `simulator/` imports `testkit/` for headless setup; decide whether these helpers are reusable tooling or testing support.
+- `content/profiles/fod.js` selects a headless UI default directly. Profile composition should eventually receive adapters from an application composition root.
+- There is no dedicated public API stability policy. The package is private.
 
-## Known limits
+## 7. Migration sequence
 
-- Named sides currently map to two hostility allegiances (`ally` and `enemy`); independent
-  three-way/free-for-all targeting and victory rules are not implemented.
-- The engine's core combat calculations still require its canonical HP/MP/ATK/MPow/DEF/RES/SPD
-  stats; `statSet` extends the required data rather than replacing those semantics.
-- `maxActive` remains capped at 1-5.
-- Portability: the engine is plain CommonJS for Node 18.17+. Remaining Node-specific pieces are
-  `node:crypto` in `core/rng.js` and `structuredClone`; everything terminal-related is in `ui/`.
+Do not move the entire repository in one change. Each phase preserves behavior and keeps compatibility entry points until callers migrate.
 
-## Notes for the next pass
+### Phase A — Document and enforce boundaries
 
-- `systems/damage.js` and `core/actionResolver.js` still contain two inherited status
-  mechanics (`tacticalMark` crit bonus and `retaliation`). Keep or remove them with your new design.
+- Establish the architecture map and User Guide, API Reference, Content Authoring and Development Guide.
+- Add automated dependency-boundary checks before moving modules.
+- Identify public entry points and mark internal modules as implementation details.
+
+### Phase B — Domain extraction
+
+- Extract actor/stat/damage identity/status value concepts into a dedicated `domain/` area.
+- Keep old `characters/` and `systems/` paths as compatibility facades while imports migrate.
+- Separate profile-authored data from engine-owned domain rules.
+
+### Phase C — Combat Core consolidation
+
+- Consolidate battle orchestration, turn/action lifecycle, AI coordination and combat systems under a dedicated Combat Core boundary.
+- Split the shared content runtime into mechanic-focused shared handlers and profile-specific behavior.
+- Introduce explicit ports for RNG, event publishing, content loading and presentation.
+
+### Phase D — Content composition
+
+- Keep LOTC/FOD and future profiles under `content/`.
+- Move profile assembly into a composition root wiring content to combat core and adapters.
+- Remove profile-specific behavior from shared engine mechanics.
+
+### Phase E — Adapters and Tooling
+
+- Move terminal and browser implementations under `adapters/`.
+- Move simulator, replay, benchmark, validation and asset workflows under `tooling/`.
+- Keep existing npm commands and import paths working through thin compatibility launchers where required.
+
+### Phase F — Public API and cleanup
+
+- Replace broad root exports with a deliberate API surface.
+- Remove compatibility wrappers only after a documented deprecation period and repository-wide import audit.
+- Revisit portability, persistence and plugin contracts after boundaries are stable.
+
+## 8. Compatibility and non-goals
+
+- Preserve JavaScript and CommonJS on the Node side; TypeScript migration is not part of this plan.
+- Preserve combat rules, profile isolation, event behavior, replay determinism and UI behavior during structural moves.
+- `HP`, `MP`, `ATK`, `MPow`, `DEF`, `RES` and `SPD` remain the current canonical stat semantics. Configurable stat sets extend validation; they do not replace these meanings.
+- Named sides currently map to ally/enemy allegiances; independent free-for-all hostility is not implemented.
+- Tactical Mark and Retaliation are not part of the old roster content, but their engine mechanics are not removed globally by that roster decision.
+
+## 9. Verification gates
+
+```bash
+npm run check:syntax
+npm test
+npm run validate:profiles
+npm run verify
+```
+
+For changes affecting seeded behavior, compare deterministic replay/benchmark output and report expected RNG/event-trace changes explicitly.

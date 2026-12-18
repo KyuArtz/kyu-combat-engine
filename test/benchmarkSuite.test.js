@@ -64,7 +64,7 @@ test('benchmark suite runs encounter-specific scenarios and records encounter ID
   assert.equal(starter.config.encounterId, 'fod_salvage_intercept');
   assert.equal(veteran.scenario.encounterId, 'fod_relay_breach');
   assert.equal(veteran.config.encounterId, 'fod_relay_breach');
-  assert.deepEqual(starter.metrics.waves.map((wave) => wave.waveId), ['relay-guard', 'salvage-sweep']);
+  assert.deepEqual(starter.metrics.waves.map((wave) => wave.waveId), ['relay-guard', 'salvage-sweep', 'phantom-overseer']);
   assert.deepEqual(veteran.metrics.waves.map((wave) => wave.waveId), ['breach-screen', 'breach-disruptors', 'breach-overseer'], 'the encounter was forwarded to the batch runner');
   assert.equal(veteran.metrics.completed, 2);
   assert.equal(veteran.metrics.failures, 0);

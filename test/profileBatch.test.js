@@ -26,8 +26,8 @@ test('profile batch runner validates configuration limits', async () => {
 });
 
 const ENCOUNTER_CASES = [
-  { profileId: 'lotc', starter: 'lotc_ashen_border', starterWaves: ['outer-pass', 'hound-flank'], veteran: 'lotc_ashen_siege', veteranWaves: ['siege-vanguard', 'siege-casters', 'siege-commander'], foreign: 'fod_relay_breach' },
-  { profileId: 'fod', starter: 'fod_salvage_intercept', starterWaves: ['relay-guard', 'salvage-sweep'], veteran: 'fod_relay_breach', veteranWaves: ['breach-screen', 'breach-disruptors', 'breach-overseer'], foreign: 'lotc_ashen_siege' },
+  { profileId: 'lotc', starter: 'lotc_ashen_border', starterWaves: ['outer-pass', 'cinder-surge', 'ashen-champion'], veteran: 'lotc_ashen_siege', veteranWaves: ['siege-vanguard', 'siege-casters', 'siege-commander'], foreign: 'fod_relay_breach' },
+  { profileId: 'fod', starter: 'fod_salvage_intercept', starterWaves: ['relay-guard', 'salvage-sweep', 'phantom-overseer'], veteran: 'fod_relay_breach', veteranWaves: ['breach-screen', 'breach-disruptors', 'breach-overseer'], foreign: 'lotc_ashen_siege' },
 ];
 
 for (const item of ENCOUNTER_CASES) {

@@ -36,7 +36,17 @@ function makePassive(id, character) {
     { damageType: "Toxic", targetStatus: "kane_poison", percent: 10 },
   ];
   if (id === "gdbv1") { passive.immunities = ["action_delay"]; passive.singleTargetDefensePercent = 25; }
-  if (id === "zaine") passive.critRateVsStatuses = ["zaine_mark", "data_uplink"];
+  if (id === "zaine") {
+    passive.critRateVsStatuses = ["zaine_mark", "data_uplink"];
+    passive.targetedDamageBonus = {
+      targetFlag: "zaineCalibratedTargetId",
+      transientTargetFlag: "zaineCalibratingTargetId",
+      percent: 20,
+      penetrationPercent: 15,
+      consumeOnBasicAttack: true,
+      consumeOnSkill: true,
+    };
+  }
   return passive;
 }
 

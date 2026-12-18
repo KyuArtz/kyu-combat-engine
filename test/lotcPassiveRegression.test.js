@@ -17,7 +17,7 @@ function actor(id, side) {
   return unit;
 }
 
-test("Evany consumes three Mischief stacks on the next damaging skill for 20% bonus damage", () => {
+test("Evany converts five Mischief stacks into an Unbound skill with 50% bonus damage", () => {
   const evany = actor("evany", "ally");
   const target = actor("ren", "enemy");
   const state = { actors: [evany, target], round: 1 };
@@ -35,30 +35,35 @@ test("Evany consumes three Mischief stacks on the next damaging skill for 20% bo
   const passive = createSharedPassiveHandlers(context).sharedPassive;
   passive(evany, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 0 } } }, { action: "mischiefOnDebuff" }, context);
   assert.equal(evany.passiveFlags.mischiefStacks, undefined, "ordinary buffs do not grant Mischief");
-  for (let i = 0; i < 3; i++) passive(evany, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 1 } } }, { action: "mischiefOnDebuff" }, context);
-  assert.equal(evany.passiveFlags.mischiefStacks, 3);
-  const effects = createSharedEffectHandlers(context);
-  const run = { actor: evany, target, skill: { key: "dark_burst", tags: ["damaging"] }, results: {}, after: [] };
-  effects.sharedAction.execute({ steps: [{ action: "damage", target: "target", power: 1, element: "Dark", scalingStat: "MPow" }] }, run);
-  assert.equal(context.power, 1.2);
+  for (let i = 0; i < 5; i++) passive(evany, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 1 } } }, { action: "mischiefOnDebuff" }, context);
+  assert.equal(evany.passiveFlags.mischiefStacks, 5);
+  passive(evany, {}, { action: "evanyPrepare" }, context);
   assert.equal(evany.passiveFlags.mischiefStacks, 0);
+  assert.equal(evany.passiveFlags.unboundActive, true);
+  const effects = createSharedEffectHandlers(context);
+  const run = { actor: evany, target, skill: { key: "ultimate", tags: ["damaging"] }, results: {}, after: [] };
+  effects.sharedAction.execute({ steps: [{
+    action: "damage", target: "target", power: 1.8, element: "Dark", scalingStat: "MPow",
+    consumeStacksFlag: "mischiefStacks", perStackPercent: 10, maxBonusPercent: 50,
+  }] }, run);
+  assert.equal(context.power, 2.7);
+  passive(evany, { run }, { action: "evanyFinish" }, context);
+  assert.equal(evany.passiveFlags.unboundActive, false);
+  assert.ok(Object.keys(target.statuses).some((id) => id.startsWith("evany_chaos_")));
 });
 
-test("Molag's below-40% trigger grants a one-turn displacement immunity", () => {
+test("Molag gains Forge Heat on damage and scales direct-damage reduction per stack", () => {
   const molag = actor("molag", "ally");
-  molag.hp = Math.floor(molag.stats.HP * 0.39);
   const state = { actors: [molag], round: 1 };
-  const context = {
-    state,
-    addShield() {},
-    addStatus,
-    alive: (snapshot, side) => snapshot.actors.filter((unit) => unit.alive && unit.side === side),
-  };
+  const context = { state };
   const passive = createSharedPassiveHandlers(context).sharedPassive;
-  assert.equal((molag.passive.immunities || []).includes("displacement"), false, "immunity is not permanent");
-  passive(molag, {}, { action: "belowHpShield", flag: "molagFortitude", threshold: 40, shieldPercent: 18, turns: 1 }, context);
-  assert.equal(addStatus(molag, "forced_move", { turns: 1, displacement: true }), false);
-  assert.equal(molag.statuses.molag_displacement_immunity.turns, 1);
+  for (let i = 0; i < 5; i++) {
+    passive(molag, { amount: 100, damageType: "Physical", kind: "direct" }, { action: "molagForgeHeat" }, context);
+  }
+  assert.equal(molag.passiveFlags.forgeHeat, 5);
+  assert.deepEqual(molag.passive.damageReductionPerStack, [{
+    flag: "forgeHeat", percentPerStack: 10, maxPercent: 50, directOnly: true,
+  }]);
 });
 
 test("Arzhelune only earns Focus after a turn without a damaging active skill", () => {
@@ -82,7 +87,7 @@ test("Zenyxia can rotate elemental attunement", () => {
   const context = {
     state,
     alive: (snapshot, side) => snapshot.actors.filter((unit) => unit.alive && unit.side === side),
-    addStatus, addShield() {}, heal() {}, hitPhysical() {}, random: () => 0.5,
+    addStatus, addShield() {}, heal() {}, hitPhysical() {}, random: () => 0.05,
     hitMastery: (_actor, _target, _type, power) => { context.lastPower = power; return { damage: 1 }; },
   };
   const passive = createSharedPassiveHandlers(context).sharedPassive;
@@ -98,13 +103,14 @@ test("Zenyxia can rotate elemental attunement", () => {
 });
 
 
-test("Zion's Legacy Guard triggers on a mark or debuff, not on a buff", () => {
+test("Zion gains Shadow stacks from applied marks and debuffs", () => {
   const zion = actor("zion", "ally");
   const state = { actors: [zion], round: 1 };
-  const context = { state, addStatus, addShield() {}, alive: (snapshot, side) => snapshot.actors.filter((unit) => unit.alive && unit.side === side) };
+  const context = { state };
   const passive = createSharedPassiveHandlers(context).sharedPassive;
-  passive(zion, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 0 } } }, { action: "reduceDamageOnDebuff" }, context);
-  assert.equal(zion.statuses.umbrakith_legacy_guard, undefined);
-  passive(zion, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 1 } } }, { action: "reduceDamageOnDebuff" }, context);
-  assert.equal(zion.statuses.umbrakith_legacy_guard.damageReductionPercent, 5);
+  passive(zion, { run: { results: { appliedStatusCount: 1, appliedDebuffCount: 2 } } }, { action: "zionBuildShadow" }, context);
+  assert.equal(zion.passiveFlags.shadowStacks, 2);
+  assert.equal(zion.statuses.zion_shadow.stat, "CritRate");
+  assert.equal(zion.statuses.zion_shadow.amount, 6);
+  assert.equal(zion.statuses.zion_shadow.damageReductionPercent, 4);
 });

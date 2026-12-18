@@ -44,6 +44,28 @@ function validateSkillData(
       if (!allowed.includes(token)) fail(where, `uses {${token}} but nothing produces it`);
     }
   };
+  const checkOverrides = (where, overrides, type) => {
+    if (overrides === undefined) return;
+    if (!Array.isArray(overrides)) fail(where, `${type}Overrides must be an array`);
+    for (const override of overrides) {
+      const condition = override?.when;
+      if (!condition || typeof condition.flag !== "string" || !condition.flag ||
+        typeof condition.equals !== "boolean") {
+        fail(where, `${type}Overrides need a boolean passive-flag condition`);
+      }
+      if (type === "cost") {
+        const hasCurrentMpPercent = isNum(override.currentMpPercent) &&
+          override.currentMpPercent >= 0 && override.currentMpPercent <= 100;
+        const hasFixedCost = Number.isInteger(override.cost) && override.cost >= 0;
+        if (hasCurrentMpPercent === hasFixedCost) {
+          fail(where, "costOverrides must define exactly one valid currentMpPercent or cost");
+        }
+      } else if (!Number.isInteger(override.turns) || override.turns < 0 ||
+        (override.ignoreCurrentCooldown !== undefined && typeof override.ignoreCurrentCooldown !== "boolean")) {
+        fail(where, "cooldownOverrides need non-negative integer turns and optional ignoreCurrentCooldown boolean");
+      }
+    }
+  };
   const checkStatus = (where, effect, needsStat = false) => {
     if (!effect || typeof effect.id !== "string" || !effect.id || !Number.isInteger(effect.turns) || effect.turns < 1 ||
       (effect.amount !== undefined && !isNum(effect.amount)) || (needsStat && typeof effect.stat !== "string")) {
@@ -263,6 +285,8 @@ function validateSkillData(
     keys.add(skill.key);
     if (!Number.isInteger(skill.cost) || skill.cost < 0) fail(where, "cost must be a non-negative integer");
     if (!Number.isInteger(skill.cooldown) || skill.cooldown < 0) fail(where, "cooldown must be a non-negative integer");
+    checkOverrides(where, skill.costOverrides, "cost");
+    checkOverrides(where, skill.cooldownOverrides, "cooldown");
     if (!Array.isArray(skill.tags) || !skill.tags.every((tag) => typeof tag === "string")) fail(where, "tags must be an array of strings");
     if (!TARGETING.includes(skill.targeting)) fail(where, `targeting must be one of ${TARGETING.join(", ")}`);
     if (skill.excludeSelf !== undefined && typeof skill.excludeSelf !== "boolean") fail(where, "excludeSelf must be a boolean");

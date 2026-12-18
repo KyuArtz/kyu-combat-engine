@@ -13,6 +13,8 @@ function applyDamage(target, amount, say, onIncapacitated = () => {}, damageType
   });
   const absorbedAmount = Math.max(0, Math.min(amount, shieldBefore - target.shields.reduce((sum, shield) => sum + shield.value, 0)));
   target.hp = Math.max(0, target.hp - remaining);
+  // A fraction of 1 HP renders as an empty bar, so it counts as 0.
+  if (target.hp < 1) target.hp = 0;
   if (target.hp <= 0 && target.alive) {
     const defeatStatuses = { ...target.statuses };
     target.alive = false;
@@ -30,7 +32,10 @@ function heal(target, amount) {
   }
   if (!target.alive) return 0;
   const before = target.hp;
-  target.hp = Math.min(target.stats.HP, target.hp + amount);
+  // Temporary max-HP bonuses may expire before the next heal. Never let a
+  // healing action lower current HP merely because it is above the new cap.
+  const maxHp = Number.isFinite(target.stats?.HP) ? target.stats.HP : before;
+  target.hp = Math.max(before, Math.min(maxHp, before + amount));
   return target.hp - before;
 }
 

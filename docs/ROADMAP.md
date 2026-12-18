@@ -1,15 +1,36 @@
 # Roadmap
 
-- [x] Add LOTC and FOD content profiles with actor factories and validated skill kits for 34 playable characters
-- [x] Add profile-authored enemies, enemy skills, AI policies and encounters; LOTC and FOD have isolated two-wave starter encounters with reinforcements.
-- [x] Expand profile encounter rosters and calibrate difficulty using seeded profile benchmarks (0.1.11: optional three-wave veteran encounters `lotc_ashen_siege` and `fod_relay_breach`, calibrated with `npm run benchmark:encounters`).
-- [x] Add wave-aware encounter analytics, per-enemy AI diagnostics, difficulty consistency distributions and advanced benchmark comparisons (0.1.11 working increment).
-- [x] Implement and audit executable LOTC/FOD passive handlers with regression coverage
-- [x] Set an initial Ren passive Fire bonus coefficient (20% MPow) pending future balance tuning
-- [ ] Decide whether to keep `tacticalMark` and `retaliation` mechanics
-- [x] Build seeded headless profile simulation and analysis tools
-- [x] Fill in `ROLE_PRIORITY` in `ai/targeting.js` for profile-authored roles
-- [x] Split `core/battle.js` orchestration into focused modules and inject the content loaders
-- [x] Make named sides and the stat set configurable while preserving ally/enemy compatibility
-- [ ] Add independent multi-side hostility, targeting and victory rules (free-for-all), if needed
-- [ ] Support replacing the canonical HP/MP/ATK/MPow/DEF/RES/SPD stat semantics, if needed
+## Architecture foundation
+
+- [x] Document target boundaries for Domain, Combat Core, Content, Adapters and Tooling.
+- [x] Restructure user-facing and contributor documentation around project workflows.
+- [ ] Add automated dependency-boundary checks before moving modules.
+- [ ] Extract domain-owned actor/stat/value concepts into `domain/`, preserving compatibility paths.
+- [ ] Consolidate combat orchestration and mechanics under a dedicated Combat Core boundary.
+- [ ] Split shared content runtime into mechanic-focused shared handlers and profile-specific behavior.
+- [ ] Move profile assembly to an application composition root; keep content independent of UI adapters.
+- [ ] Move terminal and browser implementations under `adapters/`.
+- [ ] Move simulator, replay, benchmark, validation and asset tooling under `tooling/`.
+- [ ] Define a small supported public API and deprecation policy for legacy import paths.
+
+## Engine and content
+
+- [x] Add LOTC and FOD profiles with isolated character, skill, enemy, AI and encounter data.
+- [x] Add role-aware enemy targeting and profile-authored AI policies.
+- [x] Add profile validation and seeded headless simulation tools.
+- [x] Add three-wave default combat trials for both profiles (3v5, 3v4, 3v3).
+- [x] Add optional three-wave veteran encounters with reinforcement groups.
+- [x] Add wave-aware analytics, replay, benchmark comparisons and experiment portability.
+- [ ] Continue expanding/balancing content after architecture boundaries are stable.
+
+## Deferred / conditional
+
+- [ ] Independent multi-side hostility, targeting and victory rules, if required.
+- [ ] Replacing canonical HP/MP/ATK/MPow/DEF/RES/SPD semantics, if required.
+- [ ] Revisit runtime portability and non-Node hosts after domain and adapter boundaries are established.
+
+## Project decisions
+
+- Keep the project in JavaScript; no TypeScript migration is planned.
+- Tactical Mark and Retaliation were removed from the old roster only. Do not interpret that as a request to delete their engine mechanics globally.
+- Keep version `0.1.12` until a version increment is explicitly requested.

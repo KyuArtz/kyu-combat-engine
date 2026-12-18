@@ -76,7 +76,7 @@ test("LOTC pack exposes 14 normalized playable character profiles", () => {
   }
 });
 
-test("all 58 LOTC skill variants validate and execute", () => {
+test("all 56 LOTC active skills validate and execute", () => {
   const { context, skills } = createTestSkillSet();
   let executions = 0;
   for (const id of lotcCharacterIds) {
@@ -110,10 +110,10 @@ test("all 58 LOTC skill variants validate and execute", () => {
       }
     }
   }
-  assert.equal(executions, 58);
+  assert.equal(executions, 56);
 });
 
-test("LOTC passive hooks and summon lifecycle are connected to battle events", () => {
+test("revamped LOTC passives and Bloom Golem summon are connected to battle events", () => {
   const { context, skills } = createTestSkillSet();
   const hexxana = createLotcActor("hexxana", "ally");
   const zenyxia = createLotcActor("zenyxia", "ally");
@@ -123,31 +123,86 @@ test("LOTC passive hooks and summon lifecycle are connected to battle events", (
   context.state.actors = [hexxana, zenyxia, ren, floribeth, foe];
 
   skills.onBattleStart([hexxana, zenyxia]);
-  assert.equal(hexxana.passiveFlags.veil, 1);
+  skills.onDamageDealt(hexxana, foe, 50, "Dark", { kind: "direct" });
+  assert.equal(foe.statuses.hexxana_mark_def.amount, -10);
+  assert.equal(foe.statuses.hexxana_mark_res.amount, -10);
   assert.equal(zenyxia.passiveFlags.elementalAttunement, "Fire");
   assert.equal(zenyxia.stats.masteryBonus.Fire, 10);
 
   ren.hp = 500;
-  skills.onDamageTaken(ren, 100, "Physical", 100, { kind: "direct" });
-  assert.equal(ren.passiveFlags.renResilience, true);
-  assert.equal(ren.passiveFlags.renFireReady, true);
-  assert.equal(ren.statuses.renResilience_buff.amount, 15);
+  for (let i = 0; i < 5; i++) skills.onDamageTaken(ren, 100, "Physical", 100, { kind: "direct" });
+  assert.equal(ren.passiveFlags.bloodheatStacks, 5);
+  assert.equal(ren.passiveFlags.dragonbloodState, true);
+  assert.equal(ren.statuses.ren_bloodheat.critDamageBonus, 10);
 
-  floribeth.hp = 400;
   skills.onRoundStart();
-  assert.ok(hexxana.shields.length || zenyxia.shields.length || ren.shields.length || floribeth.shields.length);
+  assert.equal(floribeth.passiveFlags.bloomStacks, 1);
 
   const floribethSkill = skills.skills.floribeth.find((skill) => skill.key === "skill2");
   assert.equal(floribethSkill.run(floribeth, {}), true);
-  const treant = context.state.actors.find((actor) => actor.summonBehavior === "elderTreant");
-  assert.ok(treant);
-  assert.equal(treant.targetableByEnemy, true);
-  assert.equal(treant.statuses.elder_treant_taunt.taunt, true);
+  const golem = context.state.actors.find((actor) => actor.name === "Bloom Golem");
+  assert.ok(golem);
+  assert.equal(golem.targetableByEnemy, true);
+  assert.equal(golem.stats.HP, Math.floor(floribeth.stats.HP * 0.15));
+  assert.equal(golem.stats.MPow, floribeth.stats.MPow);
+  assert.equal(golem.statuses.summon_taunt.taunt, true);
   const { enemyTarget } = require("../ai/targeting");
-  assert.equal(enemyTarget(context.state, foe, context.alive), treant);
+  assert.equal(enemyTarget(context.state, foe, context.alive), golem);
   const hpBefore = foe.hp;
-  skills.summonTurn(treant);
+  skills.onTurnEnd(floribeth);
   assert.ok(foe.hp < hpBefore);
+});
+
+test("Evany's Uncaged Mischief can fail a skill and damage its user", () => {
+  const { context, skills } = createTestSkillSet();
+  const evany = createLotcActor("evany", "ally");
+  const foe = enemy();
+  context.state.actors = [evany, foe];
+  evany.statuses.uncaged_mischief = { turns: 2, skillFailChance: 30, selfDamagePercent: 10 };
+  const hpBefore = evany.hp;
+  const foeHpBefore = foe.hp;
+  const skill1 = skills.skills.evany.find((skill) => skill.key === "skill1");
+  assert.equal(skill1.run(evany, { target: foe }), true);
+  assert.equal(evany.hp, hpBefore - Math.floor(evany.stats.HP * 0.10));
+  assert.equal(foe.hp, foeHpBefore);
+  assert.equal(evany.statuses.uncaged_mischief, undefined);
+});
+
+test("Feya's ascended Ember Dash spends half current MP and has no cooldown", () => {
+  const { context, skills } = createTestSkillSet();
+  const feya = createLotcActor("feya", "ally");
+  const foe = enemy();
+  context.state.actors = [feya, foe];
+  const ultimate = skills.skills.feya.find((skill) => skill.key === "ultimate");
+  const dash = skills.skills.feya.find((skill) => skill.key === "skill2");
+  const mpBeforeUltimate = feya.mp;
+  assert.equal(ultimate.run(feya, {}), true);
+  assert.equal(feya.passiveFlags.feyaAscended, true);
+  assert.equal(feya.mp, mpBeforeUltimate - ultimate.cost);
+  feya.cooldowns.skill2 = 2;
+  const mpAfterUltimate = feya.mp;
+  const firstCost = Math.floor(feya.mp * 0.5);
+  assert.equal(dash.run(feya, {}), true);
+  assert.equal(feya.mp, mpAfterUltimate - firstCost);
+  assert.equal(feya.cooldowns.skill2, 0);
+  const secondCost = Math.floor(feya.mp * 0.5);
+  assert.equal(dash.run(feya, {}), true);
+  assert.equal(feya.mp, mpAfterUltimate - firstCost - secondCost);
+});
+
+test("Arzhelune and Evany receive their miss and control-triggered passive events", () => {
+  const { context, skills } = createTestSkillSet();
+  const arzhelune = createLotcActor("arzhelune", "ally");
+  const evany = createLotcActor("evany", "ally");
+  const markedEnemy = enemy("marked-enemy");
+  const allyTarget = enemy("ally-target", "ally");
+  context.state.actors = [arzhelune, evany, markedEnemy, allyTarget];
+  markedEnemy.statuses.arzhelune_mark = { sourceId: arzhelune.id, accuracyPenalty: 20 };
+
+  skills.onMissedAttack(markedEnemy, allyTarget);
+  assert.equal(arzhelune.passiveFlags.focus, true);
+  skills.onControlSkip(markedEnemy, { skipTurn: true });
+  assert.equal(evany.passiveFlags.mischiefStacks, 1);
 });
 
 test("LOTC battle wrapper validates and constructs a separate battle", () => {

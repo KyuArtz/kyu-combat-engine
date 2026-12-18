@@ -3,7 +3,7 @@
 const pct = (value, percent) => Math.floor((value * percent) / 100);
 
 const SUPPORTED_PASSIVE_EVENTS = Object.freeze([
-  "battleStart", "turnStart", "turnEnd", "damageTaken", "damageDealt", "allyDamageTaken", "allyDamageDealt", "evade", "skillStarted", "skillUsed", "allySkillUsed", "summonDestroyed", "roundStart", "unitDefeated",
+  "battleStart", "turnStart", "turnEnd", "damageTaken", "damageDealt", "allyDamageTaken", "allyDamageDealt", "evade", "attackMissed", "skillStarted", "skillUsed", "allySkillUsed", "summonDestroyed", "roundStart", "unitDefeated", "enemyLostTurn",
 ]);
 
 
