@@ -80,7 +80,6 @@
 .hero-card {
   min-height: 0;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
   align-items: stretch;
 }
 
