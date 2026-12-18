@@ -42,7 +42,7 @@ export function initArenaFullscreen() {
     const active = document.fullscreenElement === stage;
     stage.classList.toggle("is-fullscreen", active);
     button.setAttribute("aria-pressed", String(active));
-    button.textContent = active ? "⛶ EXIT FULLSCREEN" : "⛶ FULLSCREEN";
+    button.textContent = active ? "🗕" : "⛶";
   };
   button.addEventListener("click", async () => {
     try {
