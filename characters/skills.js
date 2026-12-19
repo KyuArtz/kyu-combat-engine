@@ -26,6 +26,8 @@ function createSkills(context, { enemySkillData: enemySkillDefinitions = enemySk
     onDamageTaken: interpreter.onDamageTaken,
     onDamageDealt: interpreter.onDamageDealt,
     onEvade: interpreter.onEvade,
+    onControlSkip: interpreter.onControlSkip,
+    onMissedAttack: interpreter.onMissedAttack,
     onEnemySkillTargeted: interpreter.onEnemySkillTargeted,
     onRoundStart: interpreter.onRoundStart,
     onUnitDefeated: interpreter.onUnitDefeated,

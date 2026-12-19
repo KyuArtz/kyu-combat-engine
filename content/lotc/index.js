@@ -119,6 +119,8 @@ function createLotcBattle(options = {}) {
   const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
   return createBattle({
     ...options,
+    maxActive: options.maxActive ?? 3,
+    enemyMaxActive: options.enemyMaxActive ?? 5,
     encounter: selectedEncounter,
     content: {
       encounters: enemyContent.encounters,

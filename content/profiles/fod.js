@@ -89,7 +89,7 @@ function createFodBattle(options = {}) {
     ui: options.ui || createHeadlessUI(), output: options.output || { log() {} },
     partyFactory: options.partyFactory || (() => ids.map((id) => createFodActor(id, "ally"))),
     encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
-    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 2,
+    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 5,
     maxTurns: options.maxTurns ?? 180,
     passiveHandlers: (context) => ({ ...createFodPassiveHandlers(context), ...(typeof options.passiveHandlers === "function" ? options.passiveHandlers(context) : options.passiveHandlers || {}) }),
     content: {

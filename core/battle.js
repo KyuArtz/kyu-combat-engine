@@ -136,10 +136,12 @@ function createBattle({
     state,
     effectiveStat,
     applyDamage: applyTargetDamage,
+    addStatus: trackedAddStatus,
     say,
     random,
     incomingAttackModifier,
     onEvade: (target, attacker) => passiveHooks.onEvade?.(target, attacker),
+    onMiss: (attacker, target) => passiveHooks.onMissedAttack?.(attacker, target),
     symmetricEvasion,
   });
 
@@ -195,6 +197,7 @@ function createBattle({
     say,
     formation,
     onEnemySkillTargeted: skillSet.onEnemySkillTargeted,
+    onControlSkip: (actor, status) => passiveHooks.onControlSkip?.(actor, status),
     onPassiveDeploy: (actor) => skillSet.onBattleStart([actor]),
     onPassiveUndeploy: (actor) => {
       for (const summon of state.actors.filter((unit) => unit.summon && unit.ownerId === actor.id)) {

@@ -22,6 +22,8 @@
 - Fixed: summons after the first were flagged as reserve; fractional HP below 1 left a unit fighting with an empty bar; missing unit icons returned 404.
 - Extracted workspace behavior and combat-card rendering into focused browser ES modules. Kept `/app.js` as a compatibility loader while the interface uses `/app.mjs`.
 - Added targeted GUI regression coverage for tab persistence, summon/reserve/incapacitated presentation, fullscreen layout, combat feedback events and module serving.
+- Rebuilt the default LOTC and FOD encounters as role-balanced three-wave combat trials (3v5, 3v4 and 3v3), with per-wave stat/MP tuning and an empowered elite duelist as the final-wave boss. Each enemy retains one active skill, a passive and its profile-specific AI policy.
+- Tuned FOD repair behavior and encounter durability to avoid excessive sustain while keeping the healer/support role represented in the opening wave. Raised default batch and benchmark turn limits to 300 actor turns for the longer multi-wave default encounters.
 
 ### Breaking changes
 

@@ -2,102 +2,102 @@
   "backgrounds": {
     "elishia": {
       "landscape": "assets/images/character-presets/character-covers/fod/elishia_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/elishia.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/elishia_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/falcon_office.webp"
     },
     "evalete": {
       "landscape": "assets/images/character-presets/character-covers/fod/evalete_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/evalete.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/evalete_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/falcon_office.webp"
     },
     "zackry": {
       "landscape": "assets/images/character-presets/character-covers/fod/zackry_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/zackry.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/zackry_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/falcon_office.webp"
     },
     "jazen": {
       "landscape": "assets/images/character-presets/character-covers/fod/jazen_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/jazen.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/jazen_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/falcon_office.webp"
     },
     "zenki": {
       "landscape": "assets/images/character-presets/character-covers/fod/zenki_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/zenki.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/zenki_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/falcon_office.webp"
     },
     "mirazhel": {
       "landscape": "assets/images/character-presets/character-covers/fod/mirazhel_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/mirazhel.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/mirazhel_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/phantom_hq.webp"
     },
     "ps": {
       "landscape": "assets/images/character-presets/character-covers/fod/ps_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/ps.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/ps_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/phantom_hq.webp"
     },
     "lucaz": {
       "landscape": "assets/images/character-presets/character-covers/fod/lucaz_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/lucaz.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/lucaz_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/phantom_hq.webp"
     },
     "clarke": {
       "landscape": "assets/images/character-presets/character-covers/fod/clarke_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/clarke.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/clarke_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/phantom_hq.webp"
     },
     "liezli": {
       "landscape": "assets/images/character-presets/character-covers/fod/liezli_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/liezli.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/liezli_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/phantom_hq.webp"
     },
     "verra": {
       "landscape": "assets/images/character-presets/character-covers/fod/verra_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/verra.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/verra_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp"
     },
     "kane": {
       "landscape": "assets/images/character-presets/character-covers/fod/kane_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/kane.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/kane_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp"
     },
     "galloz": {
       "landscape": "assets/images/character-presets/character-covers/fod/galloz_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/galloz.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/galloz_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp"
     },
     "claude": {
       "landscape": "assets/images/character-presets/character-covers/fod/claude_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/claude.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/claude_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp"
     },
     "tekushiki": {
       "landscape": "assets/images/character-presets/character-covers/fod/tekushiki_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/tekushiki.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/tekushiki_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp"
     },
     "lexer": {
       "landscape": "assets/images/character-presets/character-covers/fod/lexer_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/lexer.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/lexer_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/gat_command_center.webp"
     },
     "gdbv1": {
       "landscape": "assets/images/character-presets/character-covers/fod/gdbv1_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/gdbv1.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/gdbv1_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/gat_command_center.webp"
     },
     "elaine": {
       "landscape": "assets/images/character-presets/character-covers/fod/elaine_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/elaine.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/elaine_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/gat_command_center.webp"
     },
     "zaine": {
       "landscape": "assets/images/character-presets/character-covers/fod/zaine_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/zaine.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/zaine_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/gat_command_center.webp"
     },
     "pulse7": {
       "landscape": "assets/images/character-presets/character-covers/fod/pulse7_cover.webp",
-      "portrait": "assets/images/character-presets/character-portraits/fod/pulse7.webp",
+      "portrait": "assets/images/character-presets/character-portraits/fod/pulse7_portrait.webp",
       "homeland": "assets/images/character-presets/sceneries/fod/gat_command_center.webp"
     }
   },
@@ -117,7 +117,7 @@
         ],
         "gender": "female",
         "accent": "#00c8ff",
-        "profile": "assets/images/character-presets/character-portraits/fod/elishia.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/elishia_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/falcon_office.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/versatile.webp"
@@ -133,7 +133,7 @@
         ],
         "gender": "female",
         "accent": "#00c8ff",
-        "profile": "assets/images/character-presets/character-portraits/fod/evalete.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/evalete_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/falcon_office.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/field_medic.webp"
@@ -149,7 +149,7 @@
         ],
         "gender": "male",
         "accent": "#00c8ff",
-        "profile": "assets/images/character-presets/character-portraits/fod/zackry.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/zackry_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/falcon_office.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/tactician.webp"
@@ -166,7 +166,7 @@
         ],
         "gender": "male",
         "accent": "#00c8ff",
-        "profile": "assets/images/character-presets/character-portraits/fod/jazen.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/jazen_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/falcon_office.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/juggernaut.webp",
@@ -183,7 +183,7 @@
         ],
         "gender": "male",
         "accent": "#00c8ff",
-        "profile": "assets/images/character-presets/character-portraits/fod/zenki.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/zenki_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/falcon_office.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/stalker.webp"
@@ -200,7 +200,7 @@
         ],
         "gender": "female",
         "accent": "#dc143c",
-        "profile": "assets/images/character-presets/character-portraits/fod/mirazhel.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/tactician.webp",
@@ -217,7 +217,7 @@
         ],
         "gender": "female",
         "accent": "#dc143c",
-        "profile": "assets/images/character-presets/character-portraits/fod/ps.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/ps_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/stalker.webp"
@@ -233,7 +233,7 @@
         ],
         "gender": "male",
         "accent": "#dc143c",
-        "profile": "assets/images/character-presets/character-portraits/fod/lucaz.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/lucaz_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/juggernaut.webp",
@@ -250,7 +250,7 @@
         ],
         "gender": "male",
         "accent": "#dc143c",
-        "profile": "assets/images/character-presets/character-portraits/fod/clarke.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/clarke_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/vanguard.webp"
@@ -262,11 +262,11 @@
         "subtitle": "MIRAGE LIFELINE",
         "faction": "phantom",
         "roles": [
-          "stalker"
+          "field-medic"
         ],
         "gender": "female",
         "accent": "#dc143c",
-        "profile": "assets/images/character-presets/character-portraits/fod/liezli.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/liezli_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/field_medic.webp"
@@ -283,7 +283,7 @@
         ],
         "gender": "female",
         "accent": "#77bb00",
-        "profile": "assets/images/character-presets/character-portraits/fod/verra.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/verra_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/demolitionist.webp",
@@ -300,7 +300,7 @@
         ],
         "gender": "male",
         "accent": "#77bb00",
-        "profile": "assets/images/character-presets/character-portraits/fod/kane.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/kane_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/stalker.webp"
@@ -316,7 +316,7 @@
         ],
         "gender": "male",
         "accent": "#77bb00",
-        "profile": "assets/images/character-presets/character-portraits/fod/galloz.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/galloz_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/juggernaut.webp"
@@ -333,7 +333,7 @@
         ],
         "gender": "male",
         "accent": "#77bb00",
-        "profile": "assets/images/character-presets/character-portraits/fod/claude.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/claude_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/tactician.webp",
@@ -350,7 +350,7 @@
         ],
         "gender": "male",
         "accent": "#77bb00",
-        "profile": "assets/images/character-presets/character-portraits/fod/tekushiki.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/tekushiki_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/serpent_labyrinth.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/vanguard.webp"
@@ -369,7 +369,7 @@
         ],
         "gender": "male",
         "accent": "#436175",
-        "profile": "assets/images/character-presets/character-portraits/fod/lexer.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/lexer_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/gat_command_center.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/versatile.webp"
@@ -385,7 +385,7 @@
         ],
         "gender": "male",
         "accent": "#436175",
-        "profile": "assets/images/character-presets/character-portraits/fod/gdbv1.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/gdbv1_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/gat_command_center.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/juggernaut.webp"
@@ -401,7 +401,7 @@
         ],
         "gender": "female",
         "accent": "#436175",
-        "profile": "assets/images/character-presets/character-portraits/fod/elaine.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/elaine_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/gat_command_center.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/field_medic.webp"
@@ -418,7 +418,7 @@
         ],
         "gender": "male",
         "accent": "#436175",
-        "profile": "assets/images/character-presets/character-portraits/fod/zaine.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/zaine_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/gat_command_center.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/stalker.webp",
@@ -435,7 +435,7 @@
         ],
         "gender": "female",
         "accent": "#436175",
-        "profile": "assets/images/character-presets/character-portraits/fod/pulse7.webp",
+        "profile": "assets/images/character-presets/character-icons/fod/pulse7_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/gat_command_center.webp",
         "roleIcons": [
           "assets/images/character-presets/role-icons/fod/field_medic.webp"
@@ -459,27 +459,27 @@
       "relationshipData": [
         {
           "name": "Superior",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zackry_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zackry_icon.webp"
         },
         {
           "name": "Big Sister Figure",
-          "icon": "assets/images/character-presets/relationship-icons/fod/evalete_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/evalete_icon.webp"
         },
         {
           "name": "Older Brother",
-          "icon": "assets/images/character-presets/relationship-icons/fod/roman_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/roman_icon.webp"
         },
         {
           "name": "Childhood BFF",
-          "icon": "assets/images/character-presets/relationship-icons/fod/mirazhel_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/jazen_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/jazen_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zenki_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zenki_icon.webp"
         }
       ],
       "masterImages": [
@@ -514,7 +514,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/elishia_passive.webp",
-        "title": "Biotech Overdrive",
+        "title": "Passive: Biotech Overdrive",
         "description": "Nanotechnology improves Elishia's aim stability, reload speed, and evasion. Gains SPD +10% and EVA +10 for 3 turns. After Elishia uses a Nanotech skill, her next active skill costs 8 MP less. The discount is consumed by the next active skill and does not stack. This passive does not increase damage.",
         "type": "passive",
         "effects": [
@@ -522,7 +522,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill1.webp",
         "title": "Skill 1: Nano Swarm",
         "description": "Deploys nanobots and selects one of three modes: Repair restores 15% of one selected ally's Max HP; Disrupt deals 0.6× Nanotech mastery damage to one enemy and reduces its SPD by 10% for 2 turns; Decoy grants Elishia +15 Evasion for 2 turns.",
         "type": "active",
@@ -536,7 +536,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill2.webp",
         "title": "Skill 2: Adaptive Barrier",
         "description": "Protects Elishia or one selected ally with a nanotech barrier that absorbs damage equal to 25% of the target's Max HP. Lasts 2 turns or until depleted. Adapts to the latest damage type absorbed, granting 15% resistance against that type for the remaining duration.",
         "type": "active",
@@ -548,7 +548,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill3.webp",
         "title": "Skill 3: Meo-9",
         "description": "Deploys Meo-9 for 3 subsequent Elishia turns; it skips the deployment turn. After each subsequent Elishia turn, Meo-9 checks active living allies below 25% Max HP. If one qualifies, it heals the ally with the lowest HP percentage for 10% Max HP instead of attacking. Otherwise, it fires once for Physical Damage equal to 75% of Elishia's ATK. During Nanotech Singularity, covering fire increases to 100% of Elishia's ATK. Meo-9 has no destruction or expiration effect.",
         "type": "active",
@@ -561,7 +561,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elishia_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elishia_ultimate.webp",
         "title": "Ultimate: Nanotech Singularity",
         "description": "Deploys a nanotech field for 3 Elishia turns. All active allies gain ATK +15% and SPD +10%, and recover 5% of their Max HP at the start of their turns. Enemies suffer SPD -10%. While Meo-9 is deployed, its covering fire increases to 100% of Elishia's ATK as Physical Damage.",
         "type": "active",
@@ -574,7 +574,7 @@
           "DEBUFF"
         ]
       },
-      "backstory": "Long before she became one of Falcon Company's most gifted agents, Elishia Bluestein grew up between the quiet provinces outside Orag and a family home filled with scientific ambition. Her mother was a renowned biotech specialist studying a mysterious disease spreading across the region; her father, Ethan Bluestein, was the visionary founder of NanoFutureTech. Their home was full of warmth, half-finished inventions, and arguments over whose experiment had taken over the workbench this time. And through it all was Roman, Elishia's older brother: clever, fiercely protective, and every bit as difficult to predict as she was.\n\nRoman was the person who could challenge Elishia without making her feel small. They traded ideas, competed over impossible puzzles, and learned to read one another's silences. She trusted him completely. What she never knew was that Roman carried responsibilities far beyond the family home—secrets he had chosen to keep even from the person who understood him best.\n\nWhen Ethan moved the family to Orag, he hoped to give Elishia better educational opportunities and monitor a rare condition connected to his past experiments. Elishia thrived in her studies, displaying an exceptional instinct for technology, tactics, and problem-solving. Yet the closer she came to understanding the machinery of the world, the more she sensed that its most powerful institutions kept their most important truths out of reach.\n\nThen the plague crisis tore her life apart. The disease spread beyond containment, leaving panic and devastation in its wake. Elishia lost the safety of the world she knew, and her parents made sacrifices that allowed her to survive. The crisis left her with grief, unanswered questions, and a determination that no one else should be abandoned simply because the truth was inconvenient.\n\nFalcon Company rescued Elishia and gave her a way to turn that determination into action. She trained, sharpened her technical gifts into field expertise, and rose to become a Falconite Agent specializing in advanced equipment, tactical improvisation, and plague-zone operations. She learned to trust her squad, to protect civilians before objectives, and to treat every mission as a problem that could be solved if she kept thinking one step ahead.\n\nBut while Elishia built her life within Falcon, Roman was living a second life in the shadows. He had become the masked commander holding the highest authority within the Phantom Rebellion—a clandestine force whose operations increasingly brought it into conflict with G.A.T. and Falcon. Elishia knew the Rebellion only through mission briefings, hostile encounters, and the damage its operations left behind. She did not know that the masked commander her unit hunted was her own brother. Roman, meanwhile, knew she had become a Falcon operative. He followed reports of her missions and understood her habits well enough to anticipate her choices, though never so perfectly that he could control them.\n\nWhenever he could do so without exposing himself, Roman quietly bent the battlefield away from her: ordering retreats that looked strategically inexplicable, diverting units from her route, and surrendering advantages rather than letting his forces corner her. Some Phantom officers questioned those decisions, but Roman's reputation as a brilliant and unpredictable strategist kept them from seeing the private reason behind them. He never blamed Elishia for the Phantom operatives she defeated or the facilities she destroyed. She was fighting for the people she believed she had sworn to protect, and she did not know who stood behind the mask.\n\nThat fragile separation ended when Phantom Prime—the Rebellion's main headquarters—was compromised. Intelligence pointed G.A.T. and Falcon toward the location, and an SSS-level operation became a direct assault. The joint forces breached the headquarters and overwhelmed the Phantom defenders. Amid the chaos, Elishia encountered the masked commander in a final, brutal confrontation. Neither fought as though the other were a stranger to be underestimated. Roman tested the full measure of the agent his little sister had become; Elishia fought the enemy commander before her, unaware of the person beneath the mask. The outcome was not inevitable—but the chance to turn back passed, and Roman fell to her hand.\n\nOnly afterward did Elishia notice the familiar family pendant. When she removed the mask, the battlefield seemed to fall silent. The commander she had just defeated was Roman. Her squad was still fighting elsewhere in the compound; no one beside her witnessed the discovery. For one impossible moment she could only ask him why. Roman, fading, offered no full explanation—only a small, painfully familiar smile and a few words: “Because I had to. When that time comes, you'll know. You've grown so much, little sis. Keep going…” Then he was gone, leaving Elishia with a victory report that could never explain what the victory had cost her.\n\nAfter the operation, Falcon celebrated the fall of Phantom Prime and the defeat of its masked commander. Elishia stood among her teammates but could not share their relief. She asked Zackry for time away, returned to her apartment, and kept Roman's death to herself. The grief was not simple: she had lost her brother, discovered the life he had hidden from her, and realized that some of the enemies she had fought might have been acting on a truth she had never been allowed to see.\n\nDays or weeks later, a letter bearing Roman's name reached her. It had been prepared in advance in case he never returned from a campaign. Alongside it was a means of contacting the surviving Phantom network. Roman had not left her a command to obey or a verdict about who was right; he had left her a choice. If she wanted to understand the full story of FOD, G.A.T., the war, and the decisions that had brought them to Phantom Prime, she could follow the trail he had prepared. Elishia—who had spent her life solving problems by looking beyond the obvious—now faced the one mystery she could not solve without reopening her own wounds.\n\nElishia remains a Falconite Agent: inventive, composed under pressure, and driven by the belief that lives matter more than glory. Yet beneath her familiar confidence is a grief and a question she has not answered. Was Roman the true Phantom Sovereign, or had the operation defeated another masked authority? Why did he choose to face her instead of escaping a compromised headquarters? And what truth did he believe she would be ready to hear? The answers are waiting somewhere in the shadows—and this time, Elishia must decide for herself whether to follow them."
+      "backstory": "Long before she became one of Falcon Company's most gifted agents, Elishia Bluestein grew up between the quiet provinces outside Orag and a family home filled with scientific ambition. Her mother was a renowned biotech specialist studying a mysterious disease spreading across the region; her father, Ethan Bluestein, was the visionary founder of NanoFutureTech. Their home was full of warmth, half-finished inventions, and arguments over whose experiment had taken over the workbench this time. And through it all was Roman, Elishia's older brother: clever, fiercely protective, and every bit as difficult to predict as she was.\n\nRoman was the person who could challenge Elishia without making her feel small. They traded ideas, competed over impossible puzzles, and learned to read one another's silences. She trusted him completely. What she never knew was that Roman carried responsibilities far beyond the family home—secrets he had chosen to keep even from the person who understood him best.\n\nWhen Ethan moved the family to Orag, he hoped to give Elishia better educational opportunities and monitor a rare condition connected to his past experiments. Elishia thrived in her studies, displaying an exceptional instinct for technology, tactics, and problem-solving. Yet the closer she came to understanding the machinery of the world, the more she sensed that its most powerful institutions kept their most important truths out of reach.\n\nThen the plague crisis tore her life apart. The disease spread beyond containment, leaving panic and devastation in its wake. Elishia lost the safety of the world she knew, and her parents made sacrifices that allowed her to survive. The crisis left her with grief, unanswered questions, and a determination that no one else should be abandoned simply because the truth was inconvenient.\n\nFalcon Company rescued Elishia and gave her a way to turn that determination into action. She trained, sharpened her technical gifts into field expertise, and rose to become a Falconite Agent specializing in advanced equipment, tactical improvisation, and plague-zone operations. She learned to trust her squad, to protect civilians before objectives, and to treat every mission as a problem that could be solved if she kept thinking one step ahead.\n\nBut while Elishia built her life within Falcon, Roman was living a second life in the shadows. He had become the masked commander holding the highest authority within the Phantom Rebellion—a clandestine force whose operations increasingly brought it into conflict with G.A.T. and Falcon. Elishia knew the Rebellion only through mission briefings, hostile encounters, and the damage its operations left behind. She did not know that the masked commander her unit hunted was her own brother. Roman, meanwhile, knew she had become a Falcon operative. He followed reports of her missions and understood her habits well enough to anticipate her choices, though never so perfectly that he could control them.\n\nWhenever he could do so without exposing himself, Roman quietly bent the battlefield away from her: ordering retreats that looked strategically inexplicable, diverting units from her route, and surrendering advantages rather than letting his forces corner her. Some Phantom officers questioned those decisions, but Roman's reputation as a brilliant and unpredictable strategist kept them from seeing the private reason behind them. He never blamed Elishia for the Phantom operatives she defeated or the facilities she destroyed. She was fighting for the people she believed she had sworn to protect, and she did not know who stood behind the mask.\n\nThat fragile separation ended when Phantom Prime—the Rebellion's main headquarters—was compromised. Intelligence pointed G.A.T. and Falcon toward the location, and an SSS-level operation became a direct assault. The joint forces breached the headquarters and overwhelmed the Phantom defenders. Amid the chaos, Elishia encountered the masked commander in a final, brutal confrontation. Neither fought as though the other were a stranger to be underestimated. Roman tested the full measure of the agent his little sister had become; Elishia fought the enemy commander before her, unaware of the person beneath the mask. The outcome was not inevitable—but the chance to turn back passed, and Roman fell to her hand.\n\nOnly afterward did Elishia notice the familiar family pendant. When she removed the mask, the battlefield seemed to fall silent. The commander she had just defeated was Roman. Her squad was still fighting elsewhere in the compound; no one beside her witnessed the discovery. For one impossible moment she could only ask him why. Roman, fading, offered no full explanation—only a small, painfully familiar smile and a few words: “Because I had to. When that time comes, you'll know. You've grown so much, little sis. Keep going…” Then he was gone, leaving Elishia with a victory report that could never explain what the victory had cost her.\n\nAfter the operation, Falcon celebrated the fall of Phantom Prime and the defeat of its masked commander. Elishia stood among her teammates but could not share their relief. She asked Zackry for time away, returned to her apartment, and kept Roman's death to herself. The grief was not simple: she had lost her brother, discovered the life he had hidden from her, and realized that some of the enemies she had fought might have been acting on a truth she had never been allowed to see.\n\nDays or weeks later, a letter bearing Roman's name reached her. It had been prepared in advance in case he never returned from a campaign. Alongside it was a means of contacting the surviving Phantom network. Roman had not left her a command to obey or a verdict about who was right; he had left her a choice. If she wanted to understand the full story of Terra, G.A.T., the war, and the decisions that had brought them to Phantom Prime, she could follow the trail he had prepared. Elishia—who had spent her life solving problems by looking beyond the obvious—now faced the one mystery she could not solve without reopening her own wounds.\n\nElishia remains a Falconite Agent: inventive, composed under pressure, and driven by the belief that lives matter more than glory. Yet beneath her familiar confidence is a grief and a question she has not answered. Was Roman the true Phantom Sovereign, or had the operation defeated another masked authority? Why did he choose to face her instead of escaping a compromised headquarters? And what truth did he believe she would be ready to hear? The answers are waiting somewhere in the shadows—and this time, Elishia must decide for herself whether to follow them."
     },
     "evalete": {
       "name": "EVALETE ROSEWELT",
@@ -591,19 +591,19 @@
       "relationshipData": [
         {
           "name": "Close as Siblings",
-          "icon": "assets/images/character-presets/relationship-icons/fod/elishia_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/elishia_icon.webp"
         },
         {
           "name": "Co-Worker",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zackry_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zackry_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/jazen_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/jazen_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zenki_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zenki_icon.webp"
         }
       ],
       "masterImages": [
@@ -637,7 +637,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/evalete_passive.webp",
-        "title": "Catalyst Protocol",
+        "title": "Passive: Catalyst Protocol",
         "description": "The Catalyst Wing is automatically deployed at battle start as a targetable passive summon and persists for 12 Evalete turns. At the start of every second Evalete turn, beginning with turn 2, it heals all active allies for 8% of their Max HP and grants each a shield equal to 10% of their Max HP for 2 turns. Destroying the Wing disables future pulses and grants no fallback shield.",
         "type": "passive",
         "effects": [
@@ -647,7 +647,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill1.webp",
         "title": "Skill 1: Sentinel Pulse",
         "description": "Fires an Energy pulse at one enemy for mastery damage at 0.75× Mpow power. The target's DEF is reduced by 15% for 2 turns.",
         "type": "active",
@@ -659,7 +659,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill2.webp",
         "title": "Skill 2: Triage Infusion",
         "description": "Administers a concentrated bio-catalyst dose to one selected ally, instantly healing them for 22% of their Max HP and applying healing over time equal to 10% Max HP per turn for 3 turns.",
         "type": "active",
@@ -670,7 +670,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill3.webp",
         "title": "Skill 3: Guardian Field",
         "description": "Generates a protective field on all active allies, healing each for 12% of their Max HP and granting DEF +15% for 2 turns.",
         "type": "active",
@@ -682,7 +682,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/evalete_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/evalete_ultimate.webp",
         "title": "Ultimate: Catalyst Overdrive",
         "description": "Activates full Catalyst Protocol on all active allies. First cleanses harmful statuses (debuffs or negative stat effects) from living active non-summon allies, then instantly heals each for 18% of their Max HP, grants DEF +25%, and applies healing over time equal to 10% Max HP per turn for 3 turns. Allies also gain 25% damage reflection for 3 turns, returning 25% of direct incoming damage after mitigation and before shield absorption to its original attacker. Reflected damage cannot trigger reflection again.",
         "type": "active",
@@ -710,19 +710,19 @@
       "relationshipData": [
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/elishia_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/elishia_icon.webp"
         },
         {
           "name": "Medical Consultant",
-          "icon": "assets/images/character-presets/relationship-icons/fod/evalete_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/evalete_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/jazen_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/jazen_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zenki_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zenki_icon.webp"
         }
       ],
       "masterImages": [
@@ -757,7 +757,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/zackry_passive.webp",
-        "title": "Overwatch Protocol",
+        "title": "Passive: Overwatch Protocol",
         "description": "Enemies affected by Tactical Mark lose 10 Evasion for the duration of the mark. This passive grants no ally accuracy bonus.",
         "type": "passive",
         "effects": [
@@ -765,7 +765,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill1.webp",
         "title": "Skill 1: Tactical Mark",
         "description": "Designates one enemy as a priority target. The marked enemy receives 15% increased damage from all sources and loses 10 Evasion for 3 turns.",
         "type": "active",
@@ -777,7 +777,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill2.webp",
         "title": "Skill 2: Command Uplink",
         "description": "Broadcasts a combat directive to all active allies, granting Mpow +15% for 3 turns.",
         "type": "active",
@@ -788,7 +788,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill3.webp",
         "title": "Skill 3: EMP Burst",
         "description": "Deals Electromagnetic mastery damage at 0.8× Mpow power to one enemy and reduces its SPD by 20% for 2 turns, regardless of whether it is Tactical Marked.",
         "type": "active",
@@ -800,7 +800,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zackry_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zackry_ultimate.webp",
         "title": "Ultimate: Full Spectrum Assault",
         "description": "Marks all living enemies with Tactical Mark and grants all active allies Mpow +20% and SPD +10% for 3 turns.",
         "type": "active",
@@ -829,19 +829,19 @@
       "relationshipData": [
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zackry_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zackry_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/elishia_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/elishia_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/evalete_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/evalete_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zenki_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zenki_icon.webp"
         }
       ],
       "masterImages": [
@@ -876,7 +876,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/jazen_passive.webp",
-        "title": "Recoil Dampeners",
+        "title": "Passive: Recoil Dampeners",
         "description": "After a direct hit deals more than 10% of Jazen's Max HP after mitigation but before shield absorption, he gains Mpow +10% for 2 turns. This effect can stack up to 2 times. Further qualifying hits at maximum stacks refresh the duration. Jazen has no Stagger or action-delay immunity.",
         "type": "passive",
         "effects": [
@@ -884,7 +884,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill1.webp",
         "title": "Skill 1: Impact Grenade",
         "description": "Launches an Impact Grenade at all enemies, dealing Thermal mastery damage at 0.8× Mpow power.",
         "type": "active",
@@ -895,7 +895,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill2.webp",
         "title": "Skill 2: Breach Charge",
         "description": "Detonates a Breach Charge on one enemy for Thermal mastery damage at 1.2× Mpow power. Reduces the target's DEF by 20% for 2 turns.",
         "type": "active",
@@ -907,7 +907,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill3.webp",
         "title": "Skill 3: Reinforced Plating",
         "description": "Activates Reinforced Plating, granting Jazen a shield equal to 25% of his Max HP for 3 turns and DEF +20% for 3 turns. This skill applies Taunt.",
         "type": "active",
@@ -919,7 +919,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/jazen_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/jazen_ultimate.webp",
         "title": "Ultimate: Cataclysmic Payload",
         "description": "Unleashes Cataclysmic Payload on all enemies, dealing Thermal mastery damage at 1.5× Mpow power and reducing their DEF by 15% for 2 turns.",
         "type": "active",
@@ -947,19 +947,19 @@
       "relationshipData": [
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/zackry_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/zackry_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/elishia_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/elishia_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/evalete_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/evalete_icon.webp"
         },
         {
           "name": "Friend",
-          "icon": "assets/images/character-presets/relationship-icons/fod/jazen_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/jazen_icon.webp"
         }
       ],
       "masterImages": [
@@ -992,7 +992,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/zenki_passive.webp",
-        "title": "Unobserved",
+        "title": "Passive: Unobserved",
         "description": "At the start of each Zenki turn, if he has not taken damage since the end of his previous turn, he gains EVA +12 until he takes damage. This passive has no attacker accuracy penalty.",
         "type": "passive",
         "effects": [
@@ -1000,7 +1000,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill1.webp",
         "title": "Skill 1: Railshot",
         "description": "Charges the Longstrike rail sniper and fires a high-velocity Falconite slug at one enemy for Energy mastery damage at 1.1× Mpow power. This shot cannot miss and has no conditional damage bonus.",
         "type": "active",
@@ -1011,7 +1011,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill2.webp",
         "title": "Skill 2: Cipher Tag",
         "description": "Plants a tracking exploit on one enemy, marking it as compromised and reducing its RES by 15% for 3 turns. Only one enemy can be Cipher Tagged at a time; applying a new tag replaces the existing one. It does not increase damage received directly.",
         "type": "active",
@@ -1023,7 +1023,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill3.webp",
         "title": "Skill 3: Ghost Protocol",
         "description": "Zenki breaks line of sight and repositions, becoming Untargetable until the start of his next turn. His next damaging skill gains a one-use +30% damage bonus, applied to that skill's total damage.",
         "type": "active",
@@ -1035,7 +1035,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zenki_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zenki_ultimate.webp",
         "title": "Ultimate: Zero Hour Execution",
         "description": "Zenki locks onto one enemy and fires three rapid rail shots, each dealing Energy mastery damage at 0.9× Mpow power. If the target is below 40% of its Max HP when the Ultimate is activated, the final shot instead deals 1.6× Mpow power. The HP threshold is checked once at activation; the 1.6× final-shot value replaces, rather than adds to, the normal 0.9× value.",
         "type": "active",
@@ -1062,19 +1062,19 @@
       "relationshipData": [
         {
           "name": "Superior",
-          "icon": "assets/images/character-presets/relationship-icons/fod/ps_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/ps_icon.webp"
         },
         {
           "name": "Field Medic Officer",
-          "icon": "assets/images/character-presets/relationship-icons/fod/liezli_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/liezli_icon.webp"
         },
         {
           "name": "Elite Operative",
-          "icon": "assets/images/character-presets/relationship-icons/fod/lucaz_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/lucaz_icon.webp"
         },
         {
           "name": "Elite Operative",
-          "icon": "assets/images/character-presets/relationship-icons/fod/clarke_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/clarke_icon.webp"
         }
       ],
       "masterImages": [
@@ -1107,7 +1107,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_passive.webp",
-        "title": "Phantom Mark",
+        "title": "Passive: Phantom Mark",
         "description": "Whenever Mirazhel hits an enemy with an attack, she applies Phantom Mark to that enemy for 2 turns. Marked enemies receive 10% increased damage from Phantom allies. Phantom Mark does not stack; reapplication refreshes its duration.",
         "type": "passive",
         "effects": [
@@ -1116,7 +1116,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill1.webp",
         "title": "Skill 1: Wraithfang Pursuit",
         "description": "Mirazhel dashes through one enemy, dealing Anomaly mastery damage at 1.25× Mpow power. After a successful hit, she gains EVA +15 for 1 turn.",
         "type": "active",
@@ -1128,7 +1128,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill2.webp",
         "title": "Skill 2: Veil of the Unseen",
         "description": "Mirazhel cloaks one other Phantom ally in Anomaly energy, increasing their SPD by 15% and CritRate by 10% for 2 turns. This skill cannot target Mirazhel herself or a non-Phantom ally. Recasting refreshes the duration instead of stacking the bonuses.",
         "type": "active",
@@ -1139,7 +1139,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill3.webp",
         "title": "Skill 3: Requiem of the Vanishing Blade",
         "description": "Mirazhel strikes one enemy with a concentrated blade attack, dealing Anomaly mastery damage at 2.0× Mpow power. If the target is Phantom Marked, this attack deals 25% additional damage.",
         "type": "active",
@@ -1150,7 +1150,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/mirazhel_ultimate.webp",
         "title": "Ultimate: Nocturne of the Phantom Queen",
         "description": "Mirazhel releases a sweeping Anomaly wave against all enemies, dealing 1.0× Mpow damage to each. All enemies hit receive Phantom Mark. After the attack, all active Phantom allies gain ATK +15% for 2 turns. The ATK bonus does not stack; reapplication refreshes its duration.",
         "type": "active",
@@ -1169,29 +1169,29 @@
       "codename": "PHANTOM SOVEREIGN",
       "status": "active",
       "race": "Human",
-      "gender": "N/A",
-      "height": "N/A",
-      "homeland": "N/A",
+      "gender": "Unknown",
+      "height": "Unknown",
+      "homeland": "Unknown",
       "faction": "Phantom Rebellion",
       "role": "Stalker",
-      "occupation": "N/A",
+      "occupation": "Phantom Orchestrator",
       "voiceover": "assets/audio/voiceovers/ps_voiceover.m4a",
       "relationshipData": [
         {
           "name": "Second In Command",
-          "icon": "assets/images/character-presets/relationship-icons/fod/mirazhel_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp"
         },
         {
           "name": "Subordinate",
-          "icon": "assets/images/character-presets/relationship-icons/fod/liezli_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/liezli_icon.webp"
         },
         {
           "name": "Subordinate",
-          "icon": "assets/images/character-presets/relationship-icons/fod/lucaz_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/lucaz_icon.webp"
         },
         {
           "name": "Subordinate",
-          "icon": "assets/images/character-presets/relationship-icons/fod/clarke_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/clarke_icon.webp"
         }
       ],
       "masterImages": [
@@ -1220,7 +1220,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/ps_passive.webp",
-        "title": "Sovereign Authority",
+        "title": "Passive: Sovereign Authority",
         "description": "Successful Anomaly attacks reduce the target's DEF and RES by 10% for 2 turns. Each reduction is maintained independently; reapplication refreshes its duration instead of stacking.",
         "type": "passive",
         "effects": [
@@ -1228,7 +1228,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill1.webp",
         "title": "Skill 1: Scarlet Severance",
         "description": "Delivers a focused blade strike against one enemy, dealing Anomaly mastery damage at 1.5× Mpow power.",
         "type": "active",
@@ -1239,7 +1239,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill2.webp",
         "title": "Skill 2: Aegis of the Scarlet Veil",
         "description": "Deploys a nanite barrier on P.S. or one selected ally. The barrier absorbs damage equal to 120% of P.S.'s Mpow for 2 turns or until depleted. Reapplication replaces this barrier rather than adding another.",
         "type": "active",
@@ -1251,7 +1251,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill3.webp",
         "title": "Skill 3: Crimson Phalanx",
         "description": "Resolves a rapid three-strike each dealing Anomaly mastery damage at 2.0× Mpow power to one enemy and applying Bleeding for 2 turns. Bleeding deals Anomaly damage based on 0.15× the applier's ATK, calculated on application and ticked at the start of the affected unit's turns. It does not stack; reapplication refreshes its duration.",
         "type": "active",
@@ -1263,7 +1263,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/ps_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/ps_ultimate.webp",
         "title": "Ultimate: Scarlet Eclipse",
         "description": "P.S. releases nanites that coalesce into their scarlet blade, sweeping it in an Anomaly wave against all enemies and dealing 1.1× Mpow damage to each. Successful hits apply P.S.'s DEF and RES reductions. P.S. then gains a 15% damage boost for 2 turns; reapplying this effect refreshes its duration rather than stacking.",
         "type": "active",
@@ -1292,11 +1292,11 @@
       "relationshipData": [
         {
           "name": "Superior",
-          "icon": "assets/images/character-presets/relationship-icons/fod/ps_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/ps_icon.webp"
         },
         {
           "name": "Senior Officer",
-          "icon": "assets/images/character-presets/relationship-icons/fod/mirazhel_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp"
         }
       ],
       "masterImages": [
@@ -1329,7 +1329,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/lucaz_passive.webp",
-        "title": "Frozen Colossus",
+        "title": "Passive: Frozen Colossus",
         "description": "Lucaz takes 10% reduced damage. Whenever he is hit, he gains Reinforcement, increasing DEF by 8% for 2 turns (maximum 2 stacks). At 2 stacks, his next damaging skill deals 20% additional Cryogenic damage and consumes both stacks.",
         "type": "passive",
         "effects": [
@@ -1337,7 +1337,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill1.webp",
         "title": "Skill 1: Ironwake Impact",
         "description": "Lucaz strikes one enemy with his Impact Maul for 150% ATK as Cryogenic damage and applies Slow (SPD −15%) for 2 turns. If the target is already Slowed, the hit deals 20% additional damage.",
         "type": "active",
@@ -1349,7 +1349,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill2.webp",
         "title": "Skill 2: Bastion of the Unyielding",
         "description": "Lucaz braces behind an Ice Wall, gaining DEF +25% and RES +15% for 2 turns and Taunting all enemies for 2 turns. His SPD is reduced by 15% while the wall is active.",
         "type": "active",
@@ -1360,7 +1360,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill3.webp",
         "title": "Skill 3: Faultline Breaker",
         "description": "Lucaz slams the ground, dealing 90% ATK as Cryogenic damage to all enemies and applying Slow (SPD −15%) for 2 turns.",
         "type": "active",
@@ -1372,7 +1372,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lucaz_ultimate.webp",
         "title": "Ultimate: Cataclysm of the Iron Titan",
         "description": "Lucaz unleashes a frozen shockwave, dealing 180% ATK as Cryogenic damage to all enemies and applying Freeze (SPD −25%) for 1 turn. All active allies gain 10% damage reduction for 2 turns.",
         "type": "active",
@@ -1401,11 +1401,11 @@
       "relationshipData": [
         {
           "name": "Superior",
-          "icon": "assets/images/character-presets/relationship-icons/fod/ps_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/ps_icon.webp"
         },
         {
           "name": "Senior Officer",
-          "icon": "assets/images/character-presets/relationship-icons/fod/mirazhel_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp"
         }
       ],
       "masterImages": [
@@ -1438,7 +1438,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/clarke_passive.webp",
-        "title": "Phase Stride",
+        "title": "Passive: Phase Stride",
         "description": "Whenever Clarke successfully evades an enemy attack, he gains Phase Advantage for 2 turns. His next offensive skill consumes Phase Advantage to deal 20% additional damage. Phase Advantage cannot stack or refresh while active.",
         "type": "passive",
         "effects": [
@@ -1446,7 +1446,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill1.webp",
         "title": "Skill 1: Riftpiercer",
         "description": "Clarke lunges at a single enemy, dealing 150% ATK as Anomaly damage. If Phase Advantage is active, the attack additionally reduces the target's DEF by 10% for 2 turns.",
         "type": "active",
@@ -1458,7 +1458,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill2.webp",
         "title": "Skill 2: Aegis Reversal",
         "description": "Clarke raises his Phantom Shield, increasing EVA by 20% for 2 turns. If he evades an attack while this buff is active, his next Skill 1 deals an additional 15% damage.",
         "type": "active",
@@ -1469,7 +1469,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill3.webp",
         "title": "Skill 3: Thousandfold Pursuit",
         "description": "Clarke performs a rapid sequence of Phantom-Lancer strikes against one enemy, dealing 220% ATK as Anomaly damage in a single damage instance. If Phase Advantage is active, he gains 10% CritRate for this attack.",
         "type": "active",
@@ -1481,7 +1481,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/clarke_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/clarke_ultimate.webp",
         "title": "Ultimate: Eventide Impalement",
         "description": "Clarke pierces a single enemy with a devastating Phase-Lancer strike, dealing 300% ATK as Anomaly damage. If the target is below 40% HP, damage increases by 20%. Clarke gains 15% EVA for 2 turns after the attack.",
         "type": "active",
@@ -1509,11 +1509,11 @@
       "relationshipData": [
         {
           "name": "Superior",
-          "icon": "assets/images/character-presets/relationship-icons/fod/ps_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/ps_icon.webp"
         },
         {
           "name": "Senior Officer",
-          "icon": "assets/images/character-presets/relationship-icons/fod/mirazhel_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/mirazhel_icon.webp"
         }
       ],
       "masterImages": [
@@ -1546,7 +1546,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/liezli_passive.webp",
-        "title": "Mirage Lifeline",
+        "title": "Passive: Mirage Lifeline",
         "description": "Whenever an ally falls below 40% HP, Silhouette and Afterimage designate them as a priority patient. Liezli's next healing skill restores 15% additional HP. This effect can trigger once every 2 turns and does not trigger from healing.",
         "type": "passive",
         "effects": [
@@ -1555,7 +1555,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill1.webp",
         "title": "Skill 1: Rapid Triage",
         "description": "Silhouette administers emergency treatment to one ally, restoring HP based on Liezli's ATK and the target's missing HP. If the target is below 50% HP, one removable debuff is cleansed.",
         "type": "active",
@@ -1567,7 +1567,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill2.webp",
         "title": "Skill 2: Afterimage Protocol",
         "description": "Afterimage attaches a protective field to one ally, reducing incoming damage by 20% for 2 turns. If the protected ally falls below 40% HP during the duration, Silhouette automatically restores a small amount of HP once.",
         "type": "active",
@@ -1579,7 +1579,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill3.webp",
         "title": "Skill 3: Ghost Relay",
         "description": "Silhouette and Afterimage synchronize and emit a medical relay pulse, restoring HP to all allies. All allies additionally gain 10% RES for 2 turns.",
         "type": "active",
@@ -1591,7 +1591,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/liezli_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/liezli_ultimate.webp",
         "title": "Ultimate: Zero Casualty Directive",
         "description": "Liezli activates emergency synchronization between Silhouette and Afterimage. All allies recover a substantial amount of HP, have one removable debuff cleansed, and gain 15% damage reduction for 2 turns. Allies below 30% HP receive additional healing.",
         "type": "active",
@@ -1620,11 +1620,11 @@
       "relationshipData": [
         {
           "name": "Leader",
-          "icon": "assets/images/character-presets/relationship-icons/fod/galloz_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/galloz_icon.webp"
         },
         {
           "name": "Crush",
-          "icon": "assets/images/character-presets/relationship-icons/fod/claude_icon.webp"
+          "icon": "assets/images/character-presets/character-icons/fod/claude_icon.webp"
         }
       ],
       "masterImages": [
@@ -1657,7 +1657,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/verra_passive.webp",
-        "title": "Toxicology Prodigy",
+        "title": "Passive: Toxicology Prodigy",
         "description": "Verra's Poison deals damage equal to 25% of her Mpow as Toxic damage at the start of the afflicted enemy's turn for 2 turns. Poison does not stack; reapplication refreshes its duration. Whenever Verra heals an ally, that ally gains Toxic Resistance +10% for 2 turns.",
         "type": "passive",
         "effects": [
@@ -1666,7 +1666,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill1.webp",
         "title": "Skill 1: Caustic Injection",
         "description": "Verra switches her ammunition based on the selected target. Enemy: Deals 110% Mpow Toxic damage and inflicts Poison for 2 turns; Verra's Poison ticks for 25% of her Mpow. Ally: Restores HP equal to 130% Mpow and removes 1 debuff.",
         "type": "active",
@@ -1680,7 +1680,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill2.webp",
         "title": "Skill 2: Chemical Catastrophe",
         "description": "Launches a volatile vial at all enemies, dealing 85% Mpow Toxic damage and inflicting Poison for 2 turns. Enemies already afflicted with Poison receive an additional 20% Mpow damage on impact. Verra's Poison ticks for 25% of her Mpow.",
         "type": "active",
@@ -1692,7 +1692,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill3.webp",
         "title": "Skill 3: Unstable Remedy",
         "description": "Switches between two vial types. Ally: Restores 160% Mpow HP, increased to 200% Mpow if the target is below 50% HP, and removes 1 debuff. Enemy: Deals 100% Mpow Toxic damage and inflicts Poison for 2 turns; Verra's Poison ticks for 25% of her Mpow.",
         "type": "active",
@@ -1706,7 +1706,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/verra_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/verra_ultimate.webp",
         "title": "Ultimate: Pandemic Protocol",
         "description": "Verra unleashes a barrage of perfected chemical payloads. All enemies take 145% Mpow Toxic damage and are inflicted with Poison for 2 turns; Verra's Poison ticks for 25% of her Mpow. All allies recover HP equal to 100% Mpow and gain Toxic Resistance +15% for 2 turns.",
         "type": "active",
@@ -1764,7 +1764,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/kane_passive.webp",
-        "title": "Serpent's Instinct",
+        "title": "Passive: Serpent's Instinct",
         "description": "Kane deals 10% increased Toxic damage to enemies afflicted with Poison. This bonus does not stack.",
         "type": "passive",
         "effects": [
@@ -1773,7 +1773,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill1.webp",
         "title": "Skill 1: Twin Fang",
         "description": "Kane strikes a single enemy twice with his Venom Crescents, each hit dealing 60% Mpow as Toxic damage. Inflicts Poison for 2 turns. Poison deals 20% of Kane's Mpow as Toxic damage at the start of the afflicted enemy's turn for 2 turns.",
         "type": "active",
@@ -1785,7 +1785,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill2.webp",
         "title": "Skill 2: Venomous Pursuit",
         "description": "Kane launches his levitating blades at a single enemy, dealing 85% Mpow as Toxic damage and inflicting Poison for 2 turns. Kane gains SPD +10 and EVA +8 for 2 turns. These buffs do not stack; subsequent applications refresh their duration. Poison deals 20% of Kane's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -1798,7 +1798,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill3.webp",
         "title": "Skill 3: Phantom Orbit",
         "description": "Kane commands his levitating blades to strike a single enemy three times, each hit dealing 50% Mpow as Toxic damage. If the target is already afflicted with Poison before this skill is used, the final hit deals an additional 30% Mpow as Toxic damage. Inflicts Poison for 2 turns. Poison deals 20% of Kane's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -1810,7 +1810,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/kane_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/kane_ultimate.webp",
         "title": "Ultimate: Deadly Convergence",
         "description": "Kane converges both Venom Crescents on a single target, dealing 250% Mpow as Toxic damage. If the target is already afflicted with Poison before the attack, it deals an additional 50% Mpow as Toxic damage. Inflicts Poison for 2 turns. This skill does not consume Poison. Poison deals 20% of Kane's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -1866,7 +1866,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/galloz_passive.webp",
-        "title": "Reactor Accumulation",
+        "title": "Passive: Reactor Accumulation",
         "description": "Galloz gains 1 Reactor Charge whenever one of his skills hits an enemy (maximum 3; charges last 3 turns). At 3 charges, his next damaging skill consumes all charges and detonates Reactor Fallout, dealing 45% ATK as Nuclear damage to all enemies and applying Radiation for 2 turns. Radiation deals 20% ATK as Nuclear damage at the start of each affected enemy turn and reduces DEF by 10% for its duration.",
         "type": "passive",
         "effects": [
@@ -1876,7 +1876,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill1.webp",
         "title": "Skill 1: Ironclad Impact",
         "description": "Galloz strikes one enemy for 125% ATK as Nuclear damage and gains a shield equal to 6% of his Max HP for 2 turns.",
         "type": "active",
@@ -1888,7 +1888,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill2.webp",
         "title": "Skill 2: Tyrant's Guard",
         "description": "Galloz activates reinforced plating, gaining a shield equal to 15% of his Max HP for 2 turns. All active allies gain 12% damage reduction for 2 turns.",
         "type": "active",
@@ -1900,7 +1900,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill3.webp",
         "title": "Skill 3: Reactor Quake",
         "description": "Galloz releases an industrial reactor shockwave, dealing 90% ATK as Nuclear damage to all enemies and gaining DEF +10% for 2 turns. If Reactor Fallout detonates, its Radiation also applies with this hit.",
         "type": "active",
@@ -1912,7 +1912,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/galloz_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/galloz_ultimate.webp",
         "title": "Ultimate: Catalyst Overlord",
         "description": "Galloz releases his reactor output, dealing 190% ATK as Nuclear damage to all enemies and restoring HP equal to 10% of his Max HP. He gains 20% damage reduction for 2 turns. His next damaging skill within 2 turns deals an additional 20% ATK as Nuclear damage.",
         "type": "active",
@@ -1969,7 +1969,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/claude_passive.webp",
-        "title": "Unstable Formulation",
+        "title": "Passive: Unstable Formulation",
         "description": "Whenever Claude uses an active skill, he has a 100% chance to inflict Fracture on the primary enemy hit, reducing their DEF by 8% for 2 turns. Fracture does not stack; subsequent applications refresh its duration.",
         "type": "passive",
         "effects": [
@@ -1977,7 +1977,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill1.webp",
         "title": "Skill 1: Rallying Catalyst",
         "description": "Claude throws a supportive vial at one ally, increasing their ATK by 20% and SPD by 10% for 2 turns.",
         "type": "active",
@@ -1988,7 +1988,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill2.webp",
         "title": "Skill 2: Rupture Flask",
         "description": "Claude throws an explosive vial at one enemy, dealing 130% Mpow as Toxic damage and inflicting Poison for 2 turns. Reduces the target's DEF by 15% for 2 turns. Poison deals 20% of Claude's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -2001,7 +2001,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill3.webp",
         "title": "Skill 3: Sabotage Cocktail",
         "description": "Claude throws a volatile mixture that explodes across all enemies, dealing 75% Mpow as Toxic damage, inflicting Poison for 2 turns, and reducing their ATK by 15% for 2 turns. Poison deals 20% of Claude's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -2014,7 +2014,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/claude_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/claude_ultimate.webp",
         "title": "Ultimate: Masterpiece in Mayhem",
         "description": "Claude unleashes a perfected chain of volatile concoctions against all enemies, dealing 150% Mpow as Toxic damage and inflicting Poison for 2 turns. All allies gain ATK +15% and SPD +10% for 2 turns. Reduces all enemies' DEF by 20% for 2 turns. Poison deals 20% of Claude's Mpow as Toxic damage per tick for 2 turns.",
         "type": "active",
@@ -2069,7 +2069,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_passive.webp",
-        "title": "Acidic Tether",
+        "title": "Passive: Acidic Tether",
         "description": "Tekushiki’s attacks apply 1 Corrosion Stack to each enemy hit (maximum 3 stacks per target, lasting 2 turns). When a target reaches 3 stacks, consume the stacks and Poison it for 2 turns: it takes 15% ATK as Toxic damage at the start of its turn and loses 10% DEF. Corrosion stacks are consumed when Poison is applied.",
         "type": "passive",
         "effects": [
@@ -2078,7 +2078,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill1.webp",
         "title": "Skill 1: Ruin Reversal",
         "description": "Tekushiki strikes one enemy with the Tether of Ruin for 100% ATK as Toxic damage and applies 1 Corrosion Stack. If the target is Poisoned, this hit deals an additional 35% ATK as Toxic damage.",
         "type": "active",
@@ -2090,7 +2090,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill2.webp",
         "title": "Skill 2: Null Knot",
         "description": "Tekushiki sweeps an acidic tether across all enemies, dealing 70% ATK as Toxic damage, reducing SPD by 10% for 2 turns, and applying 1 Corrosion Stack to each target hit.",
         "type": "active",
@@ -2102,7 +2102,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill3.webp",
         "title": "Skill 3: Last Thread",
         "description": "Tekushiki lashes one enemy for 150% ATK as Toxic damage. If the target has Corrosion Stacks, this skill consumes them and applies Poison for 2 turns, dealing 15% ATK as Toxic damage at the start of its turns and reducing DEF by 10%. If the passive already consumed the stacks and applied Poison, this skill instead refreshes Poison and its duration.",
         "type": "active",
@@ -2114,7 +2114,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/tekushiki_ultimate.webp",
         "title": "Ultimate: Ruin's Embrace",
         "description": "Tekushiki unleashes the Tether of Ruin against all enemies for 120% ATK as Toxic damage, applying 1 Corrosion Stack and reducing SPD by 20% for 2 turns. Enemies already Poisoned are Bound for 1 turn.",
         "type": "active",
@@ -2170,7 +2170,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/lexer_passive.webp",
-        "title": "Command Architecture",
+        "title": "Passive: Command Architecture",
         "description": "Allies attacking a Data-Uplinked enemy gain +15% damage against that target. Lexer can maintain Data Uplink on up to 2 enemies. When an uplinked enemy is defeated, Lexer gains SPD +10 for 2 turns. Uplinks do not stack; applying a new one beyond the limit replaces the oldest. Each ally attack that hits an Uplinked enemy also triggers one EM Arc, dealing 25% Mpow as Electromagnetic damage to that target. The Arc can trigger once per ally attack.",
         "type": "passive",
         "effects": [
@@ -2179,7 +2179,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill1.webp",
         "title": "Skill 1: Tactical Relay",
         "description": "Lexer uplinks one enemy for 3 turns, increasing incoming damage by 15%, and deals 55% Mpow as Electromagnetic damage. If two enemies are already Uplinked, this skill costs 10 MP less and refreshes both uplinks.",
         "type": "active",
@@ -2191,7 +2191,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill2.webp",
         "title": "Skill 2: Adaptive Command",
         "description": "Lexer issues one directive to all allies: ATK +15%, DEF +15%, or SPD +10 for 2 turns. If every active ally already has the selected buff, he instead applies Data Uplink to one enemy.",
         "type": "active",
@@ -2203,7 +2203,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill3.webp",
         "title": "Skill 3: Master Sequence",
         "description": "Lexer reveals hidden or cloaked enemies and applies Data Uplink to up to 2 enemies. All allies gain ATK +10% for 2 turns and their next attack against an Uplinked target deals 25% bonus damage; this empowerment expires at the end of each ally’s next turn.",
         "type": "active",
@@ -2216,7 +2216,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/lexer_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/lexer_ultimate.webp",
         "title": "Ultimate: Orchestrator's Decree",
         "description": "Lexer issues a battlefield command: all Data-Uplinked enemies lose 20% DEF and RES for 3 turns, and allies gain +20% CritRate against Uplinked targets for 3 turns. Lexer deals 180% ATK as Electromagnetic damage to each Uplinked enemy. If every living enemy is Uplinked, the cooldown is reduced by 1 turn.",
         "type": "active",
@@ -2273,7 +2273,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_passive.webp",
-        "title": "Bulwark Plating",
+        "title": "Passive: Bulwark Plating",
         "description": "When GDB-V1 is targeted by a single-target attack, he gains DEF +25% against that instance; area attacks ignore this bonus. He is immune to action-delay effects. When he defeats an enemy, he gains ATK +10% for 2 turns (maximum 2 stacks).",
         "type": "passive",
         "effects": [
@@ -2281,7 +2281,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill1.webp",
         "title": "Skill 1: Siege Plating",
         "description": "GDB-V1 enters a fortified stance for 2 turns, gaining DEF +30%, RES +15%, and 20% damage reduction. While active, being hit by an area attack reduces the stance duration by 1 turn. Recasting replaces the stance.",
         "type": "active",
@@ -2292,7 +2292,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill2.webp",
         "title": "Skill 2: Breach Pulse",
         "description": "GDB-V1 emits an EMP Pulse, dealing 90% ATK as Electromagnetic damage to one enemy and 45% ATK to one additional enemy. Each hit applies System Lock for 1 turn (Stun and Silence). System Lock lasts 1 turn per hit.",
         "type": "active",
@@ -2304,7 +2304,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill3.webp",
         "title": "Skill 3: Foundry Protocol",
         "description": "GDB-V1 designates one enemy for a bombardment sequence: three strikes resolve at the end of his next 3 turns, each dealing 40% ATK as Electromagnetic damage. The sequence is telegraphed and can be interrupted if the target leaves the active formation or becomes untargetable. GDB-V1 cannot recast while it is pending. If all 3 strikes hit the same target, apply System Lock for 1 turn.",
         "type": "active",
@@ -2316,7 +2316,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/gdbv1_ultimate.webp",
         "title": "Ultimate: Siege Cataclysm",
         "description": "GDB-V1 locks into a fortified assault stance for 2 turns, gaining DEF +50% and RES +25% but cannot use offensive actions. At the end of each turn, an EMP Pulse deals 100% ATK as Electromagnetic damage to all enemies. Enemies hit by the Pulse and then by an allied attack take 20% bonus damage from that allied attack. After the second pulse, a final barrage deals 200% ATK as Electromagnetic damage to all enemies; GDB-V1 then suffers SPD −10 for 2 turns.",
         "type": "active",
@@ -2373,7 +2373,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/elaine_passive.webp",
-        "title": "Vitality Dart",
+        "title": "Passive: Vitality Dart",
         "description": "When Elaine heals an ally below 50% max HP, that heal is increased by 30%. Whenever Elaine removes a debuff from an ally, she deals 40% Mpow as Cryogenic damage to one enemy (auto-targets the lowest-HP-ratio enemy if the controller does not select one). Triggers once per skill use.",
         "type": "passive",
         "effects": [
@@ -2382,7 +2382,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill1.webp",
         "title": "Skill 1: Stabilizing Field",
         "description": "Deploy a medical field lasting 2 turns with 200 durability. At the start of each active ally's turn, they are healed for 60% Mpow and have one debuff removed. The field is destroyed early if it absorbs damage equal to its durability (damage dealt to fields is distributed from unblocked incoming attacks against allies). Only one Stabilizing Field can exist at a time; redeploying replaces it.",
         "type": "active",
@@ -2394,7 +2394,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill2.webp",
         "title": "Skill 2: Emergency Triage",
         "description": "Cleanse all debuffs from one ally and grant Stabilized: they cannot be knocked below 1 HP by damage until the start of Elaine's next turn. If the target had no debuffs, heal them for 90% Mpow instead. Costs 10 MP less if used on an ally above 70% max HP.",
         "type": "active",
@@ -2407,7 +2407,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill3.webp",
         "title": "Skill 3: Sovereign Lifeline",
         "description": "Channel for 1 turn. At the end of the channel, all active allies are healed for 80% Mpow and gain RES +20% for 2 turns. Any ally below 25% max HP when the channel began is also granted Stabilized for 1 turn. If Elaine is hit by a damaging attack during the channel, it is interrupted: the heal is reduced to 40% Mpow and the RES buff is cancelled.",
         "type": "active",
@@ -2419,7 +2419,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/elaine_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/elaine_ultimate.webp",
         "title": "Ultimate: Vitality Ascendant",
         "description": "Deploy an advanced medical field for 3 turns. At the start of each active ally's turn, they are healed for 50% Mpow and have one debuff removed. While active, all active allies take 15% reduced incoming damage and are immune to Stagger and Bind. After the final tick, Elaine gains +15 SPD for 2 turns. The field ends immediately if Elaine is defeated.",
         "type": "active",
@@ -2473,7 +2473,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/zaine_passive.webp",
-        "title": "Zero-Sight Calibration",
+        "title": "Passive: Zero-Sight Calibration",
         "description": "After Zaine uses a skill, his next attack against that same target deals 20% bonus damage and ignores 15% DEF; this calibration persists until consumed or until Zaine takes damage. Attacks against Marked or Data-Uplinked enemies gain +10 CritRate.",
         "type": "passive",
         "effects": [
@@ -2481,7 +2481,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill1.webp",
         "title": "Skill 1: Breach Marker",
         "description": "Zaine marks one enemy for 2 turns, increasing damage it receives from all sources by 10%. If it is already Marked, he instead fires a 65% ATK Electromagnetic rail shot and refreshes Marked.",
         "type": "active",
@@ -2493,7 +2493,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill2.webp",
         "title": "Skill 2: Remote Breach",
         "description": "Zaine plants a data-guided charge on one enemy. At the start of his next turn, it detonates for 100% ATK as Electromagnetic damage to the target and 50% ATK to one additional enemy, reducing DEF by 15% for 2 turns. If the target is defeated, leaves formation, or becomes untargetable before detonation, the charge fizzles and Zaine recovers 8 MP.",
         "type": "active",
@@ -2505,7 +2505,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill3.webp",
         "title": "Skill 3: Execution Trace",
         "description": "Zaine fires a rail shot for 170% ATK as Electromagnetic damage to one enemy and 60% ATK to one additional enemy; damage decreases by 25% for each further chained target. If the primary target is Marked or Data-Uplinked, this shot ignores 30% of its DEF. When the primary target is Marked, the rail shot also chains to one additional enemy.",
         "type": "active",
@@ -2516,7 +2516,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/zaine_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/zaine_ultimate.webp",
         "title": "Ultimate: Zero-Sight Verdict",
         "description": "Zaine fires a precision rail shot at one enemy for 260% ATK as Electromagnetic damage with +25% CritRate, ignoring 40% DEF. If the target is below 35% Max HP, damage becomes 340% ATK. If Marked or Data-Uplinked, Zaine recovers 15 MP on hit. This attack cannot miss and ignores Evasion; afterward, his SPD is reduced by 12 for 1 turn.",
         "type": "active",
@@ -2575,7 +2575,7 @@
       },
       "passiveSkill": {
         "icon": "assets/images/character-presets/skill-icons/fod/pulse7_passive.webp",
-        "title": "Residual Circuit",
+        "title": "Passive: Residual Circuit",
         "description": "Whenever PULSE-7 uses a skill, she generates 1 Charge, up to 3 Charges. Charges last 3 turns. At 3 Charges, her next damaging skill consumes all Charges and triggers Feedback, dealing 45% Mpow as Energy damage to all enemies and restoring 6 MP to all allies.",
         "type": "passive",
         "effects": [
@@ -2585,7 +2585,7 @@
         ]
       },
       "skill1": {
-        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill_1.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill1.webp",
         "title": "Skill 1: Arc Relay",
         "description": "Fire a concentrated energy bolt at one enemy, dealing 120% Mpow as Energy damage. If the target is affected by Feedback, this attack deals an additional 20% Mpow as Energy damage.",
         "type": "active",
@@ -2596,7 +2596,7 @@
         ]
       },
       "skill2": {
-        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill_2.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill2.webp",
         "title": "Skill 2: Shared Circuit",
         "description": "Connect all allies to PULSE-7's energy network, granting 10% SPD and 15% Energy damage for 2 turns.",
         "type": "active",
@@ -2607,7 +2607,7 @@
         ]
       },
       "skill3": {
-        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill_3.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill3.webp",
         "title": "Skill 3: Emergency Reboot",
         "description": "Redistribute energy to restore HP to all allies by 18% of PULSE-7's Mpow. Removes 1 debuff from each ally and grants 10% RES for 2 turns.",
         "type": "active",
@@ -2619,7 +2619,7 @@
         ]
       },
       "ultimate": {
-        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_skill_4.webp",
+        "icon": "assets/images/character-presets/skill-icons/fod/pulse7_ultimate.webp",
         "title": "Ultimate: ZERO-DAY — Overload Symphony",
         "description": "Synchronize with the battlefield's energy signatures and unleash a massive discharge, dealing 200% Mpow as Energy damage to all enemies. Restores HP to all allies by 25% of PULSE-7's Mpow and grants 20% SPD for 2 turns. Consumes all existing Charges, increasing the Ultimate's damage by 15% per Charge consumed.",
         "type": "active",
@@ -2631,7 +2631,7 @@
           "BUFF"
         ]
       },
-      "backstory": "PULSE-7 was originally developed by G.A.T. as an autonomous infrastructure-monitoring unit designed to diagnose unstable energy networks, assist engineers, and coordinate emergency responses in hazardous environments. Its adaptive processing architecture was intended to improve efficiency and decision-making, but over time, the unit began exhibiting behavior beyond its original directives. It started preserving records marked unnecessary, delaying shutdowns to assist stranded personnel, and asking questions unrelated to its assignments. G.A.T. classified the behavior as emergent cognitive deviation. PULSE-7 simply refers to it as learning. Despite its unconventional behavior, it remains a reliable field-support unit, prioritizing the safety of personnel and the preservation of operational data. Its curiosity, polite demeanor, and occasional unintended sarcasm have made it an unusual but welcome presence within G.A.T."
+      "backstory": "PULSE-7 was originally developed by G.A.T. as an autonomous infrastructure-monitoring unit designed to diagnose unstable energy networks, assist engineers, and coordinate emergency responses in hazardous environments.\n\nIts adaptive processing architecture was intended to improve efficiency and decision-making, but over time, the unit began exhibiting behavior beyond its original directives.\n\nIt started preserving records marked unnecessary, delaying shutdowns to assist stranded personnel, and asking questions unrelated to its assignments. G.A.T. classified the behavior as emergent cognitive deviation.\n\nPULSE-7 simply refers to it as learning. Despite its unconventional behavior, it remains a reliable field-support unit, prioritizing the safety of personnel and the preservation of operational data.\n\nIts curiosity, polite demeanor, and occasional unintended sarcasm have made it an unusual but welcome presence within G.A.T."
     }
   },
   "statDescriptions": {

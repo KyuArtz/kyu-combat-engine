@@ -87,6 +87,24 @@ function createRuntime(context) {
     passiveRegistry.dispatch(actor, "evade", { attacker });
   }
 
+  function onControlSkip(unit) {
+    if (!unit) return;
+    for (const actor of state.actors) {
+      if (actor.alive && actor.side !== unit.side) {
+        passiveRegistry.dispatch(actor, "enemyLostTurn", { unit });
+      }
+    }
+  }
+
+  function onMissedAttack(attacker, target) {
+    if (!attacker) return;
+    for (const actor of state.actors) {
+      if (actor.alive && actor.side !== attacker.side) {
+        passiveRegistry.dispatch(actor, "attackMissed", { attacker, target });
+      }
+    }
+  }
+
   function onEnemySkillTargeted(attacker, target) {
     if (!target || !attacker || target.side === attacker.side) return;
     target.targetedByEnemySinceLastTurn = true;
@@ -155,7 +173,7 @@ function createRuntime(context) {
     }
   }
 
-  return { onBattleStart, onTurnStart, onTurnEnd, onDamageTaken, onDamageDealt, onEvade, onEnemySkillTargeted, onRoundStart, onUnitDefeated, summonTurn, summonDestroyed, passiveRegistry, summonRegistry };
+  return { onBattleStart, onTurnStart, onTurnEnd, onDamageTaken, onDamageDealt, onEvade, onControlSkip, onMissedAttack, onEnemySkillTargeted, onRoundStart, onUnitDefeated, summonTurn, summonDestroyed, passiveRegistry, summonRegistry };
 }
 
 module.exports = { createRuntime };

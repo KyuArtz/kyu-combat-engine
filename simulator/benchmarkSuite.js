@@ -49,7 +49,7 @@ function metricsFromBatch(batch) {
 
 async function runBenchmarkSuite(profile, {
   suiteId = 'combat-lab-benchmark-1', suiteName = 'Default benchmark suite',
-  battles = 100, startSeed = 50000, maxTurns = 180, policy = 'basic',
+  battles = 100, startSeed = 50000, maxTurns = 300, policy = 'basic',
   scenarios = null,
 } = {}) {
   if (!profile || typeof profile.createBattle !== 'function' || !Array.isArray(profile.characterIds)) throw new TypeError('A valid content profile is required.');

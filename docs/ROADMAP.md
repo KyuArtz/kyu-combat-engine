@@ -2,7 +2,7 @@
 
 - [x] Overhaul Combat Lab browser UI with persistent analysis tabs, responsive combat cards, summon tiers, reserve/incapacitated presentation, fullscreen command dock and modular rendering (0.1.12).
 - [x] Add LOTC and FOD content profiles with actor factories and validated skill kits for 34 playable characters
-- [x] Add profile-authored enemies, enemy skills, AI policies and encounters; LOTC and FOD have isolated two-wave starter encounters with reinforcements.
+- [x] Add profile-authored enemies, enemy skills, AI policies and encounters; LOTC and FOD have isolated three-wave default combat trials (3v5, 3v4, 3v3) with role-balanced enemy rosters.
 - [x] Expand profile encounter rosters and calibrate difficulty using seeded profile benchmarks (0.1.11: optional three-wave veteran encounters `lotc_ashen_siege` and `fod_relay_breach`, calibrated with `npm run benchmark:encounters`).
 - [x] Add wave-aware encounter analytics, per-enemy AI diagnostics, difficulty consistency distributions and advanced benchmark comparisons (0.1.11 working increment).
 - [x] Implement and audit executable LOTC/FOD passive handlers with regression coverage

@@ -493,10 +493,6 @@
     padding: 0 12px;
   }
 
-
-
-
-
   .hero {
     padding: 22px 0 15px;
   }
@@ -636,6 +632,7 @@
   font-size: 7px;
   line-height: 1.25;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 
@@ -1120,9 +1117,10 @@
   position: sticky;
   top: -18px;
   z-index: 3;
-  padding: 4px 0 12px;
+  padding: 4px 10px 12px;
   background: #182333f2;
   border-bottom: 1px solid #3a4a60;
+  border-radius: 0 0 14px 14px;
 }
 
 .lineup-modal-head h2 {
@@ -1290,4 +1288,3 @@
   border-color: #b4edff;
   box-shadow: inset 0 0 22px #5ac8ff66, 0 0 16px #5ac8ff99;
 }
-
