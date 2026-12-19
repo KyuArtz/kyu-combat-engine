@@ -3,7 +3,7 @@
 // Shared stat-block opponents used when a profile has no encounter content yet.
 // Profiles and the browser lab use this as their default `opponentFactory`, so
 // headless batches, benchmarks and the web UI all fight the same dummies.
-const { makeActor } = require("../characters/actorFactory");
+const { makeActor } = require("../domain/actors/actorFactory");
 
 const TRAINING_UNITS = [
   { suffix: "alpha", label: "Alpha", stats: { HP: 2600, MP: 0, ATK: 105, MPow: 45, DEF: 85, RES: 80, SPD: 70, CritRate: 5, Evasion: 0 } },

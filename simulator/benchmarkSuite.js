@@ -49,7 +49,7 @@ function metricsFromBatch(batch) {
 
 async function runBenchmarkSuite(profile, {
   suiteId = 'combat-lab-benchmark-1', suiteName = 'Default benchmark suite',
-  battles = 100, startSeed = 50000, maxTurns = 180, policy = 'basic',
+  battles = 100, startSeed = 50000, maxTurns = 300, policy = 'basic',
   scenarios = null,
 } = {}) {
   if (!profile || typeof profile.createBattle !== 'function' || !Array.isArray(profile.characterIds)) throw new TypeError('A valid content profile is required.');
@@ -69,7 +69,7 @@ async function runBenchmarkSuite(profile, {
     const batch = await runProfileBatch(profile, { battles, startSeed, maxTurns, policy, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3), encounterId: scenario.encounterId ?? null });
     records.push({ scenario: { id: scenario.id, name: scenario.name || scenario.id, partyIds: scenario.partyIds || profile.characterIds.slice(0, 3), ...(scenario.encounterId ? { encounterId: scenario.encounterId } : {}) }, config: batch.config, metrics: metricsFromBatch(batch), failures: batch.failures });
   }
-  return { schemaVersion: suiteId, labVersion: '0.1.11', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
+  return { schemaVersion: suiteId, labVersion: '0.1.12', kind: 'combat-lab-benchmark', generatedAt, suite: { id: suiteId, name: suiteName }, profile: { id: profile.id, name: profile.name }, runConfig: { battles, startSeed, maxTurns, policy }, scenarios: records };
 }
 
 function compareBenchmarkSuites(baseline, candidate, thresholds = {}) {

@@ -7,9 +7,14 @@ const { formatMessage } = require("./skillMessages");
 const { validateSkillData } = require("./skillDataValidation");
 
 function createSkillInterpreter(context) {
-  const { pay, ready, say, state } = context;
+  const { pay, ready, say, state, random, applyDamage } = context;
   const effectRegistry = context.effectRegistry || createDefaultEffectRegistry(context, context.effectHandlers || {});
   const lifecycle = createSkillLifecycle(context);
+
+  function matchesOverride(actor, override) {
+    const condition = override.when;
+    return condition && actor.passiveFlags?.[condition.flag] === condition.equals;
+  }
 
   function runSkill(data, skill, actor, { mode, target } = {}) {
     const variant = skill.targeting === "mode" ? skill.modes.find((candidate) => candidate.id === mode) : skill;
@@ -33,8 +38,16 @@ function createSkillInterpreter(context) {
       }
     }
     const costDiscount = Math.max(0, Number(actor.passiveFlags?.nextSkillDiscount) || 0);
-    const effectiveCost = Math.max(0, skill.cost - costDiscount);
-    if (!ready(actor, skill.key, effectiveCost)) {
+    const costOverride = (skill.costOverrides || []).find((override) => matchesOverride(actor, override));
+    const cooldownOverride = (skill.cooldownOverrides || []).find((override) => matchesOverride(actor, override));
+    const effectiveCost = costOverride?.currentMpPercent !== undefined
+      ? Math.floor(actor.mp * costOverride.currentMpPercent / 100)
+      : costOverride?.cost !== undefined
+        ? costOverride.cost
+        : Math.max(0, skill.cost - costDiscount);
+    if (!ready(actor, skill.key, effectiveCost, {
+      ignoreCooldown: Boolean(cooldownOverride?.ignoreCurrentCooldown),
+    })) {
       say(skill.unavailableMessage || `${skill.name} is unavailable (MP/cooldown).`);
       return false;
     }
@@ -52,17 +65,34 @@ function createSkillInterpreter(context) {
       pay(actor, effectiveCost);
       if (costDiscount > 0) actor.passiveFlags.nextSkillDiscount = 0;
       actor.cooldowns ||= {};
-      actor.cooldowns[skill.key] = skill.cooldown;
-      if (skill.cooldown > 0) {
+      const cooldown = cooldownOverride?.turns ?? skill.cooldown;
+      actor.cooldowns[skill.key] = cooldown;
+      if (cooldown > 0) {
         actor.cooldownFresh ||= {};
         actor.cooldownFresh[skill.key] = true;
       }
       const run = { data, skill, actor, target, mode, targeting, results: {}, after: [] };
       lifecycle.passiveRegistry?.dispatch(actor, "skillStarted", { skill, target, mode, run });
+      const chaosStatusEntry = Object.entries(actor.statuses || {}).find(([, status]) =>
+        Number(status.skillFailChance) > 0);
+      let skillFailed = false;
+      if (chaosStatusEntry) {
+        const [statusId, chaosStatus] = chaosStatusEntry;
+        delete actor.statuses[statusId];
+        if (random() * 100 < chaosStatus.skillFailChance) {
+          const selfDamage = Math.floor(actor.stats.HP * (Number(chaosStatus.selfDamagePercent) || 0) / 100);
+          applyDamage(actor, selfDamage, "Dark", actor, { kind: "direct", actionType: "status" });
+          run.results.skillFailed = true;
+          skillFailed = true;
+          say(`${actor.name}'s ${skill.name} fails under Mischief and damages its user!`);
+        }
+      }
       const messageValues = { actor: actor.name, target: target && target.name };
       if (variant.announce) say(formatMessage(variant.announce, messageValues));
-      for (const effect of variant.effects) effectRegistry.dispatch(effect, run);
-      if (variant.message) say(formatMessage(variant.message, { ...messageValues, ...run.results }));
+      if (!skillFailed) {
+        for (const effect of variant.effects) effectRegistry.dispatch(effect, run);
+      }
+      if (variant.message && !skillFailed) say(formatMessage(variant.message, { ...messageValues, ...run.results }));
       for (const line of run.after) say(line);
 
       for (const hook of (data.passive && data.passive.onSkillUsed) || []) {
@@ -99,6 +129,8 @@ function createSkillInterpreter(context) {
       tags: [...(skill.tags || [])], targeting: skill.targeting,
       ...(skill.category ? { category: skill.category } : {}),
       ...(skill.description ? { description: skill.description } : {}),
+      ...(skill.costOverrides ? { costOverrides: skill.costOverrides } : {}),
+      ...(skill.cooldownOverrides ? { cooldownOverrides: skill.cooldownOverrides } : {}),
       ...(skill.excludeSelf ? { excludeSelf: true } : {}),
       ...(skill.targetFaction ? { targetFaction: skill.targetFaction } : {}),
       ...(skill.targeting === "mode" ? {

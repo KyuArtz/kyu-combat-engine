@@ -22,7 +22,7 @@ function validateEncounterId(profile, encounterId) {
   return encounterId;
 }
 
-async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = 180, policy = "random", partyIds = null, encounterId = null } = {}) {
+async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = 300, policy = "random", partyIds = null, encounterId = null } = {}) {
   if (!profile || typeof profile.createBattle !== "function" || !Array.isArray(profile.characterIds)) throw new TypeError("A valid content profile is required.");
   if (!Number.isInteger(battles) || battles < 1 || battles > 250) throw new RangeError("battles must be an integer between 1 and 250.");
   if (!Number.isInteger(startSeed)) throw new TypeError("startSeed must be an integer.");

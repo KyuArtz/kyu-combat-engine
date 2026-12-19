@@ -1,6 +1,6 @@
 "use strict";
 
-const { makeActor } = require("../../characters/actorFactory");
+const { makeActor } = require("../../domain/actors/actorFactory");
 const { createSkillInterpreter } = require("../../core/skillInterpreter");
 const { createBattle } = require("../../core/battle");
 const { createHeadlessUI } = require("../../core/headlessUI");
@@ -55,6 +55,9 @@ function listCharacters() {
       role: character.role || (entry.roles || []).join(" / "),
       codename: character.codename || entry.subtitle,
       stats: character.stats || {},
+      passive: character.passiveSkill?.title || "",
+      passiveDescription: character.passiveSkill?.description || "",
+      signatureAbility: character.skill3?.title || character.ultimate?.title || "",
       portrait: null,
       profile: null,
       subtitle: entry.subtitle || null,
@@ -86,7 +89,7 @@ function createFodBattle(options = {}) {
     ui: options.ui || createHeadlessUI(), output: options.output || { log() {} },
     partyFactory: options.partyFactory || (() => ids.map((id) => createFodActor(id, "ally"))),
     encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
-    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 2,
+    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 5,
     maxTurns: options.maxTurns ?? 180,
     passiveHandlers: (context) => ({ ...createFodPassiveHandlers(context), ...(typeof options.passiveHandlers === "function" ? options.passiveHandlers(context) : options.passiveHandlers || {}) }),
     content: {

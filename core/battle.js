@@ -1,5 +1,5 @@
 const { createEnemyAI } = require("../ai/enemyAI");
-const { makeActor } = require("../characters/actorFactory");
+const { makeActor } = require("../domain/actors/actorFactory");
 const { createActionResolver } = require("./actionResolver");
 const { createBattleState } = require("./battleState");
 const { createEventBus } = require("./eventBus");
@@ -136,10 +136,12 @@ function createBattle({
     state,
     effectiveStat,
     applyDamage: applyTargetDamage,
+    addStatus: trackedAddStatus,
     say,
     random,
     incomingAttackModifier,
     onEvade: (target, attacker) => passiveHooks.onEvade?.(target, attacker),
+    onMiss: (attacker, target) => passiveHooks.onMissedAttack?.(attacker, target),
     symmetricEvasion,
   });
 
@@ -195,6 +197,7 @@ function createBattle({
     say,
     formation,
     onEnemySkillTargeted: skillSet.onEnemySkillTargeted,
+    onControlSkip: (actor, status) => passiveHooks.onControlSkip?.(actor, status),
     onPassiveDeploy: (actor) => skillSet.onBattleStart([actor]),
     onPassiveUndeploy: (actor) => {
       for (const summon of state.actors.filter((unit) => unit.summon && unit.ownerId === actor.id)) {
@@ -259,7 +262,8 @@ function createBattle({
         : [{ id: "main", name: encounterDefinition.name || "Main Wave", enemies: encounterDefinition.enemies }];
     const encounterId = standaloneMatch ? "factionDuel" : encounter;
     state.encounter = {
-      id: encounterId, waveIndex: 0, enemyDefeatedCount: 0, triggeredReinforcements: [],
+      id: encounterId, waveIndex: 0,
+      waveRosters: waves.map((wave) => (wave.enemies || []).map((entry) => (typeof entry === "string" ? entry : entry.enemy))), enemyDefeatedCount: 0, triggeredReinforcements: [],
       ...(standaloneMatch ? { standalone: true } : {}),
     };
     emitCombatEvent(events, "BattleStarted", { seed: state.rng.seed });

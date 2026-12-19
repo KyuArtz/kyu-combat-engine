@@ -1,6 +1,6 @@
 "use strict";
 
-const { makeActor } = require("../../characters/actorFactory");
+const { makeActor } = require("../../domain/actors/actorFactory");
 const { validateSkillData } = require("../../core/skillDataValidation");
 const { validatePolicy } = require("../../ai/enemyAI");
 

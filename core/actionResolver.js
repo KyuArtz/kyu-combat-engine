@@ -9,14 +9,16 @@ function createActionResolver({
   state,
   effectiveStat,
   applyDamage,
+  addStatus,
   say,
   random = () => nextFloat(state.rng),
   incomingAttackModifier = () => 0,
   onEvade = () => {},
+  onMiss = () => {},
   symmetricEvasion = false,
 }) {
 
-  const calculatePhysical = (attacker, target, power = 1, canCrit = true, critRateBonus = 0) =>
+  const calculatePhysical = (attacker, target, power = 1, canCrit = true, critRateBonus = 0, critDamageBonus = 0) =>
     calculatePhysicalDamage(
       attacker,
       target,
@@ -25,6 +27,7 @@ function createActionResolver({
       canCrit,
       random,
       critRateBonus,
+      critDamageBonus,
     );
 
   const calculateMastery = (
@@ -35,6 +38,8 @@ function createActionResolver({
     canCrit = true,
     scalingStat = "MPow",
     critRateBonus = 0,
+    critDamageBonus = 0,
+    resPenetrationBonus = 0,
   ) =>
     calculateMasteryDamage(
       attacker,
@@ -46,6 +51,8 @@ function createActionResolver({
       random,
       scalingStat,
       critRateBonus,
+      critDamageBonus,
+      resPenetrationBonus,
     );
 
   function accuracyMiss(attacker, target, ignoreAccuracy = false) {
@@ -61,6 +68,7 @@ function createActionResolver({
     const evasion = Math.max(0, Math.min(75, baseEvasion + accuracyPenalty - bonus));
     if (evasion > 0 && random() * 100 < evasion) {
       say(`${attacker.name}'s attack misses ${target.name} (Accuracy bonus applied).`);
+      if (accuracyPenalty > 0) onMiss(attacker, target);
       return true;
     }
     return false;
@@ -71,7 +79,10 @@ function createActionResolver({
     const singleTarget = options.actionType === "basic" || (options.targeting !== undefined && options.targeting !== "none");
     if (singleTarget && target.passive?.singleTargetDefensePercent) target._singleTargetDefenseActive = true;
     let outcome;
-    try { outcome = calculatePhysical(attacker, target, power * (options.damageMultiplier || 1), canCrit, options.critRateBonus || 0); }
+    try { outcome = calculatePhysical(
+      attacker, target, power * (options.damageMultiplier || 1), canCrit,
+      options.critRateBonus || 0, options.critDamageBonus || 0,
+    ); }
     finally { delete target._singleTargetDefenseActive; }
     applyDamage(target, outcome.damage, "Physical", attacker, {
       kind: options.kind || "direct",
@@ -79,6 +90,7 @@ function createActionResolver({
       ...(options.skillKey ? { skillKey: options.skillKey } : {}),
       ...(options.targeting ? { targeting: options.targeting } : {}),
       ...(options.actionId ? { actionId: options.actionId } : {}),
+      crit: Boolean(outcome.crit),
     });
     return outcome;
   }
@@ -96,6 +108,8 @@ function createActionResolver({
       canCrit,
       options.scalingStat || "MPow",
       options.critRateBonus || 0,
+      options.critDamageBonus || 0,
+      options.resPenetrationBonus || 0,
     ); } finally { delete target._singleTargetDefenseActive; }
     applyDamage(target, outcome.damage, type, attacker, {
       kind: options.kind || "direct",
@@ -103,6 +117,7 @@ function createActionResolver({
       ...(options.skillKey ? { skillKey: options.skillKey } : {}),
       ...(options.targeting ? { targeting: options.targeting } : {}),
       ...(options.actionId ? { actionId: options.actionId } : {}),
+      crit: Boolean(outcome.crit),
     });
     say(
       `  ${target.name} takes ${outcome.damage} ${type} damage${outcome.crit ? " (CRIT)" : ""}.`,
@@ -130,6 +145,9 @@ function createActionResolver({
       if (shouldRoll && random() * 100 < dodge) {
         say(`${actor.name} attacks ${target.name}, but ${target.name} evades!`);
         onEvade(target, actor);
+        if (Object.values(actor.statuses || {}).some((status) => Number(status.accuracyPenalty) > 0)) {
+          onMiss(actor, target);
+        }
         return true;
       }
     }
@@ -138,19 +156,36 @@ function createActionResolver({
     const nextAttackBonus = consumeNextAttackDamageModifier(actor);
     const broadsoulStance = actor.statuses?.broadsoul_stance;
     const stanceBonus = Number(broadsoulStance?.physicalDamageBonus) || 0;
-    const calibrated = actor.passiveFlags?.zaineCalibratedTargetId === target.id;
+    const targetedBonus = actor.passive?.targetedDamageBonus;
+    const targeted = targetedBonus &&
+      actor.passiveFlags?.[targetedBonus.targetFlag] === target.id;
+    const actionId = `${actor.id}:${state.round}:basic:${(actor.passiveFlags.basicAttackCounter = (actor.passiveFlags.basicAttackCounter || 0) + 1)}`;
+    const conversion = actor.passive?.basicAttackConversion;
+    const conversionCondition = conversion?.when;
+    if (conversionCondition &&
+      Number(actor.passiveFlags?.[conversionCondition.flag]) >= conversionCondition.atLeast) {
+      if (conversion.consumeFlag) actor.passiveFlags[conversion.consumeFlag] = 0;
+      const convertedHit = hitMastery(actor, target, conversion.element, conversion.power, true, {
+        scalingStat: conversion.scalingStat, actionType: "basic", actionId,
+      });
+      if (!convertedHit.miss && target.alive && conversion.onHitStatus) {
+        addStatus(target, conversion.onHitStatus.id, structuredClone(conversion.onHitStatus.data));
+      }
+      say(`${actor.name} unleashes ${conversion.name}${convertedHit.crit ? " (CRIT)" : ""}.`);
+      return true;
+    }
     const outcome = hitPhysical(actor, target, 1, true, {
-      damageMultiplier: (1 + nextAttackBonus / 100) * (1 + stanceBonus / 100) * (calibrated ? 1.2 : 1),
-      actionType: "basic", actionId: `${actor.id}:${state.round}:basic:${(actor.passiveFlags.basicAttackCounter = (actor.passiveFlags.basicAttackCounter || 0) + 1)}`,
+      damageMultiplier: (1 + nextAttackBonus / 100) * (1 + stanceBonus / 100) *
+        (targeted ? 1 + (Number(targetedBonus.percent) || 0) / 100 : 1),
+      actionType: "basic", actionId,
     });
-    if (calibrated) actor.passiveFlags.zaineCalibratedTargetId = null;
+    if (targeted && targetedBonus.consumeOnBasicAttack) actor.passiveFlags[targetedBonus.targetFlag] = null;
     say(
       `${actor.name} attacks ${target.name} for ${outcome.damage} Physical damage${outcome.crit ? " (CRIT)" : ""}.`,
     );
 
-    if (actor.passiveFlags?.renFireReady && actor.alive && target.alive) {
-      actor.passiveFlags.renFireReady = false;
-      hitMastery(actor, target, "Fire", 0.20, false, { scalingStat: "MPow", actionType: "basic" });
+    if (actor.passiveFlags?.dragonbloodState && actor.alive && target.alive) {
+      hitMastery(actor, target, "Fire", 0.15, false, { scalingStat: "MPow", actionType: "basic", actionId });
     }
 
     const broadsoul = actor.statuses?.broadsoul_stance;
@@ -161,6 +196,7 @@ function createActionResolver({
         hitPhysical(actor, adjacent, 1, true, {
           damageMultiplier: 1 + stanceBonus / 100,
           actionType: "basic",
+          actionId,
         });
       }
     }

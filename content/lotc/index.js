@@ -1,7 +1,7 @@
 
 "use strict";
 
-const { makeActor } = require("../../characters/actorFactory");
+const { makeActor } = require("../../domain/actors/actorFactory");
 const skillData = require("../../characters/skillData");
 const { createSkills: createDefaultSkills } = require("../../characters/skills");
 const enemyContent = require("./enemies");
@@ -119,6 +119,8 @@ function createLotcBattle(options = {}) {
   const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
   return createBattle({
     ...options,
+    maxActive: options.maxActive ?? 3,
+    enemyMaxActive: options.enemyMaxActive ?? 5,
     encounter: selectedEncounter,
     content: {
       encounters: enemyContent.encounters,

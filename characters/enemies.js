@@ -1,4 +1,4 @@
-const { makeActor } = require("./actorFactory");
+const { makeActor } = require("../domain/actors/actorFactory");
 
 const enemyDefinitions = require("../data/enemies");
 const encounters = require("../data/encounters");

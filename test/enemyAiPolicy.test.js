@@ -98,7 +98,7 @@ test("EnemyTargetChosen events explain every enemy target decision", async () =>
     output: { log() {} },
     events,
     seed: 3,
-    maxTurns: 120,
+    maxTurns: 300,
     partyFactory: () => ids.map((id) => profile.createActor(id, "ally")),
     partyOrder: [...ids],
     maxActive: 4,

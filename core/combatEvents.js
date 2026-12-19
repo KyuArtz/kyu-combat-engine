@@ -17,7 +17,7 @@ const EVENT_FIELDS = Object.freeze({
   SkillUsed: ["actorId", "skillKey", "round", "mpBefore", "mpAfter"],
   BasicAttackUsed: ["actorId", "targetId", "round"],
   EnemyTargetChosen: ["actorId", "targetId", "strategy", "candidates"],
-  DamageApplied: ["sourceId", "sourceSide", "kind", "targetId", "requestedAmount", "hpLoss", "absorbedAmount", "damageType"],
+  DamageApplied: ["sourceId", "sourceSide", "kind", "targetId", "requestedAmount", "hpLoss", "absorbedAmount", "damageType", "crit"],
   Healed: ["targetId", "requestedAmount", "healed"],
   ShieldGained: ["targetId", "amount", "turns"],
   ShieldExpired: ["actorId", "count"],

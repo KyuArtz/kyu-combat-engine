@@ -33,6 +33,7 @@ function createTurnRunner({
   say,
   formation,
   onEnemySkillTargeted = () => {},
+  onControlSkip = () => {},
   onPassiveDeploy = () => {},
   onPassiveUndeploy = () => {},
 }) {
@@ -110,6 +111,7 @@ function createTurnRunner({
     const hardControl = Object.values(actor.statuses || {}).find((status) => status.skipTurn === true);
     if (hardControl) {
       say(`${actor.name} is unable to act this turn.`);
+      onControlSkip(actor, hardControl);
       return;
     }
     // Reserves are never attacked, so this is normally a no-op; it keeps the party

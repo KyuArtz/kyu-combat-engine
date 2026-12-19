@@ -34,12 +34,12 @@ function pay(actor, cost) {
   return true;
 }
 
-function ready(actor, skill, cost) {
+function ready(actor, skill, cost, { ignoreCooldown = false } = {}) {
   assertSkillKey(skill);
   assertCost(cost);
   if (!actor?.alive || !Number.isFinite(actor.mp) || actor.mp < 0) return false;
   const cooldown = actor.cooldowns?.[skill] ?? 0;
-  if (!Number.isFinite(cooldown) || cooldown > 0) return false;
+  if (!ignoreCooldown && (!Number.isFinite(cooldown) || cooldown > 0)) return false;
   return actor.mp >= actualCost(actor, cost);
 }
 
