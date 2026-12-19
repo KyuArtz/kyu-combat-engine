@@ -24,6 +24,8 @@
 - Added targeted GUI regression coverage for tab persistence, summon/reserve/incapacitated presentation, fullscreen layout, combat feedback events and module serving.
 - Rebuilt the default LOTC and FOD encounters as role-balanced three-wave combat trials (3v5, 3v4 and 3v3), with per-wave stat/MP tuning and an empowered elite duelist as the final-wave boss. Each enemy retains one active skill, a passive and its profile-specific AI policy.
 - Tuned FOD repair behavior and encounter durability to avoid excessive sustain while keeping the healer/support role represented in the opening wave. Raised default batch and benchmark turn limits to 300 actor turns for the longer multi-wave default encounters.
+- Restructured project documentation: the README is now a short entry point, with dedicated User Guide, API Reference, Content Authoring and Development guides. Reworked the architecture map and roadmap to define staged Domain, Combat Core, Content, Adapters and Tooling boundaries.
+- Added automated dependency-boundary regression checks to prevent combat core and content definitions from acquiring new adapter/tooling dependencies; the legacy LOTC launcher remains an explicitly tracked migration exception.
 
 ### Breaking changes
 
