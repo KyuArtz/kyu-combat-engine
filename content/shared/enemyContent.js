@@ -1,17 +1,17 @@
 "use strict";
 
-const { makeActor } = require("../../domain/actors/actorFactory");
-const { validateSkillData } = require("../../core/skillDataValidation");
-const { validatePolicy } = require("../../ai/enemyAI");
+const { makeActor } = require("../../domain/actors/actorFactory.js");
+const { ENEMY_STAT_KEY_SET: ENEMY_STAT_KEYS } = require("../../domain/stats/statDefinitions.js");
+const { validateSkillData } = require("../../combat-core/core/skillDataValidation.js");
+const { validatePolicy } = require("../../combat-core/ai/enemyAI.js");
 
-const ENEMY_STAT_KEYS = new Set(["HP", "MP", "ATK", "MPow", "DEF", "RES", "SPD", "CritRate", "Evasion"]);
 const REQUIRED_ENEMY_STATS = ["HP", "MP", "ATK", "MPow", "DEF", "RES", "SPD"];
 
 function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPolicies }) {
   const enemyDefinitions = Object.freeze({ ...enemies });
   const encounterDefinitions = Object.freeze({ ...encounters });
   const skillDefinitions = Object.freeze({ ...enemySkills });
-  const policies = Object.freeze({ basicOnly: require("../../data/enemyAI/basicOnly"), ...enemyPolicies });
+  const policies = Object.freeze({ basicOnly: require("../../data/enemyAI/basicOnly.js"), ...enemyPolicies });
 
   function createEnemyFromDefinition(definition, { stats: statOverrides = {}, actorId } = {}) {
     if (!definition || !definition.id || !definition.name || !definition.stats) {

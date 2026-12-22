@@ -1,8 +1,8 @@
-const { createBattle } = require("./core/battle");
-const { createTerminalUI } = require("./ui/terminal");
-const { PLAYABLE_FACTIONS } = require("./characters/roster");
-const legacyReadiness = require("./systems/combatReadiness");
-const thresholdReadiness = require("./systems/thresholdCombatReadiness");
+const { createBattle } = require("./combat-core/core/battle.js");
+const { createTerminalUI } = require("./adapters/terminal/terminal.js");
+const { PLAYABLE_FACTIONS } = require("./characters/roster.js");
+const legacyReadiness = require("./combat-core/systems/combatReadiness.js");
+const thresholdReadiness = require("./combat-core/systems/thresholdCombatReadiness.js");
 
 function getReadinessScheduler(name = process.env.KYU_SCHEDULER || "threshold") {
   if (name === "legacy") return legacyReadiness;
@@ -53,9 +53,9 @@ module.exports = {
   getReadinessScheduler,
   getOpeningInitiative,
   main,
-  ...require("./simulator/stressTest"),
-  ...require("./simulator/balanceAnalytics"),
-  ...require("./simulator/compositionAnalysis"),
-  ...require("./simulator/roleCoverage"),
-  ...require("./simulator/statisticalAnalysis"),
+  ...require("./tooling/simulator/stressTest.js"),
+  ...require("./tooling/simulator/balanceAnalytics.js"),
+  ...require("./tooling/simulator/compositionAnalysis.js"),
+  ...require("./tooling/simulator/roleCoverage.js"),
+  ...require("./tooling/simulator/statisticalAnalysis.js"),
 };

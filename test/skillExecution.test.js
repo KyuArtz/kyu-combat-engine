@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { makeActor } = require('../characters/actorFactory');
+const { makeActor } = require('../characters/actorFactory.js');
 const { createSkillInterpreter } = require('../core/skillInterpreter');
 const { pay, ready } = require('../systems/cooldowns');
 

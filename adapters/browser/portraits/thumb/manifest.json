@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "width": 400,
+    "quality": 82
+  },
+  "files": {
+    "arzhelune.webp": {
+      "sha256": "ba39d8819bdfd7366108bc71ff470a8d6adc4ae72cd46a6aaeffab15c083c1d3"
+    },
+    "blessica.webp": {
+      "sha256": "e958b108e82c0ebd9ebd75bebe33ee2f249c073485f979e88fbc81f07439c22c"
+    },
+    "clarke.webp": {
+      "sha256": "a978f975d13ba87b86fedc2169f5a9b55dbedc3c9fb0217a1b9e09df0a1d9439"
+    },
+    "elishia.webp": {
+      "sha256": "a0d94b13981019c13f9e87bf4b72a12e396aa7829b90759ad31c638164d74583"
+    },
+    "evalete.webp": {
+      "sha256": "87db2f0998a05fdfab0dad5b54c4cf437267ccdccd029c565c920db14f39a88c"
+    },
+    "evany.webp": {
+      "sha256": "cd04d489458f629c5c50b099acdb1e8fd4660c775cd039a36d48593babb8f6bd"
+    },
+    "feya.webp": {
+      "sha256": "771a8606d3aa5e1e019519b7a1608d1e0ba9eb4e9ee4732d27e5cb0266929a68"
+    },
+    "floribeth.webp": {
+      "sha256": "f63220a646acd0cf793b360155cd97c88df180a3cb469b13f7daee428752cb1d"
+    },
+    "hexxana.webp": {
+      "sha256": "e825eac56eb99d28273aa9bcf2028e65879132fd29f495e13c417ecbe5490520"
+    },
+    "jazen.webp": {
+      "sha256": "c469e7ab8b535e0b2a3e848fa37ab947326956fdc248a2c6a911574af9a6439c"
+    },
+    "liezli.webp": {
+      "sha256": "0196585bb61f9d35d2d4f8f1cd4bacfbdad985a4fe0906920ca686bcefcf51fb"
+    },
+    "liliana.webp": {
+      "sha256": "16e0b985bc6791bbb7ca11e1f478034b07bd971747a60f34c7ac23447fae1ab4"
+    },
+    "lucaz.webp": {
+      "sha256": "ae9701347be79ab315b9ab2e276ae2eb204fc174593138c01f4eac1ecef98800"
+    },
+    "lunara.webp": {
+      "sha256": "c3bd1fa641a59cbe23b0c91a0471ecc00b5ee198e7832236bcbeb1a736f6033a"
+    },
+    "mirazhel.webp": {
+      "sha256": "9e60c2aa8c79a2c3ef839e98c7e904e59bbeb3239548216be870dbfe1ed48eba"
+    },
+    "molag.webp": {
+      "sha256": "e457fda8ea06d971179f8bab8c4e47a6ff6e2eeabc65ece2124426d196f0a222"
+    },
+    "ps.webp": {
+      "sha256": "d0f3015484417412d702caaa2f7ea389be8fd800a1e5835794dd13567187abfc"
+    },
+    "rayza.webp": {
+      "sha256": "ac608f9d0c609adfa108e09513a4d923686b93fb1df63164f920e1590bdd9312"
+    },
+    "ren.webp": {
+      "sha256": "a4e1768fec8dabbb7cc0ecf9dc7bbb3e04728c7e59b53c3f828948f5fa2b2698"
+    },
+    "shelain.webp": {
+      "sha256": "3df7cb77126870b71983a6433cfc73d67d11082d8a7036a887da1271b0aadbb7"
+    },
+    "silhouette.webp": {
+      "sha256": "b97a5f8aaa5b935d52f4bf42ac8b2590de8a99e6eed766c20fa0813b1babebb0"
+    },
+    "zackry.webp": {
+      "sha256": "c9d1424e9e200a22684a06ec4edb910af148640723848f1ee4899d6be59edde3"
+    },
+    "zenki.webp": {
+      "sha256": "25e36c0efa235affa45b12596575a54ba62fbefe00cd17e0440a9f7125e11ff7"
+    },
+    "zenyxia.webp": {
+      "sha256": "18591461e58b184c016f00a7680981399708474eacf7956d5f0a869fb25ef315"
+    },
+    "zion.webp": {
+      "sha256": "0b3aea212467e46a48af1c5f9a2e7b990c41c36eaa49e2d97e48df7878429919"
+    }
+  }
+}

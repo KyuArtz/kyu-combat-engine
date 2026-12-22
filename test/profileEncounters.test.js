@@ -2,12 +2,12 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadProfile } = require("../content/profiles");
+const { loadProfile } = require("../content/profiles/index.js");
 const { createHeadlessUI } = require("../core/headlessUI");
 const { createEventBus } = require("../core/eventBus");
 const { createBasicAttackController } = require("../core/controllers");
-const globalEnemies = require("../data/enemies");
-const globalEncounters = require("../data/encounters");
+const globalEnemies = require("../data/enemies/index.js");
+const globalEncounters = require("../data/encounters/index.js");
 
 const DEFAULT_ENCOUNTERS = [
   ["lotc", "lotc_ashen_border"],
@@ -109,7 +109,7 @@ for (const [profileId, encounterId] of DEFAULT_ENCOUNTERS) {
 
 test("profile encounter remains overridable by an explicit opponentFactory", async () => {
   const profile = loadProfile("fod");
-  const { createTrainingOpponents } = require("../data/trainingOpponents");
+  const { createTrainingOpponents } = require("../data/trainingOpponents.js");
   const battle = profile.createBattle({
     ui: createHeadlessUI(), output: { log() {} }, seed: 5,
     partyFactory: () => [profile.createActor(profile.characterIds[0], "ally")],

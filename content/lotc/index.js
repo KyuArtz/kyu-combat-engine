@@ -1,17 +1,11 @@
 
 "use strict";
 
-const { makeActor } = require("../../domain/actors/actorFactory");
-const skillData = require("../../characters/skillData");
-const { createSkills: createDefaultSkills } = require("../../characters/skills");
-const enemyContent = require("./enemies");
-const { registerFaction } = require("../../characters/roster");
-const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets");
-const {
-  createSharedEffectHandlers,
-  createSharedPassiveHandlers,
-  createSharedSummonHandlers,
-} = require("../shared/runtime");
+const { makeActor } = require("../../domain/actors/actorFactory.js");
+const skillData = require("../../characters/skillData/index.js");
+const enemyContent = require("./enemies/index.js");
+const { registerFaction } = require("../../characters/roster.js");
+const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets.js");
 
 const skillSets = buildLotcSkillSets();
 const skillSetById = new Map(skillSets.map((entry) => [entry.id, entry]));
@@ -86,7 +80,7 @@ function createLotcActor(id, side = "ally") {
 }
 
 function registerLotcRoster() {
-  const { PLAYABLE_FACTIONS } = require("../../characters/roster");
+  const { PLAYABLE_FACTIONS } = require("../../characters/roster.js");
   const groups = new Map();
   for (const { id, character } of skillSets) {
     const faction = factionId(character.faction);
@@ -104,39 +98,8 @@ function registerLotcRoster() {
   return skillSets.map(({ id }) => id);
 }
 
-function mergeFactory(baseFactory, extra) {
-  if (!extra) return baseFactory;
-  return (context) => ({
-    ...baseFactory(context),
-    ...(typeof extra === "function" ? extra(context) : extra),
-  });
-}
-
 function createLotcBattle(options = {}) {
-  registerLotcRoster();
-  const { createBattle } = require("../../core/battle");
-  const hasExplicitOpponentFactory = options.opponentFactory != null;
-  const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
-  return createBattle({
-    ...options,
-    maxActive: options.maxActive ?? 3,
-    enemyMaxActive: options.enemyMaxActive ?? 5,
-    encounter: selectedEncounter,
-    content: {
-      encounters: enemyContent.encounters,
-      validateEncounterData: enemyContent.validateEncounterData,
-      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
-      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
-      enemyPolicies: enemyContent.enemyPolicies,
-      createSkills: (context) => ({
-        ...createDefaultSkills(context, { enemySkillData: enemyContent.enemySkills }),
-      }),
-      ...(options.content || {}),
-    },
-    effectHandlers: mergeFactory(createSharedEffectHandlers, options.effectHandlers),
-    passiveHandlers: mergeFactory(createSharedPassiveHandlers, options.passiveHandlers),
-    summonHandlers: mergeFactory(createSharedSummonHandlers, options.summonHandlers),
-  });
+  return require("../../application/profiles/lotc.js").createLotcBattle(options);
 }
 
 module.exports = {

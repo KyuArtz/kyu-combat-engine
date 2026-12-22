@@ -6,12 +6,20 @@
 - [x] Restructure user-facing and contributor documentation around project workflows.
 - [x] Add automated dependency-boundary checks before moving modules.
 - [x] Extract actor construction and faction-affinity validation/resolution into `domain/`, preserving compatibility paths.
-- [ ] Extract and centralize canonical stat definitions and damage-identity metadata into `domain/`.
-- [ ] Consolidate combat orchestration and mechanics under a dedicated Combat Core boundary.
-- [ ] Split shared content runtime into mechanic-focused shared handlers and profile-specific behavior.
-- [ ] Move profile assembly to an application composition root; keep content independent of UI adapters.
-- [ ] Move terminal and browser implementations under `adapters/`.
-- [ ] Move simulator, replay, benchmark, validation and asset tooling under `tooling/`.
+- [x] Extract and centralize canonical stat definitions and damage-identity metadata into `domain/`.
+- [x] Consolidate canonical battle orchestration, reusable mechanics and AI under `combat-core/`; preserve `core/`, `systems/` and `ai/` compatibility facades.
+- [x] Split the mixed shared runtime into effect, passive and summon handler modules, retaining a compatibility facade.
+- [x] Move LOTC passive implementations into the LOTC profile; keep the previous shared import path as a compatibility facade.
+- [x] Extract actor-ID-specific targeting, damage, healing, regeneration and elemental-cycle rules from shared handlers into LOTC-owned effect-rule registrations.
+- [x] Move LOTC actor-specific effect behavior into profile-owned registrations and isolate generic shared execution.
+- [x] Move LOTC summon activation handlers into profile-owned registrations and isolate generic summon lifecycle timing under `systems/summons/`.
+- [x] Introduce injected RNG and event ports at the battle composition root, retaining the legacy `events` option.
+- [x] Define and validate the battle content port; preserve the legacy `content` option.
+- [x] Define the presentation port for prompts, logs and status display; preserve the legacy `ui` option while accepting `presentationPort`.
+- [x] Add an application composition root used by browser and simulation entry points to invoke profile battle factories. Profile-specific factory assembly now lives under `application/profiles/`; content modules retain compatibility aliases.
+- [x] Move terminal and browser implementations under `adapters/` (legacy `ui/` paths retained for compatibility).
+- [x] Move simulator, replay, benchmark, validation and asset tooling under `tooling/` (legacy launchers and npm command strings retained).
+- [x] Move shared event vocabulary and message formatting into runtime primitives so systems and AI no longer depend on core compatibility paths.
 - [ ] Define a small supported public API and deprecation policy for legacy import paths.
 
 ## Engine and content
@@ -34,4 +42,4 @@
 
 - Keep the project in JavaScript; no TypeScript migration is planned.
 - Tactical Mark and Retaliation were removed from the old roster only. Do not interpret that as a request to delete their engine mechanics globally.
-- Keep version `0.1.12` until a version increment is explicitly requested.
+- The Phase B–F architecture milestone is tracked for v0.1.13; keep the package at 0.1.12 during development until the milestone is ready for release.

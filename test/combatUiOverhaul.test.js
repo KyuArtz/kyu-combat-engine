@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
-const { readUiStyles } = require('./helpers/uiStyles');
+const { readUiStyles } = require('./helpers/uiStyles.js');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -20,7 +20,7 @@ async function freePort() {
 
 async function startServer(t) {
   const port = await freePort();
-  const child = spawn(process.execPath, ['ui/web/server.js'], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
+  const child = spawn(process.execPath, ['adapters/browser/server.js'], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
   t.after(() => { if (!child.killed) child.kill('SIGTERM'); });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 60; i += 1) {
@@ -30,10 +30,10 @@ async function startServer(t) {
   throw new Error('GUI server did not start');
 }
 
-const readUi = () => [ 'ui/web/app.mjs', ...require('node:fs').readdirSync('ui/web/modules').map((n) => 'ui/web/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
+const readUi = () => [ 'adapters/browser/app.mjs', ...require('node:fs').readdirSync('adapters/browser/modules').map((n) => 'adapters/browser/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test('Combat Lab workspace is tabbed and preserves panel content while switching', () => {
-  const html = read('ui/web/index.html');
-  const workspace = read('ui/web/modules/workspace.mjs');
+  const html = read('adapters/browser/index.html');
+  const workspace = read('adapters/browser/modules/workspace.mjs');
   for (const tab of ['roster', 'batch', 'composition', 'import']) {
     assert.match(html, new RegExp(`data-tab="${tab}"`));
     assert.match(html, new RegExp(`data-panel="${tab}"`));
@@ -48,9 +48,9 @@ test('Combat Lab workspace is tabbed and preserves panel content while switching
 });
 
 test('combat presentation separates passive summons, active summons, reserves and incapacitated enemies', () => {
-  const view = read('ui/web/modules/combatPresentation.mjs');
+  const view = read('adapters/browser/modules/combatPresentation.mjs');
   const css = readUiStyles(root);
-  const server = read('ui/web/server.js');
+  const server = read('adapters/browser/server.js');
   assert.match(view, /passiveSummon\s*\|\|\s*unit\.untargetable/);
   assert.match(readUi(), /hero-ability/);
   assert.match(view, /summon-pills/);
@@ -79,9 +79,9 @@ test('combat presentation separates passive summons, active summons, reserves an
 });
 
 test('arena fullscreen stage contains the command dock and uses a fluid arena', () => {
-  const html = read('ui/web/index.html');
+  const html = read('adapters/browser/index.html');
   const css = readUiStyles(root);
-  const workspace = read('ui/web/modules/workspace.mjs');
+  const workspace = read('adapters/browser/modules/workspace.mjs');
   const stageStart = html.indexOf('id="battle-stage"');
   const stageEnd = html.indexOf('id="combat-log-panel"');
   const stage = html.slice(stageStart, stageEnd);
@@ -94,15 +94,15 @@ test('arena fullscreen stage contains the command dock and uses a fluid arena', 
 });
 
 test('critical damage metadata is carried into the visual event stream', () => {
-  const resolver = read('core/actionResolver.js');
-  const damage = read('core/battleDamage.js');
-  const events = read('core/combatEvents.js');
+  const resolver = read('combat-core/core/actionResolver.js');
+  const damage = read('combat-core/core/battleDamage.js');
+  const events = read('runtime/combatEvents.js');
   const app = readUi();
   assert.match(resolver, /crit:\s*Boolean\(outcome\.crit\)/);
   assert.match(damage, /crit:\s*Boolean\(metadata\.crit\)/);
   assert.match(events, /DamageApplied:.*"crit"/);
   assert.match(app, /fx\.crit\s*\?\s*"crit"/);
-  assert.match(require('node:fs').readFileSync('ui/web/modules/combatFx.mjs','utf8'), /e\.type\s*===\s*"Healed"/);
+  assert.match(require('node:fs').readFileSync('adapters/browser/modules/combatFx.mjs','utf8'), /e\.type\s*===\s*"Healed"/);
 });
 
 test('GUI serves the new UI modules and snapshot includes explicit reserve/incapacitated fields', async (t) => {
@@ -133,7 +133,7 @@ test('GUI serves the new UI modules and snapshot includes explicit reserve/incap
 });
 
 test('untargetable summons render as full disabled arena cards and shield feedback stays visible', () => {
-  const view = read('ui/web/modules/combatPresentation.mjs');
+  const view = read('adapters/browser/modules/combatPresentation.mjs');
   const css = readUiStyles(root);
   assert.match(view, /untargetableSummon[\s\S]*?unit\.passiveSummon[\s\S]*?unit\.targetableByEnemy\s*===\s*false/);
   assert.match(view, /passiveAllies[\s\S]*?unitCard\(unit, i, "ally"\)/);

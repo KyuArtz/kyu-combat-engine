@@ -1,4 +1,3 @@
-// Compatibility facade. Passive and summon lifecycle implementation is owned by systems/passives.
-const { createRuntime } = require('../systems/passives/runtime');
-function createSkillLifecycle(context) { return createRuntime(context); }
-module.exports = { createSkillLifecycle };
+"use strict";
+// Compatibility facade; canonical implementation lives under combat-core/core/.
+module.exports = require("../combat-core/core/skillLifecycle.js");

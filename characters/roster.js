@@ -1,6 +1,6 @@
-const { getCharacterSkillData } = require("./skills");
+const { getCharacterSkillData } = require("./skills.js");
 
-const { registerFactionId } = require("../domain/affinities/factionAffinities");
+const { registerFactionId } = require("../domain/affinities/factionAffinities.js");
 
 // Playable factions. Each entry is { id, label, factory({ side }) => actor[] }.
 // Add one with registerFaction() before createBattle; the deployment selector and

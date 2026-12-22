@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const profiles = require("../content/profiles");
+const profiles = require("../content/profiles/index.js");
 const { validateContentProfile, validateSkillSet, validateAllProfiles } = require("../core/profileValidation");
 
 const validStats = { HP: 100, MP: 20, ATK: 10, MPow: 9, DEF: 5, RES: 4, SPD: 6 };

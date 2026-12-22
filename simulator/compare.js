@@ -1,22 +1,6 @@
-'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const { compareStressReports } = require('./balanceAnalytics');
-
-function main(args = process.argv.slice(2)) {
-  if (args.length !== 2) {
-    throw new Error('Usage: npm run compare -- <baseline-report.json> <candidate-report.json>');
-  }
-  const [baselinePath, candidatePath] = args.map((value) => path.resolve(process.cwd(), value));
-  const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
-  const candidate = JSON.parse(fs.readFileSync(candidatePath, 'utf8'));
-  process.stdout.write(`${JSON.stringify(compareStressReports(baseline, candidate), null, 2)}\n`);
-}
-
-if (require.main === module) {
-  try { main(); } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-  }
-}
-module.exports = { main };
+"use strict";
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
+const target = path.resolve(__dirname, "../tooling/simulator/compare.js");
+if (require.main === module) { const result = spawnSync(process.execPath, [target, ...process.argv.slice(2)], { stdio: "inherit" }); process.exit(result.status === null ? 1 : result.status); }
+module.exports = require(target);

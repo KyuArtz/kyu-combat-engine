@@ -1,6 +1,6 @@
 // Placeholder combatants for engine tests. They are deliberately generic: the
 // project ships no characters, so tests build their own minimal actors.
-const { makeActor } = require("../characters/actorFactory");
+const { makeActor } = require("../characters/actorFactory.js");
 
 const BASE_STATS = Object.freeze({
   HP: 600, MP: 50, ATK: 60, MPow: 40, DEF: 30, RES: 30, SPD: 50,

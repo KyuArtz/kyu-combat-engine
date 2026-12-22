@@ -22,6 +22,6 @@ function loadProfile(id) {
   return profile;
 }
 
-registerProfile(require("./lotc"));
-registerProfile(require("./fod"));
+registerProfile(require("./lotc.js"));
+registerProfile(require("./fod.js"));
 module.exports = { registerProfile, getProfile, listProfiles, loadProfile };

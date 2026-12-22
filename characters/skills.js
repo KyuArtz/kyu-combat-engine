@@ -1,8 +1,8 @@
 // Character and enemy skill registries. Both use declarative data interpreted by
 // core/skillInterpreter.js; controllers remain responsible for choosing targets.
-const { createSkillInterpreter } = require("../core/skillInterpreter");
-const characterSkillData = require("./skillData");
-const enemySkillData = require("../data/enemySkills");
+const { createSkillInterpreter } = require("../combat-core/core/skillInterpreter.js");
+const characterSkillData = require("./skillData/index.js");
+const enemySkillData = require("../data/enemySkills/index.js");
 
 function getCharacterSkillData(characterId) {
   const definition = characterSkillData[characterId];

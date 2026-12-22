@@ -3,10 +3,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createLotcActor, lotcCharacterIds, createLotcBattle, registerLotcRoster } = require("../content/lotc");
-const { createSharedEffectHandlers, createSharedPassiveHandlers, createSharedSummonHandlers } = require("../content/shared/runtime");
-const { createSkills } = require("../characters/skills");
-const { makeActor } = require("../characters/actorFactory");
+const { createLotcActor, lotcCharacterIds, createLotcBattle, registerLotcRoster } = require("../content/lotc/index.js");
+const { createSharedEffectHandlers, createSharedPassiveHandlers, createSharedSummonHandlers } = require("../content/shared/runtime.js");
+const { createSkills } = require("../characters/skills.js");
+const { makeActor } = require("../characters/actorFactory.js");
 const { addShield } = require("../systems/shields");
 const { addStatus } = require("../systems/statusEffects");
 const { calculateMasteryDamage, calculatePhysicalDamage } = require("../systems/damage");
@@ -65,7 +65,7 @@ function createTestSkillSet() {
 test("LOTC pack exposes 14 normalized playable character profiles", () => {
   assert.equal(lotcCharacterIds.length, 14);
   registerLotcRoster();
-  const { createPlayableRoster } = require("../characters/roster");
+  const { createPlayableRoster } = require("../characters/roster.js");
   assert.equal(createPlayableRoster({ side: "ally" }).length, 14);
   for (const id of lotcCharacterIds) {
     const actor = createLotcActor(id);
@@ -146,7 +146,7 @@ test("revamped LOTC passives and Bloom Golem summon are connected to battle even
   assert.equal(golem.stats.HP, Math.floor(floribeth.stats.HP * 0.15));
   assert.equal(golem.stats.MPow, floribeth.stats.MPow);
   assert.equal(golem.statuses.summon_taunt.taunt, true);
-  const { enemyTarget } = require("../ai/targeting");
+  const { enemyTarget } = require("../combat-core/ai/targeting.js");
   assert.equal(enemyTarget(context.state, foe, context.alive), golem);
   const hpBefore = foe.hp;
   skills.onTurnEnd(floribeth);

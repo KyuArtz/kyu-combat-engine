@@ -1,13 +1,14 @@
 "use strict";
 
-const { makeActor } = require("../../domain/actors/actorFactory");
-const { createSkillInterpreter } = require("../../core/skillInterpreter");
-const { createBattle } = require("../../core/battle");
-const { createHeadlessUI } = require("../../core/headlessUI");
-const enemyContent = require("../fod/enemies");
-const { createSharedEffectHandlers } = require("../shared/runtime");
-const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets");
-const { createFodPassiveHandlers } = require("../fod/passives");
+const { makeActor } = require("../../domain/actors/actorFactory.js");
+const { createSkillInterpreter } = require("../../combat-core/core/skillInterpreter.js");
+const { createBattle } = require("../../combat-core/core/battle.js");
+const { createDefaultBattleContentPort } = require("../shared/defaultBattleContent.js");
+const { createHeadlessUI } = require("../../combat-core/core/headlessUI.js");
+const enemyContent = require("../fod/enemies/index.js");
+const { createSharedEffectHandlers } = require("../shared/effectHandlers.js");
+const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets.js");
+const { createFodPassiveHandlers } = require("../fod/passives.js");
 
 function createMeo9Handler(context) {
   return function fodMeo9(summon) {
@@ -84,23 +85,7 @@ function createFodActor(id, side = "ally") {
   });
 }
 function createFodBattle(options = {}) {
-  return createBattle({
-    ...options,
-    ui: options.ui || createHeadlessUI(), output: options.output || { log() {} },
-    partyFactory: options.partyFactory || (() => ids.map((id) => createFodActor(id, "ally"))),
-    encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
-    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 5,
-    maxTurns: options.maxTurns ?? 180,
-    passiveHandlers: (context) => ({ ...createFodPassiveHandlers(context), ...(typeof options.passiveHandlers === "function" ? options.passiveHandlers(context) : options.passiveHandlers || {}) }),
-    content: {
-      encounters: enemyContent.encounters,
-      validateEncounterData: enemyContent.validateEncounterData,
-      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
-      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
-      enemyPolicies: enemyContent.enemyPolicies,
-      ...(options.content || {}),
-      createSkills: options.content?.createSkills || createFodSkills,
-    },
-  });
+  return require("../../application/profiles/fod.js").createFodBattle(options);
 }
-module.exports = { createMeo9Handler, id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), enemyContent, source };
+
+module.exports = { createMeo9Handler, createFodSkills, id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), enemyContent, source };

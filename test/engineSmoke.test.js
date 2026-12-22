@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createBattle } = require("../core/battle");
-const { playHeadless } = require("../testkit/headless");
-const { createTestParty } = require("../testkit/testActors");
+const { playHeadless } = require("../testkit/headless.js");
+const { createTestParty } = require("../testkit/testActors.js");
 
 const partyFactory = ({ side }) => createTestParty({ side, count: 3 });
 const opponentFactory = ({ side }) => createTestParty({ side, count: 3 });
@@ -90,7 +90,7 @@ test("custom stat sets validate and pass additional stats through to roster fact
 });
 
 test("battle content loaders can be injected without replacing the default content package", async () => {
-  const { createSkills } = require("../characters/skills");
+  const { createSkills } = require("../characters/skills.js");
   let injected = false;
   const result = await playHeadless({
     seed: 903,

@@ -2,9 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const lotc = require("../content/lotc");
-const { createMeo9Handler } = require("../content/profiles/fod");
-const { createSharedEffectHandlers } = require("../content/shared/runtime");
+const lotc = require("../content/lotc/index.js");
+const { createMeo9Handler } = require("../content/profiles/fod.js");
+const { createSharedEffectHandlers } = require("../content/shared/runtime.js");
 const { createActionResolver } = require("../core/actionResolver");
 const { createBattleDamageRuntime } = require("../core/battleDamage");
 const { addStatus } = require("../systems/statusEffects");
@@ -301,7 +301,7 @@ test("Meo-9 uses Elishia's ATK and scales from 75% to 100% during Nanotech Singu
   const target = { id: "enemy", side: "enemy", alive: true, summon: false };
   const state = { actors: [owner, summon, target] };
   const hits = [];
-  const fod = require("../content/profiles/fod");
+  const fod = require("../content/profiles/fod.js");
   const elishiaSkills = fod.skillSets.find((entry) => entry.characterId === "elishia").skills;
   assert.match(elishiaSkills.find((skill) => skill.key === "skill3").description, /75% of Elishia's ATK/);
   assert.match(elishiaSkills.find((skill) => skill.key === "ultimate").description, /100% of Elishia's ATK/);

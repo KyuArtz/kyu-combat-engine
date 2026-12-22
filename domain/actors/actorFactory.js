@@ -11,7 +11,7 @@ const ACTOR_CAPABILITIES = Object.freeze([
   "corrosion-resistant-materials",
 ]);
 const ACTOR_CAPABILITY_SET = new Set(ACTOR_CAPABILITIES);
-const { validateActorAffinityOverrides } = require("../affinities/factionAffinities");
+const { validateActorAffinityOverrides } = require("../affinities/factionAffinities.js");
 
 function normalizeActorCapabilities(capabilities) {
   if (capabilities === undefined) return [];

@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { runStressTest, validateBattleState, validateBattleEvents } = require("../simulator/stressTest");
-const { playHeadless } = require("../testkit/headless");
-const { createTestParty } = require("../testkit/testActors");
+const { runStressTest, validateBattleState, validateBattleEvents } = require("../simulator/stressTest.js");
+const { playHeadless } = require("../testkit/headless.js");
+const { createTestParty } = require("../testkit/testActors.js");
 
 const partyFactory = ({ side }) => createTestParty({ side, count: 2 });
 const opponentFactory = ({ side }) => createTestParty({ side, count: 2 });

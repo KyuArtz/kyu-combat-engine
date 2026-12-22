@@ -1,7 +1,8 @@
 "use strict";
 
-const lotc = require("../lotc");
+const lotc = require("../lotc/index.js");
 const source = lotc.source;
+const { createLotcBattle } = require("../../application/profiles/lotc.js");
 const roster = source.rosters[lotc.ROSTER_KEY];
 
 function listCharacters() {
@@ -32,7 +33,7 @@ module.exports = {
   listCharacters,
   characterIds: lotc.lotcCharacterIds,
   createActor: lotc.createLotcActor,
-  createBattle: lotc.createLotcBattle,
+  createBattle: createLotcBattle,
   skillSets: lotc.skillSets,
   enemyContent: lotc.enemyContent,
   source,

@@ -1,12 +1,3 @@
-// Shared formatting for skill and summon combat messages.
-
-function formatMessage(template, values) {
-  return template.replace(/\{(\w+)\}/g, (match, key) => {
-    if (!(key in values) || values[key] === undefined) {
-      throw new Error(`Message placeholder {${key}} has no value in "${template}".`);
-    }
-    return String(values[key]);
-  });
-}
-
-module.exports = { formatMessage };
+"use strict";
+// Compatibility facade; canonical implementation lives under combat-core/core/.
+module.exports = require("../combat-core/core/skillMessages.js");

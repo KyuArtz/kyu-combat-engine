@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { normalizeSides, normalizeStatSet, assignAndValidateSides, validateStatSet } = require("../core/battleConfig");
-const { createTestParty } = require("../testkit/testActors");
+const { createTestParty } = require("../testkit/testActors.js");
 
 test("side configuration requires unique ids and both hostility allegiances", () => {
   assert.throws(() => normalizeSides([{ id: "one", allegiance: "ally" }]), /at least two/);

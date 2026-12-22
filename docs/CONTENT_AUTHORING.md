@@ -21,7 +21,7 @@ Use `profile.createActor(id, side)` to create a fresh mutable actor instance per
 
 ## 3. Skills
 
-Skills are declarative definitions built by `core/skillInterpreter.js` and validated by `core/skillDataValidation.js`.
+Skills are declarative definitions built by `combat-core/core/skillInterpreter.js` and validated by `combat-core/core/skillDataValidation.js`.
 
 When adding a skill:
 
@@ -35,7 +35,7 @@ Damage identity matters: Physical is the baseline ATK-based damage identity; Mas
 
 ## 4. Passives
 
-Passive definitions are attached to actors through profile skill sets. Runtime handlers are dispatched by `systems/passives/registry.js`; shared handlers currently live in `content/shared/runtime.js`, while FOD-specific behavior lives in `content/fod/passives.js`.
+Passive definitions are attached to actors through profile skill sets. Runtime handlers are dispatched by `combat-core/systems/passives/registry.js`; shared handlers currently live in `content/shared/runtime.js`, while FOD-specific behavior lives in `content/fod/passives.js`.
 
 Prefer declarative subscriptions and shared handlers when behavior is genuinely shared. Keep profile-specific mechanics in the owning profile. Test activation conditions, duration, consumption, target scope and interactions with statuses, shields, summons or multi-hit skills where relevant.
 

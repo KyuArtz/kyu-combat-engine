@@ -2,11 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadProfile } = require("../content/profiles");
+const { loadProfile } = require("../content/profiles/index.js");
 const { createHeadlessUI } = require("../core/headlessUI");
 const { createEventBus } = require("../core/eventBus");
 const { createBasicAttackController } = require("../core/controllers");
-const globalEncounters = require("../data/encounters");
+const globalEncounters = require("../data/encounters/index.js");
 
 // Composition is the identity of each veteran encounter; stat values are calibration and are checked structurally.
 const VETERANS = [

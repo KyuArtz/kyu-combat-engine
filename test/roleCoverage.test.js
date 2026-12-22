@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classifyRoles, analyzeRoleCoverage } = require("../simulator/roleCoverage");
+const { classifyRoles, analyzeRoleCoverage } = require("../simulator/roleCoverage.js");
 
 test("role classifier detects common archetypes from role metadata", () => {
   assert.deepEqual(classifyRoles({ role: "Field Medic / Support" }).sort(), ["healer", "support"]);

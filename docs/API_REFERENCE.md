@@ -54,7 +54,7 @@ Common options:
 | `readinessScheduler` | Select turn-readiness implementation. |
 | `openingInitiative` | Select opening initiative rule. |
 
-The full option normalization is in `core/battleConfig.js`; battle assembly is in `core/battle.js`. Check these implementations before relying on less common options.
+The full option normalization is in `combat-core/core/battleConfig.js`; battle assembly is in `combat-core/core/battle.js`. Check these implementations before relying on less common options.
 
 ## 4. Actors
 
@@ -62,18 +62,23 @@ Use `profile.createActor(id, side)` to create profile characters. Actor instance
 
 ## 5. Controllers and UI
 
-Controllers can be functions or objects with `chooseAction(view)`. They receive a read-only decision view built by `core/turnView.js`; they should choose legal actions/targets and must not mutate battle state.
+Controllers can be functions or objects with `chooseAction(view)`. They receive a read-only decision view built by `runtime/decisionView.js`; they should choose legal actions/targets and must not mutate battle state.
 
-The UI contract is defined by `core/headlessUI.js`. The terminal implementation is `ui/terminal.js`; browser interaction is handled by `ui/web/server.js` and browser client modules. The combat core must not import terminal or browser implementations.
+The UI contract is defined by `combat-core/core/ports/presentationPort.js`. The terminal implementation is `adapters/terminal/terminal.js`; browser interaction is handled by `adapters/browser/server.js` and browser client modules. The combat core must not import terminal or browser implementations.
 
 ## 6. Events and determinism
 
-Structured events are defined/emitted through `core/combatEvents.js` and `core/eventBus.js`. Analytics, reports, replay and the browser consume these events. Treat event names and payloads as an integration contract; additive fields are safer than renaming or removing fields.
+Structured events are defined/emitted through `runtime/combatEvents.js` and `combat-core/core/eventBus.js`. Analytics, reports, replay and the browser consume these events. Treat event names and payloads as an integration contract; additive fields are safer than renaming or removing fields.
 
-Battle randomness is intended to flow through `core/rng.js`. A fixed seed plus identical content and decisions should reproduce a battle. Changes to random draw order can change replay and benchmark results even if visible rules appear unchanged.
+Battle randomness is intended to flow through `combat-core/core/rng.js`. A fixed seed plus identical content and decisions should reproduce a battle. Changes to random draw order can change replay and benchmark results even if visible rules appear unchanged.
 
 ## 7. Extension points
 
-Current extension mechanisms include runtime registries in `core/registry.js`; declarative skills interpreted by `core/skillInterpreter.js`; effect, passive and summon registries under `systems/`; profile-scoped content loaders from `content/shared/enemyContent.js`; injected content loaders/handlers; and controller/UI injection.
+Current extension mechanisms include runtime registries in `combat-core/core/registry.js`; declarative skills interpreted by `combat-core/core/skillInterpreter.js`; effect, passive and summon registries under `combat-core/systems/`; profile-scoped content loaders from `content/shared/enemyContent.js`; injected content loaders/handlers; and controller/UI injection.
 
 See [Content Authoring](CONTENT_AUTHORING.md) and [Architecture](ARCHITECTURE.md) for content conventions and intended dependency boundaries.
+
+
+## Canonical module paths and compatibility
+
+Canonical battle orchestration, mechanics and enemy AI now live under `combat-core/`. New integrations should import from `combat-core/core/`, `combat-core/systems/` and `combat-core/ai/`. Historical `core/`, `systems/` and `ai/` module paths remain compatibility facades for the v0.1.13 architecture migration. The legacy `core/battle.js` facade also supplies default content for older direct callers; new application composition should use `application/profiles/` and pass an explicit validated `contentPort` to the canonical battle factory.

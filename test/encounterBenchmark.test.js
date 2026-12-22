@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { ENCOUNTERS, runEncounterBenchmarks, main, DEFAULTS } = require('../simulator/encounterBenchmark');
-const { compareBenchmarkSuites } = require('../simulator/benchmarkSuite');
-const { loadProfile } = require('../content/profiles');
+const { ENCOUNTERS, runEncounterBenchmarks, main, DEFAULTS } = require('../simulator/encounterBenchmark.js');
+const { compareBenchmarkSuites } = require('../simulator/benchmarkSuite.js');
+const { loadProfile } = require('../content/profiles/index.js');
 
 const withoutTimestamp = (report) => ({ ...report, generatedAt: null });
 

@@ -1,12 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const enemies = require("../data/enemies");
-const encounters = require("../data/encounters");
-const enemyAI = require("../data/enemyAI");
-const { registerFaction, PLAYABLE_FACTIONS, getFactionLabel, createPlayableRoster } = require("../characters/roster");
+const enemies = require("../data/enemies/index.js");
+const encounters = require("../data/encounters/index.js");
+const enemyAI = require("../data/enemyAI/index.js");
+const { registerFaction, PLAYABLE_FACTIONS, getFactionLabel, createPlayableRoster } = require("../characters/roster.js");
 const { FACTIONS, resolveAffinityProfile } = require("../systems/factionAffinities");
-const { playHeadless } = require("../testkit/headless");
-const { createTestParty, BASE_STATS } = require("../testkit/testActors");
+const { playHeadless } = require("../testkit/headless.js");
+const { createTestParty, BASE_STATS } = require("../testkit/testActors.js");
 
 test("registered enemies and a one-enemy encounter run end to end", async () => {
   enemies.register("test-dummy", {

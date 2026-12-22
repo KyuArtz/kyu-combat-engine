@@ -2,8 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const profile = require("../content/profiles/fod");
-const { createFodPassiveHandlers } = require("../content/fod/passives");
+const profile = require("../content/profiles/fod.js");
+const { createFodPassiveHandlers } = require("../content/fod/passives.js");
 const { createPassiveRegistry } = require("../systems/passives/registry");
 
 function harness() {
@@ -214,7 +214,7 @@ test("Zackry's Tactical Mark already carries its passive Evasion penalty", () =>
 
 test("Elishia's Nanotech discount is consumed by exactly the next active skill", () => {
   const { createSkillInterpreter } = require("../core/skillInterpreter");
-  const { fodSkillSets } = require("../content/fod/skillSets");
+  const { fodSkillSets } = require("../content/fod/skillSets.js");
   const elishia = actor("elishia");
   const ally = actor("evalete");
   const foe = actor("zackry", "enemy");

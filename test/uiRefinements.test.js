@@ -5,18 +5,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-const { readUiStyles } = require('./helpers/uiStyles');
+const { readUiStyles } = require('./helpers/uiStyles.js');
 
-const readUi = () => [ 'ui/web/app.mjs', ...require('node:fs').readdirSync('ui/web/modules').map((n) => 'ui/web/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
+const readUi = () => [ 'adapters/browser/app.mjs', ...require('node:fs').readdirSync('adapters/browser/modules').map((n) => 'adapters/browser/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test("arena cards expose only HP and MP resource bars and values", () => {
-  const ui = read("ui/web/modules/combatPresentation.mjs");
+  const ui = read("adapters/browser/modules/combatPresentation.mjs");
   assert.match(ui, /bar\(unit\.hp, unit\.maxHp\)[\s\S]*?\$\{bar\(unit\.mp, unit\.maxMp, "mp"\)\}/);
   assert.doesNotMatch(ui, /unit-statline/);
   assert.match(ui, /roleBadges\(/);
 });
 
 test("lineup modal is wired beside the battle log and split by team", () => {
-  const html = read("ui/web/index.html");
+  const html = read("adapters/browser/index.html");
   const app = readUi();
   assert.match(html, /id="lineup-toggle"/);
   assert.match(html, /id="lineup-modal"/);
@@ -26,14 +26,14 @@ test("lineup modal is wired beside the battle log and split by team", () => {
 });
 
 test("battle snapshots provide ability descriptions to the lineup reference", () => {
-  const server = read("ui/web/server.js");
+  const server = read("adapters/browser/server.js");
   assert.match(server, /passiveDescription:/);
   assert.match(server, /skills:\s*\(\(\)\s*=>/);
 });
 
 test("defeated units are retained briefly for combat impact animation", () => {
   const app = readUi();
-  const presentation = read("ui/web/modules/combatPresentation.mjs");
+  const presentation = read("adapters/browser/modules/combatPresentation.mjs");
   assert.match(app, /retainedDefeated\.set\(defeatedId/);
   assert.match(app, /while \(fxRunning \|\| fxQueue\.length\)/);
   assert.match(presentation, /isRetained\(unit\.id\)/);

@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {createExperiment,validateExperiment,toCSV,compareExperiments,EXPERIMENT_SCHEMA}=require("../simulator/experimentIO");
+const {createExperiment,validateExperiment,toCSV,compareExperiments,EXPERIMENT_SCHEMA}=require("../simulator/experimentIO.js");
 function batch(winRate=.5){return {version:"combat-lab-batch-1",profile:{id:"fod",name:"FOD"},config:{battles:10,startSeed:100,endSeed:109,policy:"random"},summary:{requested:10,completed:10,failed:0,winRate,averageRounds:7,averageTurns:21},analytics:{},failures:[],battleSummaries:[{seed:100,result:"VICTORY",rounds:7,turns:21,eventCount:55}]};}
 function composition(winRate=.5){return {profile:{id:"fod",name:"FOD"},config:{teamSize:3,battlesPerTeam:10,startSeed:100,policy:"random"},summary:{averageWinRate:winRate},ranking:[{rank:1,characterIds:["a","b"],names:["A","B"],roles:["Tank"],factions:["Falcon"],completed:10,failed:0,wins:5,losses:5,draws:0,winRate,averageSurvival:.8,averageRounds:7,averageTurns:20,averageDamage:1200,statistics:{}}],roleCoverage:{teamRoleCoverage:[{rank:1,present:["Tank"],missing:[]}]}};}
 test("creates, validates and CSV exports batch experiment metadata and rows",()=>{const e=createExperiment(batch(),{label:"Baseline",createdAt:"2026-01-01T00:00:00Z"});assert.equal(e.schema,EXPERIMENT_SCHEMA);assert.equal(validateExperiment(e).valid,true);const csv=toCSV(e);assert.match(csv,/profileId/);assert.match(csv,/VICTORY/);assert.match(csv,/Baseline/);});

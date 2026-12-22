@@ -2,9 +2,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const lotc = require("../content/profiles/lotc");
-const { createSharedEffectHandlers, createSharedPassiveHandlers } = require("../content/shared/runtime");
+const lotc = require("../content/profiles/lotc.js");
+const { createSharedEffectHandlers, createSharedPassiveHandlers } = require("../content/shared/runtime.js");
 const { addStatus, effectiveStat } = require("../systems/statusEffects");
+const { createLotcEffectRules } = require("../content/lotc/effectRules.js");
 
 function actor(id, side) {
   const unit = lotc.createActor(id, side);
@@ -23,6 +24,7 @@ test("Evany converts five Mischief stacks into an Unbound skill with 50% bonus d
   const state = { actors: [evany, target], round: 1 };
   const context = {
     state,
+    profileEffectRules: createLotcEffectRules(),
     alive: (snapshot, side) => snapshot.actors.filter((unit) => unit.alive && unit.side === side),
     addStatus,
     addShield() {},
@@ -86,6 +88,7 @@ test("Zenyxia can rotate elemental attunement", () => {
   const state = { actors: [zenyxia, target], round: 1 };
   const context = {
     state,
+    profileEffectRules: createLotcEffectRules(),
     alive: (snapshot, side) => snapshot.actors.filter((unit) => unit.alive && unit.side === side),
     addStatus, addShield() {}, heal() {}, hitPhysical() {}, random: () => 0.05,
     hitMastery: (_actor, _target, _type, power) => { context.lastPower = power; return { damage: 1 }; },

@@ -1,4 +1,3 @@
 "use strict";
-
-// Compatibility entry point. Affinity definitions and resolution are domain concepts.
-module.exports = require("../domain/affinities/factionAffinities");
+// Compatibility facade; canonical implementation lives under combat-core/systems/.
+module.exports = require("../combat-core/systems/factionAffinities.js");

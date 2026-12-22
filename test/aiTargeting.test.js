@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { enemyTarget, scoreTargets, rolePriority } = require("../ai/targeting");
+const { enemyTarget, scoreTargets, rolePriority } = require("../combat-core/ai/targeting.js");
 
 function seeded(seed) {
   let s = seed >>> 0;

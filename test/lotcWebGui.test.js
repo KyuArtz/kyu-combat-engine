@@ -5,7 +5,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
-const { fetchUiStyles, getUiStylePaths } = require('./helpers/uiStyles');
+const { fetchUiStyles, getUiStylePaths } = require('./helpers/uiStyles.js');
 
 async function freePort() {
   const probe = net.createServer();

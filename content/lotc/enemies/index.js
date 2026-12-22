@@ -1,6 +1,6 @@
 "use strict";
 
-const { createProfileEnemyContent } = require("../../shared/enemyContent");
+const { createProfileEnemyContent } = require("../../shared/enemyContent.js");
 
 module.exports = createProfileEnemyContent({
   enemies: {

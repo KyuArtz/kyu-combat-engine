@@ -153,3 +153,12 @@ This workflow requires Python 3 and Pillow (`pip install pillow`). `--check` ver
 - No license is currently included. Decide on a license before accepting outside contributions or distributing under an open-source license.
 
 For development and verification expectations, see the [Development Guide](DEVELOPMENT.md).
+
+
+## Runtime port injection
+
+Advanced integrations can supply `contentPort`, `rngPort` and `eventPort` to a profile's `createBattle` method. A content port provides `encounters`, `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `playableFactions`, `createSkills` and `enemyPolicies`. The profile wrapper supplies profile-owned defaults and accepts overrides through `contentPort`. The legacy `content` option remains supported; partial legacy overrides are merged with compatibility defaults. Do not pass two different objects as `contentPort` and `content`. An RNG port implements `createState(seed)` and `nextFloat(state)`. An event port implements synchronous `emit(type, payload)`, `on(type, handler)` and `onAny(handler)`. The default ports are suitable for ordinary battles. Custom RNG state should remain serializable to support snapshots and deterministic replay. The legacy `events` option remains supported as an alias for `eventPort`.
+
+## 6. Integration ports
+
+`createBattle` supports injected RNG, event, content and presentation ports. The preferred presentation option is `presentationPort`, which implements `ask`, `close`, `showParty`, `showStatus`, `createBattleMenu`, `createDeploymentSelector` and `log`. Existing integrations may continue using `ui` and `output`; these are adapted automatically. Browser and batch-simulation workflows route profile battle creation through the application composition root.

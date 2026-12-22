@@ -1,0 +1,950 @@
+import { renderInitiative } from "./modules/initiative.mjs";
+import { createEventInspector } from "./modules/eventInspector.mjs";
+import { createReports } from "./modules/reports.mjs";
+import { toEffect } from "./modules/combatFx.mjs";
+import { initWorkspaceTabs, initArenaFit, initArenaFullscreen } from "./modules/workspace.mjs";
+import { createCombatPresentation } from "./modules/combatPresentation.mjs";
+import { createAttackFx } from "./modules/attackFx.mjs";
+import { createDeployment } from "./modules/deployment.mjs";
+import { createComposition } from "./modules/composition.mjs";
+const { renderCompositionPool, exportControls, wireExportControls, updateImportCompareButton, renderCompositionResults } = createComposition({
+  get $() { return $; },
+  get characters() { return characters; },
+  get esc() { return esc; },
+  get toast() { return toast; },
+  get compositionCandidates() { return compositionCandidates; },
+  get latestBatchReport() { return latestBatchReport; },
+  get latestCompositionReport() { return latestCompositionReport; },
+  get importedExperiment() { return importedExperiment; },
+});
+const { activeSlots, reserveSlots, totalSlots, renderRoster } = createDeployment({
+  get $() { return $; },
+  get characters() { return characters; },
+  get selected() { return selected; },
+  set selected(value) { selected = value; },
+  get colorFor() { return colorFor; },
+  get portrait() { return portrait; },
+  get esc() { return esc; },
+  get toast() { return toast; },
+});
+const { allUnits, displayUnit, renderCombatants, queueAttackFx, runAttackFx } = createAttackFx({
+  get toEffect() { return toEffect; },
+  get createCombatPresentation() { return createCombatPresentation; },
+  get lastFxSeq() { return lastFxSeq; },
+  set lastFxSeq(value) { lastFxSeq = value; },
+  get fxQueue() { return fxQueue; },
+  get fxPending() { return fxPending; },
+  get unitName() { return unitName; },
+  get $() { return $; },
+  get current() { return current; },
+  get lastUnits() { return lastUnits; },
+  get lastCombatantSignature() { return lastCombatantSignature; },
+  set lastCombatantSignature(value) { lastCombatantSignature = value; },
+  get retainedDefeated() { return retainedDefeated; },
+  get colorFor() { return colorFor; },
+  get PORTRAIT_FALLBACK() { return PORTRAIT_FALLBACK; },
+  get portrait() { return portrait; },
+  get esc() { return esc; },
+  get bar() { return bar; },
+  get detectChanges() { return detectChanges; },
+  get combatantSnapshot() { return combatantSnapshot; },
+  get renderEffects() { return renderEffects; },
+  get onUnitClick() { return onUnitClick; },
+});
+let lastFxSeq = null;
+const fxQueue = [],
+  fxPending = new Map();
+const unitName = (id) => allUnits(current).find((u) => u.id === id)?.name || id;
+const $ = (id) => document.getElementById(id);
+const factionColors = {
+  dracona: ["#553c42", "#d47d64"],
+  abyssal: ["#433c62", "#a68ed7"],
+  bloomforge: ["#354f48", "#8ac29b"],
+  forgesteel: ["#555047", "#c2a36b"],
+  neutral: ["#4b4d5b", "#a8a9bd"],
+  default: ["#4c4654", "#c2a2b8"],
+};
+let characters = [],
+  selected = [],
+  current = null,
+  busy = false,
+  lastLog = [],
+  currentPendingKey = null,
+  selectedAction = null,
+  pollTimer = null,
+  pollingActive = false,
+  polling = false,
+  lastUnits = new Map(),
+  renderPreviousUnits = new Map(),
+  lastCombatantSignature = "",
+  lastActionSignature = "";
+const retainedDefeated = new Map();
+const colorFor = (faction) => {
+  const key = String(faction || "")
+    .toLowerCase()
+    .split(/[ ,]/)[0];
+  return factionColors[key] || factionColors.default;
+};
+const PORTRAIT_FALLBACK = "/portraits/thumb/silhouette.webp";
+const portrait = (id) => `/portraits/thumb/${encodeURIComponent(id)}.webp`;
+// Safety net if the server fallback is unreachable: swap any failed portrait for the silhouette once.
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (
+      img instanceof HTMLImageElement &&
+      img.src.includes("/portraits/") &&
+      img.dataset.fallback !== "1"
+    ) {
+      img.dataset.fallback = "1";
+      img.src = PORTRAIT_FALLBACK;
+    }
+  },
+  true,
+);
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+async function api(path, body) {
+  const response = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: body ? { "content-type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+function toast(message) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  setTimeout(() => node.classList.remove("show"), 2400);
+}
+function bar(value, max, kind = "") {
+  const pct = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  return `<div class="bar-wrap ${kind ? `${kind}-wrap` : ""}"><div class="bar ${kind}" style="width:${pct}%"></div></div>`;
+}
+function statusKind(key) {
+  const name = String(key || "").toLowerCase();
+  if (
+    /burn|poison|bleed|curse|slow|stun|weak|vulner|silence|blind|freeze|debuff|fragile|expose/.test(
+      name,
+    )
+  )
+    return "debuff";
+  return "buff";
+}
+
+function detectChanges(data) {
+  const now = [
+    ...(data.player?.active || []),
+    ...(data.player?.reserve || []),
+    ...(data.enemies || []),
+    ...(data.summons || []),
+  ];
+  renderPreviousUnits = lastUnits;
+  lastUnits = new Map(now.map((u) => [u.id, { hp: displayUnit(u).hp }]));
+  return renderPreviousUnits.size > 0;
+}
+function combatantSnapshot(data) {
+  const units = [
+    ...(data.player?.active || []),
+    ...(data.player?.reserve || []),
+    ...(data.enemies || []),
+    ...(data.summons || []),
+  ];
+  return JSON.stringify({
+    pending: Boolean(data.pending),
+    activeActor: data.pending?.actor?.id || null,
+    units: units.map((u) => ({
+      id: u.id,
+      hp: u.hp,
+      maxHp: u.maxHp,
+      mp: u.mp,
+      maxMp: u.maxMp,
+      alive: u.alive,
+      fielded: u.fielded,
+      incapacitated: u.incapacitated,
+      reserve: u.reserve,
+      passiveSummon: u.passiveSummon,
+      untargetable: u.untargetable,
+      targetableByEnemy: u.targetableByEnemy,
+      ownerId: u.ownerId,
+      shields: u.shields,
+      statuses: u.statuses,
+      side: u.side,
+      role: u.role,
+      faction: u.faction,
+      summon: u.summon,
+    })),
+  });
+}
+// Legacy preference-key migration reference: eldoria-effects-collapsed
+function setEffectsCollapsed(collapsed, persist = true) {
+  const panel = $("effects-panel"),
+    button = $("effects-toggle");
+  panel.classList.toggle("collapsed", collapsed);
+  button.setAttribute("aria-expanded", String(!collapsed));
+  button.innerHTML = collapsed
+    ? "SHOW <span>＋</span>"
+    : "COLLAPSE <span>−</span>";
+  button.setAttribute(
+    "aria-label",
+    collapsed ? "Expand battle effects" : "Collapse battle effects",
+  );
+  if (persist) {
+    try {
+      localStorage.setItem("combatlab-effects-collapsed", String(collapsed));
+    } catch (_) {}
+  }
+}
+function initEffectsDock() {
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem("combatlab-effects-collapsed") === "true";
+  } catch (_) {}
+  setEffectsCollapsed(collapsed, false);
+  $("effects-toggle").addEventListener("click", () =>
+    setEffectsCollapsed(!$("effects-panel").classList.contains("collapsed")),
+  );
+}
+function renderEffects(data) {
+  const units = [
+    ...(data.player?.active || []),
+    ...(data.player?.reserve || []),
+    ...(data.enemies || []),
+    ...(data.summons || []),
+  ];
+  const entries = units
+    .map((raw) => {
+      const u = displayUnit(raw);
+      const statuses = (u.statuses || [])
+        .filter((x) => x && x.key)
+        .map(
+          (x) =>
+            `<span class="effect-pill ${statusKind(x.key)}" title="${esc(x.key)} · ${x.turns ?? 0} turns"><span>${esc(String(x.key).replaceAll("_", " "))}</span><i>${x.turns ?? 0}T</i></span>`,
+        )
+        .join("");
+      const shield =
+        u.shields > 0
+          ? `<span class="effect-pill shield-effect"><span>SHIELD</span><i>${u.shields}</i></span>`
+          : "";
+      if (!statuses && !shield) return "";
+      const side = u.side === "enemy" ? "HOSTILE" : "ALLY";
+      return `<div class="effect-unit"><div class="effect-name"><span class="effect-side ${side === "HOSTILE" ? "enemy" : ""}">${side}</span><strong>${esc(u.name)}</strong></div><div class="effect-tags">${shield}${statuses}</div></div>`;
+    })
+    .filter(Boolean);
+  $("effects-list").innerHTML = entries.length
+    ? entries.join("")
+    : `<div class="effects-empty">No active buffs, debuffs, shields, or effects.</div>`;
+  $("effects-count").textContent = entries.reduce(
+    (n, html) => n + (html.match(/class="effect-pill/g) || []).length,
+    0,
+  );
+  $("effects-panel").classList.toggle("has-effects", entries.length > 0);
+}
+
+const { renderDiagnostics, renderBatchReport, renderBattleReport } = createReports({ $, esc });
+function renderBattle(data) {
+  current = data;
+  $("lobby").classList.add("hidden");
+  $("battle").classList.remove("hidden");
+  $("round-number").textContent = data.round || 1;
+  $("seed-display").textContent = `SEED ${data.seed ?? "—"}`;
+  $("connection").textContent = "ENGINE ONLINE";
+  queueAttackFx(data.events);
+  renderInitiative(data.initiative, esc);
+  const signature = combatantSnapshot(data);
+  if (signature !== lastCombatantSignature) {
+    renderCombatants(data);
+    lastCombatantSignature = signature;
+  }
+  runAttackFx();
+  renderLog(data.log || []);
+  renderEventInspector(data.events || []);
+  renderDiagnostics(data);
+  renderBattleReport(data.report || null);
+  renderActions(data);
+  if (data.phase === "finished") {
+    if (!$("new-deployment")) {
+      $("action-area").innerHTML =
+        `<div class="battle-result">${esc(data.result || "Encounter complete.")}<button class="primary-button" id="new-deployment">NEW DEPLOYMENT</button></div>`;
+      $("new-deployment").addEventListener("click", resetBattle);
+    }
+  }
+  if (data.phase === "error") toast(data.error || "Battle error");
+}
+function renderLog(lines) {
+  if (
+    lines.length === lastLog.length &&
+    lines.every((x, i) => x === lastLog[i])
+  )
+    return;
+  lastLog = lines.slice();
+  $("combat-log").innerHTML = lines
+    .map((line) => `<div class="log-line">${esc(line)}</div>`)
+    .join("");
+  $("combat-log").scrollTop = $("combat-log").scrollHeight;
+}
+const eventCategory = {
+  ActionChosen: "actions",
+  SkillUsed: "actions",
+  BasicAttackUsed: "actions",
+  EnemyTargetChosen: "actions",
+  PartySwitched: "actions",
+  ReserveDeployed: "actions",
+  DecisionRejected: "errors",
+  DamageApplied: "damage",
+  Healed: "damage",
+  ShieldGained: "effects",
+  ShieldExpired: "effects",
+  StatusApplied: "effects",
+  StatusCleansed: "effects",
+  StatusExpired: "effects",
+  ActorDied: "state",
+  ActorSummoned: "state",
+  ActorSummonExpired: "state",
+  TurnStarted: "state",
+  TurnEnded: "state",
+  RoundStarted: "state",
+  RoundEnded: "state",
+  BattleStarted: "state",
+  BattleEnded: "state",
+  EncounterStarted: "state",
+  EncounterWaveStarted: "state",
+  EncounterWaveCleared: "state",
+  EncounterCompleted: "state",
+  OpeningInitiative: "state",
+  FormationSelected: "state",
+  ReinforcementsQueued: "state",
+  Log: "log",
+};
+const eventLabels = {
+  ActionChosen: "Action chosen",
+  SkillUsed: "Skill used",
+  BasicAttackUsed: "Basic attack",
+  EnemyTargetChosen: "AI target choice",
+  DecisionRejected: "Decision rejected",
+  DamageApplied: "Damage applied",
+  Healed: "Healing",
+  ShieldGained: "Shield gained",
+  ShieldExpired: "Shield expired",
+  StatusApplied: "Status applied",
+  StatusCleansed: "Status cleansed",
+  StatusExpired: "Status expired",
+  ActorDied: "Actor defeated",
+  ActorSummoned: "Summon created",
+  PartySwitched: "Party switched",
+  ReserveDeployed: "Reserve deployed",
+  ActorSummonExpired: "Summon expired",
+  TurnStarted: "Turn started",
+  TurnEnded: "Turn ended",
+  RoundStarted: "Round started",
+  RoundEnded: "Round ended",
+  BattleStarted: "Battle started",
+  BattleEnded: "Battle ended",
+  EncounterStarted: "Encounter started",
+  EncounterWaveStarted: "Wave started",
+  EncounterWaveCleared: "Wave cleared",
+  EncounterCompleted: "Encounter completed",
+  OpeningInitiative: "Initiative adjusted",
+  FormationSelected: "Formation selected",
+  ReinforcementsQueued: "Reinforcements queued",
+  Log: "Combat message",
+};
+const { renderEventInspector, resetEventInspector } = createEventInspector({ $, esc, eventCategory, eventLabels, unitName });
+function renderActions(data) {
+  const p = data.pending;
+  if (!p) {
+    currentPendingKey = null;
+    selectedAction = null;
+  } else {
+    const pendingKey = `${p.actor.id}:${p.round}`;
+    if (pendingKey !== currentPendingKey) {
+      currentPendingKey = pendingKey;
+      selectedAction = null;
+    }
+  }
+  const nextSignature = JSON.stringify({
+    phase: data.phase,
+    actor: p?.actor?.id || null,
+    round: p?.round || null,
+    actions: p?.actions || [],
+    selected: selectedAction
+      ? {
+          key: selectedAction.key,
+          mode: selectedAction.mode || null,
+          targeting: selectedAction.targeting || null,
+        }
+      : null,
+  });
+  // Keep button nodes (and hover/focus state) between polls unless action state changes.
+  if (nextSignature === lastActionSignature) return;
+  lastActionSignature = nextSignature;
+  if (!p) {
+    $("turn-title").textContent =
+      data.phase === "finished"
+        ? "Encounter resolved"
+        : "Resolving enemy action…";
+    $("action-area").innerHTML =
+      `<div class="waiting">${data.phase === "finished" ? "The battle has ended." : "The engine is resolving combat…"}`;
+    $("command-prompt").textContent = "WAITING FOR THE ENGINE";
+    $("target-area").classList.add("hidden");
+    return;
+  }
+  $("turn-title").textContent = `${p.actor.name} · YOUR TURN`;
+  $("command-prompt").textContent = selectedAction
+    ? `SELECT A ${selectedAction.targeting?.toUpperCase() || "TARGET"} · ESC TO CANCEL`
+    : "CLICK AN ENEMY TO BASIC ATTACK";
+  const skills = p.actions.filter((a) => a.type === "skill");
+  let html = skills
+    .map(
+      (a) =>
+        `<button class="skill-chip ${a.usable ? "" : "unavailable"} ${selectedAction?.key === a.key ? "chosen" : ""}" data-skill="${esc(a.key)}" ${a.usable ? "" : "disabled"} title="${esc(a.description || a.name)}"><span class="skill-name">${esc(a.name)}</span><span class="skill-cost">${a.cost || 0} MP${a.cooldown ? ` · CD ${a.cooldown}` : ""}</span></button>`,
+    )
+    .join("");
+  const sw = p.actions.find((a) => a.type === "switch");
+  if (sw?.reserves?.some((x) => x.alive))
+    html += `<button class="skill-chip switch-chip" id="switch-action"><span class="skill-name">Switch</span><span class="skill-cost">Reserve</span></button>`;
+  $("action-area").innerHTML =
+    html ||
+    `<div class="waiting">No skills available. Click an enemy for a basic attack.</div>`;
+  document
+    .querySelectorAll("[data-skill]")
+    .forEach((b) =>
+      b.addEventListener("click", () => chooseSkill(b.dataset.skill, p)),
+    );
+  $("switch-action")?.addEventListener("click", () => chooseSwitch(sw));
+  if (!selectedAction) $("target-area").classList.add("hidden");
+}
+function showChoice(title, items, onChoose) {
+  const area = $("target-area");
+  area.classList.remove("hidden");
+  area.innerHTML = `<div class="choice-head"><strong>${esc(title)}</strong><button id="cancel-choice" class="mini-button">CANCEL</button></div><div class="target-buttons">${items.map((t) => `<button class="target-button" data-choice="${esc(t.id)}">${esc(t.label || t.name)}</button>`).join("")}</div>`;
+  $("cancel-choice").addEventListener("click", () => {
+    selectedAction = null;
+    area.classList.add("hidden");
+    $("command-prompt").textContent = "CLICK AN ENEMY TO BASIC ATTACK";
+    renderActions(current);
+  });
+  area
+    .querySelectorAll("[data-choice]")
+    .forEach((b) =>
+      b.addEventListener("click", () => onChoose(b.dataset.choice)),
+    );
+}
+function chooseSkill(key, p) {
+  const action = p.actions.find((a) => a.type === "skill" && a.key === key);
+  if (!action || !action.usable) return;
+  selectedAction = action;
+  if (action.targeting === "mode") {
+    showChoice(
+      `${action.name} · CHOOSE MODE`,
+      action.modes.map((m) => ({ id: m.id, label: m.label })),
+      (modeId) => {
+        const mode = action.modes.find((m) => m.id === modeId);
+        selectedAction = {
+          ...action,
+          mode: mode.id,
+          targeting: mode.targeting,
+          targets: mode.targets,
+        };
+        if (mode.targeting === "none")
+          sendDecision({ type: "skill", skillKey: action.key, mode: mode.id });
+        else
+          $("command-prompt").textContent =
+            `${mode.label.toUpperCase()} · CLICK A TARGET`;
+      },
+    );
+    return;
+  }
+  if (action.targeting === "none") {
+    sendDecision({ type: "skill", skillKey: action.key });
+    return;
+  }
+  $("command-prompt").textContent =
+    `${action.name.toUpperCase()} · CLICK A ${action.targeting.toUpperCase()}`;
+  $("target-area").classList.add("hidden");
+  renderActions(current);
+}
+function chooseSwitch(action) {
+  selectedAction = null;
+  const reserves = action.reserves.filter((x) => x.alive),
+    active = action.active.filter((x) => x.alive);
+  showChoice(
+    "DEPLOY A RESERVE",
+    reserves.map((x) => ({ id: x.id, name: x.name })),
+    (reserveId) =>
+      showChoice(
+        "REPLACE AN ACTIVE HERO",
+        active.map((x) => ({ id: x.id, name: x.name })),
+        (activeId) => sendDecision({ type: "switch", reserveId, activeId }),
+      ),
+  );
+}
+function onUnitClick(id, side) {
+  if (busy || !current?.pending) return;
+  const p = current.pending;
+  if (selectedAction) {
+    const action = selectedAction;
+    if (action.type !== "skill") return;
+    const valid = (action.targets || []).includes(id);
+    if (!valid) {
+      toast("That skill cannot target this unit.");
+      return;
+    }
+    sendDecision({
+      type: "skill",
+      skillKey: action.key,
+      ...(action.mode ? { mode: action.mode } : {}),
+      targetId: id,
+    });
+    return;
+  }
+  if (side === "enemy") {
+    const basic = p.actions.find((a) => a.type === "basic");
+    if (basic?.targets?.includes(id))
+      sendDecision({ type: "basic", targetId: id });
+  }
+}
+async function sendDecision(decision) {
+  if (busy) return;
+  busy = true;
+  selectedAction = null;
+  $("command-prompt").textContent = "ACTION RESOLVING…";
+  document.querySelectorAll(".unit-card").forEach((x) => (x.disabled = true));
+  $("action-area")
+    .querySelectorAll("button")
+    .forEach((x) => (x.disabled = true));
+  $("target-area").classList.add("hidden");
+  try {
+    await api("/api/action", { decision });
+    // The buttons and cards were disabled in place, so force both to redraw even
+    // when the next turn looks identical (same actor, round and unit values).
+    lastActionSignature = "";
+    lastCombatantSignature = "";
+    poll();
+  } catch (e) {
+    toast(e.message);
+    busy = false;
+    lastActionSignature = "";
+    lastCombatantSignature = "";
+    poll();
+  }
+}
+async function poll() {
+  if (polling) return;
+  if (pollTimer !== null) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+  polling = true;
+  try {
+    const data = await api("/api/state");
+    $("connection").textContent = "ENGINE ONLINE";
+    document.body.classList.remove("engine-offline");
+    if (data.phase !== "lobby") {
+      renderBattle(data);
+      if (data.pending) busy = false;
+      else if (data.phase === "finished" || data.phase === "error")
+        busy = false;
+    }
+  } catch (e) {
+    $("connection").textContent = "ENGINE OFFLINE";
+    document.body.classList.add("engine-offline");
+  } finally {
+    polling = false;
+    if (pollingActive) pollTimer = setTimeout(poll, 350);
+  }
+}
+function startPolling() {
+  pollingActive = true;
+  if (polling) return;
+  if (pollTimer !== null) clearTimeout(pollTimer);
+  pollTimer = setTimeout(poll, 350);
+}
+function stopPolling() {
+  pollingActive = false;
+  if (pollTimer !== null) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+}
+async function resetBattle() {
+  stopPolling();
+  // The arena is about to be hidden; leaving it fullscreen locks page scrolling.
+  $("battle-stage").classList.remove("fullscreen-fallback", "is-fullscreen");
+  if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+  await api("/api/reset", {});
+  current = null;
+  selected = [];
+  lastLog = [];
+  lastUnits.clear();
+  renderPreviousUnits.clear();
+  lastFxSeq = null;
+  fxQueue.length = 0;
+  fxPending.clear();
+  ((lastCombatantSignature = ""), (lastActionSignature = ""));
+  currentPendingKey = null;
+  selectedAction = null;
+  busy = false;
+  $("battle").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
+  renderRoster();
+}
+async function populateProfile(profileData) {
+  const select = $("profile-select");
+  const active = profileData.active;
+  select.innerHTML = (profileData.available || [])
+    .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`)
+    .join("");
+  select.value = active.id;
+  $("profile-description").textContent = active.description || "";
+  $("profile-select").disabled = (profileData.available || []).length < 2;
+  document
+    .querySelectorAll(".profile-name")
+    .forEach((el) => (el.textContent = active.name));
+  document
+    .querySelectorAll("[data-profile-label]")
+    .forEach((el) => (el.textContent = active.name.toUpperCase()));
+}
+let compositionCandidates = new Set();
+let latestBatchReport = null,
+  latestCompositionReport = null,
+  importedExperiment = null;
+async function loadRosterForActiveProfile(profileData) {
+  await populateProfile(profileData);
+  characters = profileData.characters || (await api("/api/characters"));
+  selected = [];
+  compositionCandidates = new Set();
+  renderCompositionPool();
+  const filter = $("faction-filter");
+  filter.innerHTML = '<option value="all">All factions</option>';
+  const factions = [
+    ...new Set(characters.map((c) => c.faction).filter(Boolean)),
+  ].sort();
+  factions.forEach((f) => {
+    const o = document.createElement("option");
+    o.value = f;
+    o.textContent = f;
+    filter.appendChild(o);
+  });
+  $("roster-count").textContent = characters.length;
+  renderRoster();
+}
+async function init() {
+  initWorkspaceTabs();
+  initArenaFullscreen();
+  initArenaFit();
+  initEffectsDock();
+  try {
+    const profileData = await api("/api/profile");
+    await loadRosterForActiveProfile(profileData);
+    $("connection").textContent = "ENGINE ONLINE";
+    const state = await api("/api/state");
+    if (state.phase && state.phase !== "lobby") {
+      selected = state.player?.active?.map((x) => x.id) || [];
+      lastLog = [];
+      lastUnits.clear();
+      renderPreviousUnits.clear();
+      lastCombatantSignature = "";
+      lastActionSignature = "";
+      currentPendingKey = null;
+      busy = !state.pending;
+      renderBattle(state);
+      startPolling();
+    }
+  } catch (e) {
+    $("connection").textContent = "SERVER OFFLINE";
+    toast(e.message);
+  }
+}
+$("profile-select").addEventListener("change", async (e) => {
+  try {
+    const response = await api("/api/profile", { id: e.target.value });
+    await loadRosterForActiveProfile(response);
+    toast(`Loaded ${response.active.name} profile`);
+  } catch (err) {
+    toast(err.message);
+    const currentProfile = await api("/api/profile");
+    await populateProfile(currentProfile);
+  }
+});
+
+$("faction-filter").addEventListener("change", renderRoster);
+$("active-slots").addEventListener("change", () => {
+  if (activeSlots() + reserveSlots() > 5) {
+    $("reserve-slots").value = String(Math.max(0, 5 - activeSlots()));
+  }
+  if (selected.length > totalSlots())
+    selected = selected.slice(0, totalSlots());
+  renderRoster();
+});
+$("reserve-slots").addEventListener("change", () => {
+  if (activeSlots() + reserveSlots() > 5) {
+    $("reserve-slots").value = String(Math.max(0, 5 - activeSlots()));
+    toast("Total deployment slots are capped at five.");
+  }
+  if (selected.length > totalSlots())
+    selected = selected.slice(0, totalSlots());
+  renderRoster();
+});
+$("start-battle").addEventListener("click", async () => {
+  try {
+    lastUnits.clear();
+    lastActionSignature = "";
+    const data = await api("/api/start", {
+      party: selected,
+      activeCount: activeSlots(),
+      reserveCount: reserveSlots(),
+      seed: $("seed").value,
+    });
+    renderBattle(data);
+    startPolling();
+  } catch (e) {
+    toast(e.message);
+  }
+});
+$("back-to-roster").addEventListener("click", resetBattle);
+function renderLineup() {
+  if (!current) return;
+  const rosterUnit = (unit) => characters.find((c) => c.id === unit.id) || {};
+  const statsMarkup = (unit) => {
+    const source = rosterUnit(unit), stats = { ...(source.stats || {}), ...(unit.stats || {}) };
+    const entries = [["HP", unit.maxHp ?? stats.HP], ["MP", unit.maxMp ?? stats.MP], ...Object.entries(stats).filter(([key]) => !["HP", "MP"].includes(key))];
+    const statRows = entries.filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => `<span><b>${esc(key)}</b> ${esc(Math.round(Number(value)))}</span>`).join("");
+    const skills = source.skills || source.skillSet || source.abilities || unit.skills || unit.skillSet || unit.abilities || [];
+    const skillList = Array.isArray(skills) ? skills : Object.entries(skills).map(([name, detail]) => ({ name, ...(typeof detail === "object" ? detail : { description: detail }) }));
+    const skillMarkup = skillList.length ? skillList.map((skill) => `<article class="lineup-ability"><strong>${esc(skill.name || skill.label || skill.id || "Ability")}</strong><p>${esc(skill.description || skill.desc || skill.details || "Description unavailable in battle data.")}</p></article>`).join("") : '<p class="lineup-muted">Skill descriptions are not exposed in this battle snapshot.</p>';
+    const passive = source.passiveDescription || source.passive || source.signatureAbility || unit.passiveDescription || unit.passive;
+    return `<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5><p>${esc(passive || "No passive description available.")}</p></div>`;
+  };
+  const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="/unit-icons/${encodeURIComponent(unit.id)}.webp" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
+  const allies = [...(current.player?.active || []), ...(current.player?.reserve || [])];
+  const enemies = [...(current.enemies || []), ...(current.summons || []).filter((u) => u.side === "enemy")];
+  $("lineup-content").innerHTML = renderTeam("Ally lineup", allies, "ally") + renderTeam("Enemy lineup", enemies, "enemy");
+}
+function openLineup() { renderLineup(); $("lineup-modal").hidden = false; $("lineup-close").focus(); }
+function closeLineup() { $("lineup-modal").hidden = true; $("lineup-toggle").focus(); }
+$("lineup-toggle").addEventListener("click", openLineup);
+$("lineup-close").addEventListener("click", closeLineup);
+$("lineup-modal").addEventListener("click", (event) => { if (event.target === $("lineup-modal")) closeLineup(); });
+
+function setLogOpen(open) {
+  const panel = $("combat-log-panel"),
+    toggle = $("log-toggle");
+  panel.classList.toggle("open", open);
+  panel.classList.toggle("collapsed", !open);
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute(
+    "aria-label",
+    open ? "Hide battle log" : "Show battle log",
+  );
+  toggle.querySelector(".log-toggle-label").textContent = "BATTLE LOG";
+  toggle.querySelector(".log-toggle-icon").textContent = open ? "−" : "＋";
+}
+$("log-toggle").addEventListener("click", () =>
+  setLogOpen($("combat-log-panel").classList.contains("collapsed")),
+);
+$("event-filter").addEventListener("change", () => {
+  resetEventInspector();
+  if (current) renderEventInspector(current.events || []);
+});
+document.addEventListener("pointerdown", (e) => {
+  const panel = $("combat-log-panel"),
+    toggle = $("log-toggle");
+  if (
+    panel.classList.contains("open") &&
+    !panel.contains(e.target) &&
+    !toggle.contains(e.target)
+  )
+    setLogOpen(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("lineup-modal").hidden) closeLineup();
+    if (selectedAction) {
+      selectedAction = null;
+      $("target-area").classList.add("hidden");
+      lastActionSignature = "";
+      if (current) renderActions(current);
+    }
+    if ($("combat-log-panel").classList.contains("open")) setLogOpen(false);
+  }
+});
+$("run-compositions").addEventListener("click", async () => {
+  const button = $("run-compositions"),
+    status = $("composition-status"),
+    results = $("composition-results"),
+    characterIds = [...compositionCandidates],
+    teamSize = Number($("composition-team-size").value),
+    battlesPerTeam = Number($("composition-battles").value),
+    startSeed = Number($("composition-seed").value),
+    policy = $("composition-policy").value;
+  if (characterIds.length < 3 || characterIds.length > 10) {
+    toast("Select 3–10 candidate characters.");
+    return;
+  }
+  if (
+    !Number.isInteger(teamSize) ||
+    teamSize < 2 ||
+    teamSize > 5 ||
+    teamSize > characterIds.length
+  ) {
+    toast("Choose a valid team size for the selected pool.");
+    return;
+  }
+  if (
+    !Number.isInteger(battlesPerTeam) ||
+    battlesPerTeam < 1 ||
+    battlesPerTeam > 10 ||
+    !Number.isInteger(startSeed)
+  ) {
+    toast("Check battles per team and starting seed.");
+    return;
+  }
+  const total = (() => {
+    let n = 1;
+    for (let i = 0; i < teamSize; i++)
+      n = (n * (characterIds.length - i)) / (i + 1);
+    return Math.round(n);
+  })();
+  status.textContent = `Testing up to ${Math.min(total, 40)} teams · ${battlesPerTeam} battle(s) each · shared seeds ${startSeed}–${startSeed + battlesPerTeam - 1}`;
+  button.disabled = true;
+  button.textContent = "ANALYZING…";
+  results.innerHTML = "";
+  try {
+    const report = await api("/api/compositions", {
+      characterIds,
+      teamSize,
+      battlesPerTeam,
+      startSeed,
+      policy,
+    });
+    latestCompositionReport = report;
+    results.innerHTML =
+      renderCompositionResults(report) + exportControls(report);
+    wireExportControls(results, report);
+    updateImportCompareButton();
+    status.textContent = `Analysis complete · ${report.config.testedCompositions} teams tested · ${report.config.totalCombinations} possible combinations`;
+  } catch (error) {
+    status.textContent = `Analysis failed: ${error.message}`;
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "ANALYZE TEAMS <span>→</span>";
+  }
+});
+$("run-batch").addEventListener("click", async () => {
+  const button = $("run-batch"),
+    status = $("batch-status"),
+    results = $("batch-results"),
+    battles = Number($("batch-count").value),
+    startSeed = Number($("batch-seed").value),
+    policy = $("batch-policy").value;
+  if (!Number.isInteger(battles) || battles < 1 || battles > 250) {
+    toast("Choose 1–250 battles for a batch.");
+    return;
+  }
+  if (!Number.isInteger(startSeed)) {
+    toast("Start seed must be an integer.");
+    return;
+  }
+  button.disabled = true;
+  button.innerHTML = "RUNNING… <span>⟳</span>";
+  status.textContent = `Running ${battles} battles from seed ${startSeed}…`;
+  results.innerHTML = "";
+  try {
+    const report = await api("/api/batch", { battles, startSeed, policy });
+    latestBatchReport = report;
+    results.innerHTML = renderBatchReport(report) + exportControls(report);
+    wireExportControls(results, report);
+    updateImportCompareButton();
+    status.textContent = `Batch complete · ${report.summary.completed} completed · ${report.summary.failed} failed · seeds ${report.config.startSeed}–${report.config.endSeed}`;
+  } catch (error) {
+    status.textContent = `Batch failed: ${error.message}`;
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "RUN BATCH <span>→</span>";
+  }
+});
+$("experiment-import-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const status = $("experiment-import-status"),
+    output = $("experiment-compare-results");
+  status.textContent = "Validating imported experiment…";
+  output.textContent = "";
+  try {
+    const raw = JSON.parse(await file.text());
+    const validation = await api("/api/experiments/import", raw);
+    importedExperiment = {
+      schema: raw.schema,
+      kind: raw.kind,
+      label: raw.label || file.name,
+      createdAt: raw.createdAt,
+      profile: raw.profile,
+      report: raw.report,
+    };
+    status.textContent = `Imported ${validation.kind} experiment · ${validation.profile.name || validation.profile.id} · ${validation.createdAt || "date unavailable"}`;
+    updateImportCompareButton();
+  } catch (error) {
+    importedExperiment = null;
+    status.textContent = `Import rejected: ${error.message}`;
+    updateImportCompareButton();
+  }
+});
+$("compare-imported").addEventListener("click", async () => {
+  if (!importedExperiment) return;
+  const latest =
+    importedExperiment.kind === "batch"
+      ? latestBatchReport
+      : latestCompositionReport;
+  if (!latest) return;
+  const button = $("compare-imported"),
+    status = $("experiment-import-status"),
+    output = $("experiment-compare-results");
+  button.disabled = true;
+  status.textContent = "Comparing imported experiment with latest session run…";
+  try {
+    const candidate = {
+      schema: importedExperiment.schema,
+      kind: importedExperiment.kind,
+      label: "Latest session run",
+      createdAt: new Date().toISOString(),
+      profile: latest.profile,
+      report: latest,
+    };
+    const comparison = await api("/api/experiments/compare", {
+      baseline: importedExperiment,
+      candidate,
+    });
+    output.textContent = JSON.stringify(comparison, null, 2);
+    status.textContent =
+      "Comparison complete. Review configuration and profile warnings before interpreting differences.";
+  } catch (error) {
+    status.textContent = `Comparison failed: ${error.message}`;
+    output.textContent = "";
+    toast(error.message);
+  } finally {
+    updateImportCompareButton();
+  }
+});
+init();
+
+// Battle polling stops in the lobby, so check the server there too.
+setInterval(async () => {
+  if (pollingActive) return;
+  let online = true;
+  try { await api("/api/state"); } catch (_) { online = false; }
+  $("connection").textContent = online ? "ENGINE ONLINE" : "ENGINE OFFLINE";
+  document.body.classList.toggle("engine-offline", !online);
+}, 5000);

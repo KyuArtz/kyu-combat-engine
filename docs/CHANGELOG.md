@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — v0.1.13 architecture milestone
+
+### Architecture / Phase C progress
+- Consolidated canonical battle orchestration, reusable mechanics and enemy AI under `combat-core/core/`, `combat-core/systems/` and `combat-core/ai/`. Historical `core/`, `systems/` and `ai/` module paths remain compatibility facades.
+- Removed the default profile-content dependency from canonical Combat Core. New application composition supplies `contentPort`; the legacy `core/battle.js` facade preserves default content behavior for older direct callers.
+- Completed the presentation-port and application profile-composition boundaries, and updated architecture checks to enforce the canonical namespace and dependency direction.
+- Added canonical `tooling/simulator/` and `tooling/scripts/` implementations while retaining legacy launchers and existing npm command strings.
+- Added canonical terminal and browser implementations under `adapters/`; legacy `ui/` paths remain available during migration.
+- Centralized baseline stat keys and documented Physical versus mastery damage identities under `domain/stats/`.
+- Moved the read-only decision-view and incoming-pressure telemetry contracts into `runtime/`; AI and systems no longer import core compatibility paths.
+- Moved LOTC and FOD battle-factory assembly into `application/profiles/`, leaving profile data and actor factories under `content/`.
+- Updated browser and terminal entry points to use canonical adapter implementations; legacy UI launchers remain available.
+- Added regression coverage for the new domain and architecture boundaries.
+
+
+## 0.1.12 — Combat Core boundary work (continued)
+- Added validated RNG, event and content ports to battle composition. Custom adapters can be injected through `rngPort`, `eventPort` and `contentPort`; the legacy `events` and `content` options remain supported. The content contract covers encounters, wave/reinforcement creation, playable rosters, skills and enemy policies. The resolved ports are exposed on the battle instance for inspection.
+- Moved LOTC character-specific effect targeting, damage modifiers, healing bonuses, regeneration, elemental attunement and flashpoint behavior into profile-owned effect rules. Shared effect execution now uses optional profile rule hooks.
+
+- Split the mixed shared content runtime into focused effect, passive and summon handler modules. LOTC and FOD composition now imports only the handler families it uses.
+- Retained `content/shared/runtime.js` as a backwards-compatible facade for existing integrations and regression tests.
+- Added architecture regression coverage for the focused imports and compatibility exports. No combat calculations, skill data, encounter data or battle rules were intentionally changed.
+- Moved LOTC character passive event handlers into `content/lotc/passives.js`; FOD passives remain profile-owned in `content/fod/passives.js`. The legacy shared passive module now re-exports the LOTC factory for compatibility.
+- Extracted summon activation timing, owner-turn duration, expiry, owner-defeat dismissal and destruction reactions into `systems/summons/lifecycle.js`; passive runtime now delegates these operations.
+- Moved LOTC summon activation handlers into `content/lotc/summons.js`; retained `content/shared/summonHandlers.js` as a compatibility alias. Added architecture regression checks for both boundaries. No summon timing or gameplay behavior was intentionally changed.
+- Added a validated presentation port for prompts, menus, logs and status screens. `createBattle` accepts `presentationPort`; the historical `ui` and `output` options are adapted for compatibility. Extracted the headless presentation implementation under `adapters/presentation/` while retaining the old core import path.
+- Added `application/compositionRoot.js` and routed browser and batch-simulation battle creation through it. Profile-specific assembly remains in profile modules for a later extraction; terminal/browser adapter relocation and tooling relocation are still pending.
+
+### Breaking changes
+
+- None. Existing `ui` / `output` options and imports from `core/headlessUI.js` and `content/shared/runtime.js` remain supported.
+
 ## 0.1.12 — architecture foundation (continued)
 
 - Extracted actor construction and faction-affinity validation/resolution into the new `domain/` layer.
@@ -280,3 +312,8 @@
 - Node engine requirement raised to 18.17 (recursive `readdir` used by the layering test).
 - Fresh tests: engine smoke, determinism, reserve deployment, empty-registry guards,
   registration, injected UI, layering guard and small parties.
+
+
+### Architecture follow-up — shared runtime contracts
+- Moved shared combat-event vocabulary/dispatch validation and skill-message formatting into canonical `runtime/` modules.
+- Kept `core/` compatibility facades for existing consumers while removing those core-path dependencies from systems and AI.

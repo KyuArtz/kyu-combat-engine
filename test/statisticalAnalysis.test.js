@@ -1,9 +1,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { wilsonInterval, twoProportionZTest, adjustBonferroni, summarizeProportion } = require("../simulator/statisticalAnalysis");
-const { analyzeCompositions } = require("../simulator/compositionAnalysis");
-const { loadProfile } = require("../content/profiles");
+const { wilsonInterval, twoProportionZTest, adjustBonferroni, summarizeProportion } = require("../simulator/statisticalAnalysis.js");
+const { analyzeCompositions } = require("../simulator/compositionAnalysis.js");
+const { loadProfile } = require("../content/profiles/index.js");
 
 test("Wilson interval is bounded, ordered and null for zero trials", () => {
   const interval = wilsonInterval(7, 10);

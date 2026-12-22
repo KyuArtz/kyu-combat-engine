@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { runProfileBatch, validateEncounterId } = require('../simulator/profileBatch');
-const { loadProfile } = require('../content/profiles');
+const { runProfileBatch, validateEncounterId } = require('../simulator/profileBatch.js');
+const { loadProfile } = require('../content/profiles/index.js');
 
 test('profile batch runner completes seeded profile battles and aggregates analytics', async () => {
   const report = await runProfileBatch(loadProfile('fod'), { battles: 1, startSeed: 31415, maxTurns: 300, policy: 'basic' });

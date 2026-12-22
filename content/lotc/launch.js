@@ -1,9 +1,9 @@
 
 "use strict";
 
-const { createLotcBattle, registerLotcRoster } = require("./index");
-const { createTrainingOpponents: opponentFactory } = require("../../data/trainingOpponents");
-const { createTerminalUI } = require("../../ui/terminal");
+const { createLotcBattle, registerLotcRoster } = require("./index.js");
+const { createTrainingOpponents: opponentFactory } = require("../../data/trainingOpponents.js");
+const { createTerminalUI } = require("../../adapters/terminal/terminal.js");
 
 registerLotcRoster();
 

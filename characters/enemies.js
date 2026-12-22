@@ -1,7 +1,8 @@
-const { makeActor } = require("../domain/actors/actorFactory");
+const { makeActor } = require("../domain/actors/actorFactory.js");
+const { ENEMY_STAT_KEY_SET: ENEMY_STAT_KEYS } = require("../domain/stats/statDefinitions.js");
 
-const enemyDefinitions = require("../data/enemies");
-const encounters = require("../data/encounters");
+const enemyDefinitions = require("../data/enemies/index.js");
+const encounters = require("../data/encounters/index.js");
 
 function createEnemy(name, stats, skillSet = null) {
   return makeActor({
@@ -40,7 +41,6 @@ function createEnemyFromDefinition(definition, { stats: statOverrides = {}, acto
   });
 }
 
-const ENEMY_STAT_KEYS = new Set(["HP", "MP", "ATK", "MPow", "DEF", "RES", "SPD", "CritRate", "Evasion"]);
 
 function normalizeEnemyEntry(entry) {
   if (typeof entry === "string") return { enemyId: entry, stats: {}, instanceId: null };
