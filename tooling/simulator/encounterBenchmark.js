@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadProfile } = require('../../content/profiles/index.js');
+const { loadProfile } = require('../../application/profiles/index.js');
 const { runBenchmarkSuite } = require('./benchmarkSuite.js');
 
 const SCHEMA_VERSION = 'combat-lab-encounter-benchmark-1';

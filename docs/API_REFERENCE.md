@@ -1,84 +1,104 @@
 # API Reference
 
-This describes the supported programmatic entry points visible in the 0.1.12 codebase. Internal modules are implementation details unless explicitly documented otherwise.
+This is the supported programmatic interface for the v0.1 public API. New integrations should import the package root (`require("kyu-combat-engine")`) rather than reaching into implementation folders.
 
-## 1. Package entry point
-
-`index.js` is the CommonJS package/CLI entry point. When executed directly it starts the terminal application. It also re-exports selected stress, balance analytics, composition, role-coverage and statistical-analysis helpers from `simulator/`. The package is private and has no formal semver stability guarantee.
-
-## 2. Content profiles
+## 1. Supported package API
 
 ```js
-const { loadProfile, listProfiles } = require("./content/profiles");
-const profile = loadProfile("lotc"); // or "fod"
-console.log(listProfiles());
+const {
+  createProfileBattle,
+  createBattle,
+  createEventBus,
+  profiles,
+  defaultRngPort,
+} = require("kyu-combat-engine");
+
+console.log(profiles.list());
+const battle = createProfileBattle("lotc", { seed: 12345 });
+try {
+  await battle.run();
+} finally {
+  battle.close();
+}
 ```
 
-A profile exposes:
+The package root exports only these supported members:
 
-| Member | Purpose |
+| Export | Purpose |
 |---|---|
-| `id`, `name`, `description` | Profile identity and display metadata. |
-| `characterIds` | IDs of playable characters in the profile. |
-| `listCharacters()` | User-facing character summaries. |
-| `createActor(id, side?)` | Create a fresh actor instance. |
-| `createBattle(options?)` | Create a battle with profile content installed. |
-| `skillSets` | Profile-authored skill-set definitions. |
-| `enemyContent` | Profile-scoped enemy, skill, AI and encounter content. |
+| `API_VERSION` | Public API line (`"0.1"`), separate from the package version. |
+| `version` | Current package version from `package.json`. |
+| `createProfileBattle(profileOrId, options?)` | Create a battle using a registered profile ID or a validated profile object. |
+| `createBattle(options?)` | Lower-level Combat Core factory. A complete `contentPort` is required. |
+| `createEventBus(options?)` | Create a synchronous event port. Pass `{ record: true }` to retain event history. |
+| `defaultRngPort` | Default seedable RNG adapter for custom battle composition. |
+| `profiles` | Frozen namespace for profile registration and discovery. |
 
-Profile registration is process-global; duplicate IDs are rejected.
+The export object and its `profiles` namespace are frozen. Objects returned by the profile registry and battle factory are not deeply immutable.
 
-## 3. Creating a battle
+## 2. Profile discovery and registration
 
 ```js
-const { createBattle } = require("./core/battle");
-const battle = createBattle({ ui, seed: 12345, maxActive: 3, maxTurns: 180 });
+const { profiles, createProfileBattle } = require("kyu-combat-engine");
+
+const available = profiles.list();
+const lotc = profiles.load("lotc");
+const fod = profiles.get("fod"); // null when not registered
+const battle = createProfileBattle(lotc, { seed: 42 });
 ```
 
-The returned object exposes `run()`, `close()`, mutable `state`, `events`, and the battle-scoped `dealDamage(...)` operation. `createBattle()` is the lower-level engine factory. For LOTC/FOD applications, prefer `profile.createBattle()` so profile skills, passives, enemy catalogs and default encounters are configured together.
+`profiles` provides:
 
-Common options:
-
-| Option | Purpose |
+| Method | Behavior |
 |---|---|
-| `ui` | UI adapter implementing the UI contract. |
-| `seed` | Seed for deterministic RNG. |
-| `maxTurns` | Safety cap on actor turns. |
-| `maxActive`, `enemyMaxActive` | Active formation capacity. |
-| `partyFactory`, `opponentFactory` | Supply actor instances. |
-| `encounter` | Encounter ID from the active content catalog. |
-| `content` | Override selected content loaders. |
-| `controllers` | Supply player/enemy/summon decision controllers. |
-| `events` | Inject an event bus. |
-| `sides`, `statSet` | Configure named sides and required stat keys while retaining current ally/enemy allegiance semantics. |
-| `readinessScheduler` | Select turn-readiness implementation. |
-| `openingInitiative` | Select opening initiative rule. |
+| `list()` | Returns profile metadata (`id`, `name`, `description`). |
+| `get(id)` | Returns a registered profile or `null`. |
+| `load(id)` | Returns a registered profile or throws with available IDs. |
+| `register(profile)` | Validates and registers a profile in the current process. Duplicate IDs are rejected. |
 
-The full option normalization is in `combat-core/core/battleConfig.js`; battle assembly is in `combat-core/core/battle.js`. Check these implementations before relying on less common options.
+A registered profile must provide `id`, `listCharacters()`, `characterIds`, `createActor(id, side?)`, and `createBattle(options?)`. Declarative skill/enemy content is checked against the content-contract declarations at registration and again at battle composition.
 
-## 4. Actors
+Registration is process-local and is not persisted. Built-in profiles are loaded by the application registry. A custom profile should own its actor/content factories and compose its handlers through the documented content and runtime contracts; it should not mutate the old global character/faction registries.
 
-Use `profile.createActor(id, side)` to create profile characters. Actor instances are mutable; create a fresh actor for every battle. The lower-level factory is currently `characters/actorFactory.js` and is not a separately versioned domain API.
+## 3. Creating battles
 
-## 5. Controllers and UI
+Prefer `createProfileBattle("lotc", options)` or `createProfileBattle("fod", options)` for built-in content. The profile factory supplies its own characters, skill definitions, enemy content, passive/summon handlers and defaults.
 
-Controllers can be functions or objects with `chooseAction(view)`. They receive a read-only decision view built by `runtime/decisionView.js`; they should choose legal actions/targets and must not mutate battle state.
+`createBattle(options)` is the lower-level engine entry point. It requires a complete `contentPort` implementing:
 
-The UI contract is defined by `combat-core/core/ports/presentationPort.js`. The terminal implementation is `adapters/terminal/terminal.js`; browser interaction is handled by `adapters/browser/server.js` and browser client modules. The combat core must not import terminal or browser implementations.
+- Objects: `encounters`, `playableFactions`, `enemyPolicies`.
+- Functions: `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `createSkills`.
+- Optional function: `getCharacterPreview(actor)`.
 
-## 6. Events and determinism
+The canonical option is `contentPort`. The former `content` option and older UI/event aliases remain compatibility behavior on the implementation-level factory; new integrations should use `contentPort`, `presentationPort` and `eventPort`.
 
-Structured events are defined/emitted through `runtime/combatEvents.js` and `combat-core/core/eventBus.js`. Analytics, reports, replay and the browser consume these events. Treat event names and payloads as an integration contract; additive fields are safer than renaming or removing fields.
+Common battle options include `seed`, `maxTurns`, `maxActive`, `enemyMaxActive`, `partyFactory`, `opponentFactory`, `encounter`, `controllers`, `rngPort`, `eventPort`, `presentationPort`, `sides` and `statSet`. See the implementation contract tests and [Integration Contracts](INTEGRATION_CONTRACTS.md) for adapter shapes. Options not listed in this guide should be treated as internal until added here.
 
-Battle randomness is intended to flow through `combat-core/core/rng.js`. A fixed seed plus identical content and decisions should reproduce a battle. Changes to random draw order can change replay and benchmark results even if visible rules appear unchanged.
+The battle object currently exposes `run()`, `close()`, `state`, `events`, `ports` and `dealDamage(...)`. `state` is live mutable runtime state, not a versioned save-game format.
 
-## 7. Extension points
+## 4. Actors and profile content
 
-Current extension mechanisms include runtime registries in `combat-core/core/registry.js`; declarative skills interpreted by `combat-core/core/skillInterpreter.js`; effect, passive and summon registries under `combat-core/systems/`; profile-scoped content loaders from `content/shared/enemyContent.js`; injected content loaders/handlers; and controller/UI injection.
+For built-in profiles, use `profile.createActor(id, side)` to create a fresh actor instance. Do not share mutable actors between battles. Profile content definitions, enemy policies and encounter declarations live under `content/`; application assembly lives under `application/`.
 
-See [Content Authoring](CONTENT_AUTHORING.md) and [Architecture](ARCHITECTURE.md) for content conventions and intended dependency boundaries.
+The lower-level actor factory under `domain/actors/` is an implementation-oriented domain helper, not an independently versioned package-level API.
 
+## 5. Controllers, events and deterministic execution
 
-## Canonical module paths and compatibility
+Controllers may be functions or objects with `chooseAction(view)`. They should choose legal actions/targets and must not mutate battle state. Decision views are read-only snapshots produced by runtime code.
 
-Canonical battle orchestration, mechanics and enemy AI now live under `combat-core/`. New integrations should import from `combat-core/core/`, `combat-core/systems/` and `combat-core/ai/`. Historical `core/`, `systems/` and `ai/` module paths remain compatibility facades for the v0.1.13 architecture migration. The legacy `core/battle.js` facade also supplies default content for older direct callers; new application composition should use `application/profiles/` and pass an explicit validated `contentPort` to the canonical battle factory.
+`createEventBus({ record: true })` provides synchronous `emit`, `on` and `onAny` methods and an event `history`. Event payloads are intended to be structured-clone friendly; consumers should persist event IDs/names and payloads rather than actor object references. Treat the documented event vocabulary as an integration contract. Additive payload fields are safer than renaming or removing existing fields.
+
+The default RNG adapter uses a seedable state. A fixed seed, identical content and identical decisions are expected to reproduce the same battle as long as random draw order remains unchanged. Custom RNG adapters must preserve serializable state if they need deterministic replay.
+
+## 6. Compatibility and internal modules
+
+The package root is the only supported public module entry. `require("kyu-combat-engine/legacy")` remains available for the historical CLI/diagnostic entry during the v0.1.13 compatibility cycle. The `index.js` file is still the `npm start` command-line launcher; it is not the public package API.
+
+Deep paths such as `core/`, `systems/`, `ai/`, `characters/`, `data/`, `content/profiles/`, `simulator/`, `scripts/`, `ui/` and `testkit/` are legacy or internal paths. Canonical implementations and the deprecation schedule are listed in [Compatibility and Deprecations](COMPATIBILITY.md). Do not build new integrations on these paths.
+
+## 7. Related documentation
+
+- [Content Authoring](CONTENT_AUTHORING.md) — profile content, skills, passives, enemies, AI policies and encounters.
+- [Architecture](ARCHITECTURE.md) — layer boundaries and canonical ownership.
+- [Integration Contracts](INTEGRATION_CONTRACTS.md) — host portability, persistence limits and extension contracts.
+- [Compatibility and Deprecations](COMPATIBILITY.md) — legacy path migration and retirement rules.

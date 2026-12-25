@@ -21,7 +21,11 @@
 - [x] Move terminal and browser implementations under `adapters/` (legacy `ui/` paths retained for compatibility).
 - [x] Move simulator, replay, benchmark, validation and asset tooling under `tooling/` (legacy launchers and npm command strings retained).
 - [x] Move shared event vocabulary and message formatting into runtime primitives so systems and AI no longer depend on core compatibility paths.
-- [ ] Define a small supported public API and deprecation policy for legacy import paths.
+- [x] Define a small supported package-root API in `api/index.js`, with a controlled CommonJS package entry and legacy CLI subpath.
+- [x] Move profile discovery/registration from `content/profiles/index.js` to `application/profiles/index.js`; retain the old path as a tested facade.
+- [x] Document legacy path mappings, deprecation rules, and removal gates in `docs/COMPATIBILITY.md`.
+- [x] Review Node/browser portability, persistence and extension/plugin limits in `docs/INTEGRATION_CONTRACTS.md`.
+- [ ] Retire compatibility wrappers and the copied `ui/web/` static mirror after the v0.1.13 compatibility cycle and a clean consumer audit (earliest planned window: v0.2.0).
 
 ## Engine and content
 
@@ -37,7 +41,10 @@
 
 - [ ] Independent multi-side hostility, targeting and victory rules, if required.
 - [ ] Replacing canonical HP/MP/ATK/MPow/DEF/RES/SPD semantics, if required.
-- [ ] Revisit runtime portability and non-Node hosts after domain and adapter boundaries are established.
+- [x] Record current Node/browser host constraints and the required adapter boundary.
+- [ ] Implement a runtime-neutral core build or additional host adapters if non-Node deployment becomes a requirement.
+- [ ] Define and implement a versioned persistence/snapshot contract if durable save/restore becomes a requirement.
+- [ ] Define plugin manifests, trust/lifecycle rules and isolation before introducing third-party plugin loading.
 
 ## Project decisions
 

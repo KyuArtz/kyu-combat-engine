@@ -17,7 +17,9 @@ Open `http://127.0.0.1:4173` in your browser. Use `npm run fod:web` to start wit
 
 - [User Guide](docs/USER_GUIDE.md) — setup, browser UI, terminal play, commands and analysis workflows.
 - [Architecture](docs/ARCHITECTURE.md) — system boundaries, dependency rules, current structure and staged target architecture.
-- [API Reference](docs/API_REFERENCE.md) — public entry points, battle factory, profiles, events and extension contracts.
+- [API Reference](docs/API_REFERENCE.md) — supported package-root API, battle factory and profile discovery.
+- [Compatibility and Deprecations](docs/COMPATIBILITY.md) — legacy import paths and retirement policy.
+- [Integration Contracts](docs/INTEGRATION_CONTRACTS.md) — runtime ports, portability, persistence and extension limits.
 - [Content Authoring](docs/CONTENT_AUTHORING.md) — characters, skills, passives, enemies, AI policies and encounters.
 - [Development Guide](docs/DEVELOPMENT.md) — repository workflow, tests, validation and migration rules.
 - [Changelog](docs/CHANGELOG.md) — version history and breaking changes.

@@ -8,7 +8,7 @@ LOTC and FOD are independent profiles:
 
 - `content/lotc/` contains LOTC character data, skill sets, passive wiring and enemy content.
 - `content/fod/` contains FOD character data, skill sets, passive wiring and enemy content.
-- `content/profiles/` registers profile adapters.
+- `content/profiles/` contains the historical profile registry facade and profile definitions; canonical discovery/registration is owned by `application/profiles/`.
 - `content/shared/` contains reusable content runtime handlers, shared training/example content, the default enemy policy and the profile-scoped enemy-content factory.
 - `content/registries/` contains the generic registry helper used by legacy catalog APIs; runtime effect/passive/summon handler registries remain with Combat Core.
 

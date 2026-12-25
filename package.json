@@ -3,14 +3,14 @@
   "version": "0.1.12",
   "private": true,
   "description": "Profile-driven neutral turn-based combat engine and analysis lab with deterministic batch simulation, scenario building, composition and statistical analysis.",
-  "main": "index.js",
+  "main": "api/index.js",
   "type": "commonjs",
   "engines": {
     "node": ">=18.17.0"
   },
   "scripts": {
     "start": "node index.js",
-    "test": "node --test",
+    "test": "node --test --test-reporter=dot",
     "stress": "node tooling/simulator/cli.js",
     "compare": "node tooling/simulator/compare.js",
     "lotc": "node application/launchers/lotcTerminal.js",
@@ -23,7 +23,11 @@
     "validate:profiles": "node tooling/simulator/profileValidationCli.js",
     "portraits": "node tooling/scripts/portraits.js",
     "experiment": "node tooling/simulator/experimentCli.js",
-    "verify": "node tooling/scripts/verify.js",
+    "verify": "npm run check:syntax && npm test && npm run validate:profiles",
     "check:syntax": "node tooling/scripts/verify.js --syntax-only"
+  },
+  "exports": {
+    ".": "./api/index.js",
+    "./legacy": "./index.js"
   }
 }

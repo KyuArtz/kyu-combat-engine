@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadProfile } = require('../../content/profiles/index.js');
+const { loadProfile } = require('../../application/profiles/index.js');
 const { runBenchmarkSuite, compareBenchmarkSuites } = require('./benchmarkSuite.js');
 
 async function main(args = process.argv.slice(2)) {

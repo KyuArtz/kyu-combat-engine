@@ -1,3 +1,6 @@
+// Historical CLI/diagnostic facade. New integrations should import the package root.
+// The programmatic helpers re-exported here remain available through the ./legacy subpath
+// during the v0.1.13 compatibility cycle.
 const { createBattle } = require("./combat-core/core/battle.js");
 const { createTerminalUI } = require("./adapters/terminal/terminal.js");
 const { PLAYABLE_FACTIONS } = require("./characters/roster.js");

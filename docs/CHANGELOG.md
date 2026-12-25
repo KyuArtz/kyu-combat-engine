@@ -2,6 +2,19 @@
 
 ## Unreleased — v0.1.13 architecture milestone
 
+### Architecture / Phase F progress
+- Added the deliberately small CommonJS package API under `api/index.js`; package-root imports now expose profile battle creation, the lower-level battle factory, event-bus creation, the default RNG port and profile discovery.
+- Set the package `main`/root export to the public API while keeping `npm start` and the historical CLI/diagnostic module available through `index.js` and the `./legacy` subpath.
+- Moved canonical profile registration/discovery from `content/profiles/index.js` into `application/profiles/index.js`; retained the old content path as a tested compatibility facade.
+- Added a compatibility/deprecation inventory and explicit removal gates. Legacy core, systems, AI, simulator, scripts, UI, content and testkit paths remain available for the v0.1.13 compatibility cycle; no compatibility wrappers or copied browser assets were deleted in this milestone.
+- Documented current runtime portability, persistence/replay and plugin/extension guarantees. The engine does not yet provide a durable save-game schema, general plugin loader, sandbox or non-Node runtime distribution.
+- Added public API tests for package self-reference, profile discovery, profile-ID battle creation, compatibility registry identity and structured event recording.
+- Updated `npm run verify` to run syntax checks, the standard `npm test` command and profile validation as separate steps; the syntax scanner now includes the `api/` directory.
+
+### Breaking changes
+- Package-root programmatic imports now resolve to the documented public API rather than the former broad CLI/diagnostic export set. Existing callers of those historical exports can temporarily use `require("kyu-combat-engine/legacy")` or the direct `index.js` path. The CLI command (`npm start`) remains unchanged.
+- Deep package subpath imports are not exposed by the package `exports` map; use the documented package-root API. In-repository relative legacy paths remain available during the compatibility cycle.
+
 ### Architecture / Phase C progress
 - Consolidated canonical battle orchestration, reusable mechanics and enemy AI under `combat-core/core/`, `combat-core/systems/` and `combat-core/ai/`. Historical `core/`, `systems/` and `ai/` module paths remain compatibility facades.
 - Removed the default profile-content dependency from canonical Combat Core. New application composition supplies `contentPort`; the legacy `core/battle.js` facade preserves default content behavior for older direct callers.

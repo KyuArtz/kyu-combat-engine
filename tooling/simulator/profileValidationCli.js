@@ -1,5 +1,5 @@
 "use strict";
-const { listProfiles, loadProfile } = require("../../content/profiles/index.js");
+const { listProfiles, loadProfile } = require("../../application/profiles/index.js");
 const { validateContentProfile } = require("../../content/contracts/profileValidation.js");
 const results = listProfiles().map(({ id }) => validateContentProfile(loadProfile(id)));
 let hasErrors = false;

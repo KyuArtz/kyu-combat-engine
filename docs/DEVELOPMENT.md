@@ -51,7 +51,14 @@ The intended dependency direction is **Domain → Combat Core → Content Compos
 
 The repository is mid-transition. See [Architecture](ARCHITECTURE.md) for current pressure points and staged migration. Do not perform a broad folder move without updating imports, compatibility entry points, tests, package scripts and documentation in the same change.
 
-## 5. Change workflow
+## 5. Public API and compatibility
+
+- `api/index.js` is the supported package-root API. Add exports deliberately and document their contracts before exposing them.
+- `index.js` remains the command-line launcher and historical diagnostic facade; `npm start` is independent of the package `main` entry.
+- Do not remove legacy facades based only on an in-repository search. Follow the removal gates in [Compatibility and Deprecations](COMPATIBILITY.md).
+- Profile registration is process-local. Do not treat it as a persistent plugin catalog or save-game registry.
+
+## 6. Change workflow
 
 1. Inspect the current baseline and affected boundaries.
 2. Define behavior and compatibility constraints before moving files.
@@ -61,6 +68,6 @@ The repository is mid-transition. See [Architecture](ARCHITECTURE.md) for curren
 6. Update relevant guides/reference and changelog when behavior or architecture changes.
 7. Package only after tests and archive integrity checks pass.
 
-## 6. Distribution
+## 7. Distribution
 
 The package is private and no license is included. Do not publish to npm or imply an open-source license. GitHub distribution and manual ZIP packaging are separate release activities.
