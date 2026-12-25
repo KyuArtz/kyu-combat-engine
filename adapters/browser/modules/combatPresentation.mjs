@@ -77,10 +77,7 @@ export function createCombatPresentation({ $, esc, colorFor, portrait, bar, disp
     $("ally-active-states").innerHTML = statusIcons(allyActiveStates, "ally", false);
     $("enemy-active-states").innerHTML = statusIcons(enemyActiveStates, "enemy", false);
     $("enemy-reserve-states").innerHTML = statusIcons(enemies.filter((unit) => unit.reserve && unit.alive && !unit.incapacitated), "enemy", true);
-    const waveReserves = data.upcomingWaves || [];
-    $("enemy-wave-reserves").innerHTML = waveReserves.map((wave) =>
-      `<div class="wave-reserve-group" title="${esc(wave.name)}"><span class="wave-reserve-label">WAVE ${wave.index}</span><div class="arena-unit-states">${statusIcons(wave.enemies || [], "enemy", true)}</div></div>`
-    ).join("");
+
     document.querySelectorAll(".combat-side-wrap .unit-card, .reserve-row .unit-card, .incapacitated-row .unit-card").forEach((card) => card.addEventListener("click", () => onUnitClick(card.dataset.unit, card.dataset.side)));
     renderEffects(data);
   }

@@ -161,20 +161,6 @@ function snapshot() {
   const waveIndex = state.encounter?.waveIndex ?? 0;
   const activeWave = waveDefinitions[waveIndex] || { id: `wave-${waveIndex + 1}`, name: `Wave ${waveIndex + 1}`, enemies: [] };
   const wave = { index: waveIndex + 1, count: waveDefinitions.length, id: activeWave.id || `wave-${waveIndex + 1}`, name: activeWave.name || `Wave ${waveIndex + 1}` };
-  const upcomingWaves = waveDefinitions.slice(waveIndex + 1).map((definition, offset) => ({
-    index: waveIndex + offset + 2, id: definition.id || `wave-${waveIndex + offset + 2}`,
-    name: definition.name || `Wave ${waveIndex + offset + 2}`,
-    enemies: (definition.enemies || []).map((entry) => {
-      const enemyId = typeof entry === "string" ? entry : entry.enemy;
-      const enemyDefinition = profile.enemyContent?.enemies?.[enemyId] || {};
-      return {
-        id: entry && typeof entry === "object" && entry.instanceId ? `${enemyId}-${entry.instanceId}` : enemyId,
-        name: enemyDefinition.name || String(enemyId || "Unknown enemy").replace(/^(lotc|fod)_/, "").replaceAll("_", " "),
-        role: enemyDefinition.role || "", side: "enemy", faction: enemyDefinition.faction || "unknown", reserve: true, alive: true,
-      };
-    }),
-  }));
-  const upcoming = upcomingWaves.flatMap((entry) => entry.enemies);
   const acting = session.pending && state.actors.find((actor) => actor.alive && actor.id === session.pending.actor.id);
   const initiative = session.phase === "finished" ? [] : forecastTurns(state, (actor, stat) => effectiveStat(state, actor, stat), acting || null)
     .map((actor) => ({ id: actor.id, name: actor.name, side: actor.side }));
@@ -188,8 +174,6 @@ function snapshot() {
     player,
     enemies,
     wave,
-    upcomingWaves,
-    upcoming,
     initiative,
     summons,
     pending: session.pending ? {
@@ -233,7 +217,7 @@ async function startBattle(body) {
     ui: createHeadlessUI(), output: { log() {} }, events,
     partyFactory: () => selected.map((id) => profile.createActor(id, "ally")),
     partyOrder: selected,
-    maxActive: activeCount, enemyMaxActive: 2, maxTurns: 180,
+    maxActive: activeCount, enemyMaxActive: 4, maxTurns: 180,
     seed: Number.isFinite(Number(body.seed)) ? Number(body.seed) : undefined,
     controllers: { player: playerController },
   });

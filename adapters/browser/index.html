@@ -13,7 +13,14 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">⌘</span><span>COMBAT LAB <small>TACTICAL ARENA</small></span></a>
+      <div class="topbar-main">
+        <a class="brand" href="#"><img class="brand-mark" src="/favicon/combat-lab.svg" alt="" /><span>COMBAT LAB <small>TACTICAL ARENA</small></span></a>
+        <div class="profile-control header-profile-control">
+          <label for="profile-select">CONTENT PROFILE</label>
+          <select id="profile-select" aria-label="Choose content profile"></select>
+          <span id="profile-description">Loading profile metadata…</span>
+        </div>
+      </div>
       <div class="top-meta">
         <span class="engine-dot" aria-hidden="true"></span><b>0.1.12</b><span class="divider"></span><span
           id="connection">CONNECTING</span>
@@ -22,11 +29,6 @@
     <main>
       <section id="lobby" class="screen">
         <div class="hero">
-          <div class="profile-control">
-            <label for="profile-select">CONTENT PROFILE</label><select id="profile-select"
-              aria-label="Choose content profile"></select><span id="profile-description">Loading profile
-              metadata…</span>
-          </div>
           <div class="hero-rule">
             <span></span> SQUAD DEPLOYMENT <span></span>
           </div>
@@ -251,7 +253,6 @@
                     class="status-group-label">RESERVE</span>
                   <div id="enemy-reserve-states" class="arena-unit-states"></div>
                 </div>
-                <div id="enemy-wave-reserves" class="enemy-wave-reserves" aria-label="Upcoming wave reserves"></div>
               </div>
             </div>
           </div>

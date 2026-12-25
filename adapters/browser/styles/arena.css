@@ -1302,10 +1302,6 @@
 .primary-button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 11px 27px #58adbf35,inset 0 1px #ffffff55}
 .status-group-label{display:none!important}
 .enemy-status{flex-wrap:wrap;justify-content:flex-end}
-.enemy-wave-reserves{display:flex;flex:1 1 100%;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0;margin-top:3px}
-.wave-reserve-group{display:flex;align-items:center;gap:5px;padding-left:8px;border-left:1px solid #485a70}
-.wave-reserve-label{color:#8ea7c0;font-size:8px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
-.wave-reserve-group .arena-unit-state{width:19px;height:19px;padding:2px}
 .arena-toolbar{gap:10px}
 .wave-status{flex:0 0 auto;padding:5px 9px;border:1px solid #567a8d;border-radius:5px;color:#b9e9ed;background:linear-gradient(135deg,#254657,#1d2c40);font-size:9px;font-weight:800;letter-spacing:.14em;box-shadow:inset 0 1px #ffffff14,0 3px 10px #0003}
 .wave-banner[hidden]{display:none!important}
