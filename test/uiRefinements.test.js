@@ -91,3 +91,12 @@ test("profile selector has no redundant caption and fullscreen stays icon-only",
   assert.match(workspace, /active \? "Exit fullscreen" : "Enter fullscreen"/);
   assert.match(css, /grid-template-columns: minmax\(140px, 220px\)/);
 });
+
+
+test("ultimate cinematic parent becomes visible when its active state is applied", () => {
+  const css = read("adapters/browser/styles/arena.css");
+  const app = read("adapters/browser/app.mjs");
+  assert.match(css, /\.ultimate-cinematic\s*\{[^}]*opacity:\s*0/s);
+  assert.match(css, /\.ultimate-cinematic\.is-active\s*\{[^}]*opacity:\s*1/s);
+  assert.match(app, /overlay\.classList\.add\("is-active"\)/);
+});

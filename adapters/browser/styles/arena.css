@@ -1317,6 +1317,10 @@
 @keyframes wave-banner-in{from{opacity:0;transform:translateY(14px) scaleX(.86);filter:blur(5px)}to{opacity:1;transform:translateY(0) scaleX(1);filter:blur(0)}}
 .ultimate-cinematic[hidden]{display:none!important}
 .ultimate-cinematic{position:fixed;z-index:700;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0}
+.ultimate-cinematic.is-active {
+  opacity: 1;
+  transition: opacity .24s ease-out;
+}
 .ultimate-cinematic-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 48%,#275b82a8,transparent 48%),linear-gradient(115deg,#030711f2,#0a1427ed 52%,#070b16f5);opacity:0}
 .ultimate-cinematic-cut{position:relative;display:grid;grid-template-columns:minmax(180px,36%) minmax(0,1fr);align-items:center;width:min(1120px,94vw);min-height:min(440px,70vh);overflow:hidden;border-top:2px solid #a8eaf1;border-bottom:2px solid #a8eaf1;background:linear-gradient(105deg,#142b43f5,#101a2df2 70%);box-shadow:0 20px 90px #000e,0 0 45px #6dd3e43b;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);transform:translateX(9vw) skewX(-5deg) scaleX(1.08);opacity:0}
 .ultimate-art-wrap{position:relative;align-self:stretch;min-height:290px;overflow:hidden}
