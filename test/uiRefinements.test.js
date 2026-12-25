@@ -59,7 +59,7 @@ test("combat input stays locked while turns resolve and only restores targetable
 
 test("arena character identity is overlaid on the portrait with a bottom fade", () => {
   const presentation = read("adapters/browser/modules/combatPresentation.mjs");
-  const css = readUiStyles(root);
+  const css = read("adapters/browser/styles/arena.css");
   assert.match(presentation, /class="unit-identity"/);
   assert.match(presentation, /class="unit-role-label"/);
   assert.match(css, /\.unit-portrait::after[\s\S]*?linear-gradient\([\s\S]*?#101722/s);
