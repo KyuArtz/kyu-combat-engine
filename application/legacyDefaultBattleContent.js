@@ -15,6 +15,7 @@ function createDefaultBattleContentPort(overrides = {}) {
     createEncounterReinforcements: enemyContent.createEncounterReinforcements,
     createPlayableRoster: rosterContent.createPlayableRoster,
     playableFactions: rosterContent.PLAYABLE_FACTIONS,
+    getCharacterPreview: rosterContent.getCharacterPreview,
     createSkills: skillContent.createSkills,
     enemyPolicies,
   };

@@ -18,6 +18,9 @@ function validateBattleContentPort(port) {
       throw new TypeError(`Battle content port "${key}" must be an object.`);
     }
   }
+  if (port.getCharacterPreview !== undefined && typeof port.getCharacterPreview !== "function") {
+    throw new TypeError("Battle content port \"getCharacterPreview\" must be a function when provided.");
+  }
   for (const key of REQUIRED_FUNCTIONS) {
     if (typeof port[key] !== "function") {
       throw new TypeError(`Battle content port "${key}" must be a function.`);

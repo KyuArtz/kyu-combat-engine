@@ -14,6 +14,13 @@
 - Updated browser and terminal entry points to use canonical adapter implementations; legacy UI launchers remain available.
 - Added regression coverage for the new domain and architecture boundaries.
 
+### Architecture / Phase E progress
+- Moved LOTC terminal startup into `application/launchers/lotcTerminal.js`; retained `content/lotc/launch.js` as a process-forwarding compatibility path.
+- Updated npm scripts to call canonical `tooling/simulator/` and `tooling/scripts/` entry points directly; legacy `simulator/` and `scripts/` launchers remain usable.
+- Moved reusable headless battle execution and synthetic actor builders into `tooling/simulator/`. The `testkit/` paths remain compatibility exports for tests, and production tooling no longer imports them.
+- Removed the terminal deployment selector's dependency on the process-wide legacy character registry. Profile-owned character previews are now supplied through the content port.
+- Added regression checks for the launcher, adapter dependency direction, tooling/testkit separation and profile-owned character previews.
+
 ### Architecture / Phase D progress
 - Added `content/contracts/` to formalize declarative skill/effect definitions, shared-action operations, passive subscriptions, summon handler references and enemy AI policies.
 - Declared LOTC and FOD passive/summon handler names in their own content profiles; profile validation now rejects unsupported shared actions and undeclared handler references.

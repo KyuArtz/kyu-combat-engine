@@ -36,6 +36,7 @@ function createLotcBattle(options = {}) {
       encounters: enemyContent.encounters,
       createPlayableRoster: lotc.createPlayableRoster,
       playableFactions: lotc.playableFactions,
+      getCharacterPreview: lotc.getCharacterPreview,
       validateEncounterData: enemyContent.validateEncounterData,
       createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
       createEncounterReinforcements: enemyContent.createEncounterReinforcements,

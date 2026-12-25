@@ -136,6 +136,7 @@ function createBattle({
     ask,
     output: presentationOutput,
     playableFactions: resolvedContentPort.playableFactions,
+    getCharacterPreview: resolvedContentPort.getCharacterPreview,
   });
   const encounterFlow = createBattleEncounterFlow({
     state, encounter, standaloneMatch, content: resolvedContentPort, events: resolvedEventPort, say,

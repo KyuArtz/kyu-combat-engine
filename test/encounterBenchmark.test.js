@@ -89,5 +89,5 @@ test('encounter benchmark command writes a JSON report and rejects bad arguments
 test('package scripts expose the encounter benchmark and track the current release version', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.version, '0.1.12');
-  assert.equal(pkg.scripts['benchmark:encounters'], 'node simulator/encounterBenchmark.js');
+  assert.equal(pkg.scripts['benchmark:encounters'], 'node tooling/simulator/encounterBenchmark.js');
 });

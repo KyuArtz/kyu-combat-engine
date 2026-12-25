@@ -3,8 +3,8 @@
 
 const { makeActor } = require("../../domain/actors/actorFactory.js");
 const enemyContent = require("./enemies/index.js");
-const { registerFaction } = require("../../characters/roster.js");
 const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets.js");
+const { createCharacterPreview } = require("../shared/characterPreview.js");
 
 const skillSets = buildLotcSkillSets();
 const skillSetById = new Map(skillSets.map((entry) => [entry.id, entry]));
@@ -114,6 +114,13 @@ function createLotcPlayableFactions() {
 
 const playableFactions = Object.freeze(createLotcPlayableFactions());
 
+function getLotcCharacterPreview(actor) {
+  const data = skillData[actor?.skillSet || actor?.id];
+  const factionLabel = playableFactions.find((entry) => entry.id === actor?.faction)?.label
+    || actor?.loreFaction || actor?.faction || "Independent";
+  return createCharacterPreview(actor, data, factionLabel);
+}
+
 // Explicit legacy bridge for integrations still using characters/roster.js.
 // Profile composition no longer calls this or relies on its global state.
 function registerLotcRoster() {
@@ -138,6 +145,7 @@ module.exports = {
   skillSets,
   skillData,
   createPlayableRoster: createLotcPlayableRoster,
+  getCharacterPreview: getLotcCharacterPreview,
   playableFactions,
   enemyContent,
   source,

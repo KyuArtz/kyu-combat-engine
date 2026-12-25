@@ -11,19 +11,19 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test",
-    "stress": "node simulator/cli.js",
-    "compare": "node simulator/compare.js",
-    "lotc": "node content/lotc/launch.js",
+    "stress": "node tooling/simulator/cli.js",
+    "compare": "node tooling/simulator/compare.js",
+    "lotc": "node application/launchers/lotcTerminal.js",
     "combatlab:web": "node adapters/browser/server.js",
     "lotc:web": "node adapters/browser/server.js",
     "fod:web": "COMBATLAB_PROFILE=fod node adapters/browser/server.js",
-    "replay": "node simulator/replayCli.js",
-    "benchmark": "node simulator/benchmarkCli.js",
-    "benchmark:encounters": "node simulator/encounterBenchmark.js",
-    "validate:profiles": "node simulator/profileValidationCli.js",
-    "portraits": "node scripts/portraits.js",
-    "experiment": "node simulator/experimentCli.js",
-    "verify": "node scripts/verify.js",
-    "check:syntax": "node scripts/verify.js --syntax-only"
+    "replay": "node tooling/simulator/replayCli.js",
+    "benchmark": "node tooling/simulator/benchmarkCli.js",
+    "benchmark:encounters": "node tooling/simulator/encounterBenchmark.js",
+    "validate:profiles": "node tooling/simulator/profileValidationCli.js",
+    "portraits": "node tooling/scripts/portraits.js",
+    "experiment": "node tooling/simulator/experimentCli.js",
+    "verify": "node tooling/scripts/verify.js",
+    "check:syntax": "node tooling/scripts/verify.js --syntax-only"
   }
 }

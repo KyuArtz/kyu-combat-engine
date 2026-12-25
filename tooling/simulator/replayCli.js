@@ -1,8 +1,8 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const { playHeadless } = require("../../testkit/headless.js");
-const { createTestParty } = require("../../testkit/testActors.js");
+const { playHeadless } = require("./headless.js");
+const { createTestParty } = require("./syntheticActors.js");
 const { createReplayRecord, verifyReplayRecord } = require("./replay.js");
 
 const partyFactory = ({ side }) => createTestParty({ side, count: 3 });

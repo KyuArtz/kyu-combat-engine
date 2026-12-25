@@ -9,6 +9,7 @@ const enemyContent = require("../fod/enemies/index.js");
 const { createSharedEffectHandlers } = require("../shared/effectHandlers.js");
 const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets.js");
 const { createFodPassiveHandlers } = require("../fod/passives.js");
+const { createCharacterPreview } = require("../shared/characterPreview.js");
 
 function createMeo9Handler(context) {
   return function fodMeo9(summon) {
@@ -113,6 +114,13 @@ function createFodPlayableFactions() {
 }
 const playableFactions = createFodPlayableFactions();
 
+function getFodCharacterPreview(actor) {
+  const data = fodSkillSets[actor?.skillSet || actor?.id];
+  const factionLabel = playableFactions.find((entry) => entry.id === actor?.faction)?.label
+    || actor?.loreFaction || actor?.faction || "Independent";
+  return createCharacterPreview(actor, data, factionLabel);
+}
+
 function createFodBattle(options = {}) {
   return require("../../application/profiles/fod.js").createFodBattle(options);
 }
@@ -128,6 +136,7 @@ module.exports = {
   createActor: createFodActor,
   createBattle: createFodBattle,
   createPlayableRoster: createFodPlayableRoster,
+  getCharacterPreview: getFodCharacterPreview,
   playableFactions,
   skillSets: Object.values(fodSkillSets),
   contractHandlers: {

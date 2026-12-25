@@ -1,21 +1,47 @@
-const {
-  getCharacterPreview,
-  getFactionLabel: getLegacyFactionLabel,
-  formatRoleLabel,
-} = require("../characters/roster.js");
-
 const SEPARATOR = "-------------------------------------------------------------------------------------";
 
 function normalize(value) {
   return String(value ?? "").trim().toLowerCase();
 }
 
-function describeActor(actor, getFactionLabel = getLegacyFactionLabel) {
+function formatRoleLabel(role) {
+  return String(role || "unassigned")
+    .split(/[-_]/)
+    .map((part) => part ? part[0].toUpperCase() + part.slice(1) : part)
+    .join(" ");
+}
+
+function fallbackCharacterPreview(actor, getFactionLabel) {
+  const stats = actor.stats || {};
+  const roles = (actor.roles?.length ? actor.roles : (actor.role ? [actor.role] : []))
+    .map(formatRoleLabel);
+  return {
+    name: actor.name,
+    faction: actor.faction,
+    factionLabel: getFactionLabel(actor.faction),
+    role: roles.join(" / ") || "Unassigned",
+    stats: {
+      HP: stats.HP,
+      MP: stats.MP,
+      ATK: stats.ATK,
+      MPow: stats.MPow,
+      DEF: stats.DEF,
+      RES: stats.RES,
+      SPD: stats.SPD,
+      Evasion: stats.Evasion ?? stats.EVA ?? 0,
+      CritRate: stats.CritRate ?? 0,
+    },
+    passive: actor.passive && typeof actor.passive === "object" ? actor.passive : null,
+    skills: [],
+  };
+}
+
+function describeActor(actor, getFactionLabel = (faction) => String(faction || "Independent")) {
   const role = (actor.roles?.length ? actor.roles : (actor.role ? [actor.role] : [])).map(formatRoleLabel).join(" / ") || "Unassigned";
   return `${actor.name} | ${getFactionLabel(actor.faction)} | ${role}`;
 }
 
-function matchesFilter(actor, filter, getFactionLabel = getLegacyFactionLabel) {
+function matchesFilter(actor, filter, getFactionLabel = (faction) => String(faction || "Independent")) {
   if (!filter || filter.field === "all") return true;
   const expected = normalize(filter.value);
   if (!expected) return true;
@@ -46,7 +72,7 @@ function renderStats(stats) {
   ].join(" | ");
 }
 
-function createDeploymentSelector({ ask, output, playableFactions = [] }) {
+function createDeploymentSelector({ ask, output, playableFactions = [], getCharacterPreview }) {
   if (typeof ask !== "function" || !output || typeof output.log !== "function") {
     throw new TypeError("Deployment selector requires ask() and output.log().");
   }
@@ -54,7 +80,10 @@ function createDeploymentSelector({ ask, output, playableFactions = [] }) {
   const factionLabels = new Map((Array.isArray(playableFactions) ? playableFactions : [])
     .filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
     .map((entry) => [entry.id, entry.label]));
-  const getFactionLabel = (faction) => factionLabels.get(faction) || getLegacyFactionLabel(faction);
+  const getFactionLabel = (faction) => factionLabels.get(faction) || String(faction || "Independent");
+  const previewActor = typeof getCharacterPreview === "function"
+    ? getCharacterPreview
+    : (actor) => fallbackCharacterPreview(actor, getFactionLabel);
 
   async function selectFaction(factions) {
     if (!Array.isArray(factions) || factions.length < 2) throw new TypeError("Faction selection needs at least two choices.");
@@ -119,7 +148,7 @@ function createDeploymentSelector({ ask, output, playableFactions = [] }) {
   }
 
   function printCharacterDetails(actor) {
-    const preview = getCharacterPreview(actor);
+    const preview = previewActor(actor);
     preview.factionLabel = getFactionLabel(actor.faction);
     output.log(`\n=== OPERATIVE PROFILE: ${preview.name.toUpperCase()} ===============================================`);
     output.log(`Faction: ${preview.factionLabel}`);

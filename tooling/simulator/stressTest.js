@@ -1,5 +1,5 @@
-const { playHeadless } = require("../../testkit/headless.js");
-const { createTestParty } = require("../../testkit/testActors.js");
+const { playHeadless } = require("./headless.js");
+const { createTestParty } = require("./syntheticActors.js");
 const { analyzeBattle, createAnalyticsAccumulator, addBattleAnalytics, finalizeAnalytics } = require("./balanceAnalytics.js");
 
 function finite(value) {

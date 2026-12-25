@@ -42,12 +42,13 @@ The arrows describe dependency direction: higher-level composition depends on lo
 | `characters/` | Legacy roster, skill and enemy APIs for direct historical callers; actor factory path is a compatibility facade. Built-in profile composition no longer reads or mutates the global skill/faction registries. | Keep as a compatibility layer; canonical authored profile content lives under `content/`. |
 | `data/` | Legacy global enemy/skill/encounter registries plus compatibility paths for shared training fixtures and the placeholder passive. | Keep registry APIs for legacy callers; canonical reusable content lives under `content/shared/`. |
 | `content/` | LOTC/FOD profiles, profile registry, shared content bundles, authored-content registry helper, contracts and enemy-content factory. | Canonical owner for authored profile/shared content; composition lives in `application/`. |
+| `application/` | Profile battle composition, composition root, compatibility adapter and application launchers. | Application boundary; wires Content, Combat Core and Adapters. |
 | `content/registries/` | Generic keyed registry helper used by legacy content catalog APIs. | Content; Combat Core retains only runtime handler registries. |
 | `content/contracts/` | Profile-level validation for declarative skills, shared-action operations, handler declarations and enemy policies. | Content boundary; invoked by profile registration and application composition. |
 | `ui/` | Legacy terminal/browser compatibility paths and source-inspection fixtures. | `adapters/` (canonical implementations). |
 | `simulator/` | Legacy import/CLI compatibility launchers. | `tooling/simulator/`. |
 | `scripts/` | Legacy CLI compatibility launchers. | `tooling/scripts/`. |
-| `test/`, `testkit/` | Regression suite and test factories. | Tooling. |
+| `test/`, `testkit/` | Regression suite and test-facing compatibility helpers. | Tooling; canonical reusable headless/synthetic helpers live in `tooling/simulator/`. |
 | `index.js` | Terminal startup plus broad simulator re-exports. | Thin executable entry point and deliberate public API module. |
 
 ## 4. Current composition
@@ -74,10 +75,10 @@ The arrows describe dependency direction: higher-level composition depends on lo
 ## 6. Boundary pressure points found in the current baseline
 
 - `content/shared/runtime.js` remains as a compatibility facade. Its implementation has been separated into `content/shared/effectHandlers.js`, `passiveHandlers.js` and `summonHandlers.js`; LOTC and FOD passive implementations are profile-owned; actor-specific effect rules and LOTC summon activations are provided through profile-owned registrations. Generic summon lifecycle timing is isolated in `systems/summons/lifecycle.js`.
-- `content/lotc/launch.js` imports the terminal adapter; an application entry point currently lives inside the content tree.
+- LOTC terminal startup is owned by `application/launchers/lotcTerminal.js`; `content/lotc/launch.js` remains a process-forwarding compatibility entry point.
 - `index.js` combines terminal startup and simulator re-exports instead of exposing a small intentional public API.
 - `characters/` and `data/` retain legacy global extension registries and entry points for direct historical callers. Built-in LOTC/FOD application composition now supplies profile-owned skills, rosters, factions, enemies, policies and encounters; it does not consume those globals. The generic content registry factory is canonical under `content/registries/`, while `combat-core/core/registry.js` remains a compatibility facade. Further removal/deprecation of old global APIs is a Phase F decision and must follow a documented compatibility window.
-- `tooling/simulator/` imports `testkit/` for headless setup; decide whether these helpers are reusable tooling or testing support.
+- Shared synthetic actors and the deterministic headless runner are canonical under `tooling/simulator/`; `testkit/` retains test-facing compatibility exports, and production tooling no longer imports test fixtures.
 - Profile-specific battle factories are now implemented under `application/profiles/`; content profile modules expose compatibility aliases. The canonical Combat Core requires explicit content-port injection. A legacy `core/battle.js` facade supplies the default content adapter for direct historical callers.
 - There is no dedicated public API stability policy. The package is private.
 
@@ -133,14 +134,19 @@ Do not move the entire repository in one change. Each phase preserves behavior a
 
 ### Phase E — Adapters and Tooling
 
-- Move terminal and browser implementations under `adapters/`.
-- Move simulator, replay, benchmark, validation and asset workflows under `tooling/`.
-- Keep existing npm commands and import paths working through thin compatibility launchers where required.
+- [x] Keep terminal and browser adapter implementations under `adapters/`; retain the historical `ui/` paths as compatibility assets/facades.
+- [x] Move LOTC terminal startup into `application/launchers/lotcTerminal.js`; retain `content/lotc/launch.js` as a process-forwarding compatibility entry point.
+- [x] Route `npm run lotc` directly to the application launcher.
+- [x] Route simulator, replay, benchmark, profile-validation, experiment and portrait npm commands directly to canonical `tooling/` implementations.
+- [x] Keep legacy `simulator/` and `scripts/` import/CLI paths as compatibility launchers; no production module imports them.
+- [x] Move the reusable headless battle runner and synthetic actor builders into `tooling/simulator/`; keep `testkit/` as test-facing compatibility exports.
+- [x] Remove the terminal adapter's dependency on the legacy global character registry; inject profile-owned preview data through the content port.
+- [x] Retain the historical `ui/web/` static-file mirror during the compatibility window; its legacy server launcher forwards to `adapters/browser/`. Schedule mirror removal with Phase F compatibility cleanup rather than deleting old paths during the adapter move.
 
 ### Phase F — Public API and cleanup
 
 - Replace broad root exports with a deliberate API surface.
-- Remove compatibility wrappers only after a documented deprecation period and repository-wide import audit.
+- Remove compatibility wrappers and the copied `ui/web/` static mirror only after a documented deprecation period and repository-wide import audit.
 - Revisit portability, persistence and plugin contracts after boundaries are stable.
 
 ## 8. Compatibility and non-goals
@@ -167,7 +173,7 @@ For changes affecting seeded behavior, compare deterministic replay/benchmark ou
 
 The battle composition root accepts injected runtime ports:
 
-- `contentPort`: a validated object containing `encounters`, `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `playableFactions`, `createSkills` and `enemyPolicies`. Profile wrappers compose their own content into this contract. The legacy `content` option remains supported; partial legacy overrides are merged over the compatibility defaults. Passing distinct `contentPort` and `content` objects is rejected.
+- `contentPort`: a validated object containing `encounters`, `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `playableFactions`, `createSkills` and `enemyPolicies`; optional `getCharacterPreview(actor)` supplies profile-owned character details to terminal selection. Profile wrappers compose their own content into this contract. The legacy `content` option remains supported; partial legacy overrides are merged over the compatibility defaults. Passing distinct `contentPort` and `content` objects is rejected.
 - `rngPort`: `createState(seed)` and `nextFloat(state)`. The default implementation delegates to `core/rng.js` and stores only serializable RNG state on the battle. Custom implementations must preserve snapshot/replay requirements if they expect those workflows to remain deterministic.
 - `eventPort`: synchronous `emit(type, payload)`, `on(type, handler)` and `onAny(handler)`. The default implementation is the existing in-process event bus. Event payload validation and the combat event vocabulary remain engine-owned.
 

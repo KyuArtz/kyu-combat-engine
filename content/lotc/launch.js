@@ -1,21 +1,18 @@
-
 "use strict";
 
-const { createLotcBattle } = require("./index.js");
-const { createTrainingOpponents: opponentFactory } = require("../shared/trainingOpponents.js");
-const { createTerminalUI } = require("../../adapters/terminal/terminal.js");
+// Legacy executable path. The actual application entry point lives under
+// application/launchers so content modules do not own terminal startup.
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 
+const target = path.resolve(__dirname, "../../application/launchers/lotcTerminal.js");
 
-const battle = createLotcBattle({
-  ui: createTerminalUI(),
-  opponentFactory,
-  selectPartyCharacters: true,
-  maxActive: 3,
-  maxTurns: 100,
-  seed: process.env.KYU_SEED,
-});
+if (require.main === module) {
+  const result = spawnSync(process.execPath, [target, ...process.argv.slice(2)], {
+    stdio: "inherit",
+    env: process.env,
+  });
+  process.exitCode = result.status === null ? 1 : result.status;
+}
 
-battle.run().catch((error) => {
-  console.error("LOTC battle error:", error);
-  process.exitCode = 1;
-}).finally(() => battle.close());
+module.exports = { target };

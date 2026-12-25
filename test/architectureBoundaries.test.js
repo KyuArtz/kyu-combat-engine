@@ -50,16 +50,14 @@ test("combat core does not import adapters or tooling", () => {
 });
 
 test("content definitions do not import adapters or tooling", () => {
-  // The legacy LOTC launcher is an executable entry point misplaced under content/.
-  // It is tracked as a migration exception and will move to adapters in a later phase.
   const violations = violationsFor("content", new Set([
-    "ui", "simulator", "scripts", "test", "testkit",
-  ]), { ignoredFiles: ["content/lotc/launch.js"] });
+    "ui", "simulator", "scripts", "test", "testkit", "adapters", "tooling",
+  ]));
   assert.deepEqual(violations, []);
 });
 
 test("production source does not import test suites or test fixtures", () => {
-  const productionRoots = ["ai", "characters", "content", "combat-core", "data", "ui"];
+  const productionRoots = ["ai", "characters", "content", "combat-core", "data", "ui", "tooling"];
   const violations = productionRoots.flatMap((directory) =>
     violationsFor(directory, new Set(["test", "testkit"])),
   );
@@ -280,4 +278,41 @@ test("profile battle composition uses the content skill builder instead of the l
   assert.match(source, /content\/shared\/skillContent/);
   assert.doesNotMatch(source, /characters\/skills/);
   assert.equal(typeof require("../content/shared/skillContent.js").createSkillContent, "function");
+});
+
+
+test("Phase E application launchers and tooling have canonical ownership", () => {
+  const packageJson = require("../package.json");
+  assert.equal(packageJson.scripts.lotc, "node application/launchers/lotcTerminal.js");
+  assert.equal(packageJson.scripts.stress, "node tooling/simulator/cli.js");
+  assert.equal(packageJson.scripts["benchmark:encounters"], "node tooling/simulator/encounterBenchmark.js");
+  assert.equal(fs.existsSync(path.join(root, "application/launchers/lotcTerminal.js")), true);
+  assert.match(fs.readFileSync(path.join(root, "content/lotc/launch.js"), "utf8"), /Legacy executable path/);
+  assert.deepEqual(violationsFor("tooling", new Set(["test", "testkit"])), []);
+  assert.deepEqual(violationsFor("adapters/terminal", new Set([
+    "characters", "content", "data", "application", "simulator", "scripts", "tooling", "test", "testkit",
+  ])), []);
+});
+
+test("terminal deployment selector consumes injected profile preview data, not global registries", () => {
+  const source = fs.readFileSync(path.join(root, "adapters/terminal/deploymentSelection.js"), "utf8");
+  assert.doesNotMatch(source, /characters\/roster/);
+  const selector = require("../adapters/terminal/deploymentSelection.js");
+  assert.equal(typeof selector.createDeploymentSelector, "function");
+  const lotc = require("../content/lotc/index.js");
+  const actor = lotc.createLotcActor(lotc.lotcCharacterIds[0]);
+  const preview = lotc.getCharacterPreview(actor);
+  assert.ok(preview.skills.length > 0);
+  assert.equal(preview.name, actor.name);
+
+  const fod = require("../content/profiles/fod.js");
+  const fodActor = fod.createActor(fod.characterIds[0]);
+  const fodPreview = fod.getCharacterPreview(fodActor);
+  assert.ok(fodPreview.skills.length > 0);
+  assert.equal(fodPreview.name, fodActor.name);
+});
+
+test("testkit paths remain test-facing compatibility exports for tooling helpers", () => {
+  assert.strictEqual(require("../testkit/headless.js"), require("../tooling/simulator/headless.js"));
+  assert.strictEqual(require("../testkit/testActors.js"), require("../tooling/simulator/syntheticActors.js"));
 });
