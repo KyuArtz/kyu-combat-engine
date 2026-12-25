@@ -27,8 +27,10 @@ test("lineup modal is wired beside the battle log and split by team", () => {
 
 test("battle snapshots provide ability descriptions to the lineup reference", () => {
   const server = read("adapters/browser/server.js");
-  assert.match(server, /passiveDescription:/);
-  assert.match(server, /skills:\s*\(\(\)\s*=>/);
+  assert.match(server, /passiveDescription,/);
+  assert.match(server, /skills: characterSkills\.length \? characterSkills : enemySkills/);
+  assert.match(server, /enemyDefinition\.passive/);
+  assert.match(server, /description: skill\.description \|\| skill\.desc/);
 });
 
 test("defeated units are retained briefly for combat impact animation", () => {
