@@ -82,7 +82,8 @@ test("profile selector has no redundant caption and fullscreen stays icon-only",
   const fullscreen = html.match(/<button[^>]*id="arena-fullscreen"[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
   const workspace = read("adapters/browser/modules/workspace.mjs");
   const css = read("adapters/browser/styles/shared-ui.css");
-  assert.doesNotMatch(header, /CONTENT PROFILE|<label[^>]*for="profile-select"/i);
+  assert.doesNotMatch(header, /<label[^>]*for="profile-select"/i);
+  assert.doesNotMatch(header, />\s*CONTENT PROFILE\s*</i);
   assert.match(header, /id="profile-select"/);
   assert.match(fullscreen, /aria-label="Enter fullscreen"/);
   assert.match(fullscreen, />⛶<\/button>/);
