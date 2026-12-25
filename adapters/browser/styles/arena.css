@@ -1335,3 +1335,96 @@
 @keyframes ultimate-art-push{from{transform:scale(1.22)}to{transform:scale(1.04)}}
 @media(max-width:680px){.ultimate-cinematic-cut{grid-template-columns:34% minmax(0,1fr);min-height:260px}.ultimate-art-wrap,.ultimate-art-wrap img{min-height:260px}.ultimate-copy{padding:18px 12px}.ultimate-kicker{font-size:8px;letter-spacing:.16em}.ultimate-copy strong{font-size:9px;letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){.wave-banner.is-visible .wave-banner-panel,.ultimate-cinematic.is-active .ultimate-cinematic-cut,.ultimate-cinematic.is-active .ultimate-art-wrap img{animation-duration:.01ms!important}}
+
+
+/* Character identity is part of the artwork: a soft top-to-bottom fade anchors
+   name and role at the bottom without covering the portrait's focal area. */
+.unit-portrait::after {
+  z-index: 1;
+  inset: 18% 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 18, 29, 0) 0%,
+    rgba(12, 18, 29, .34) 38%,
+    rgba(12, 18, 29, .82) 72%,
+    #101722 100%
+  );
+}
+.unit-portrait .unit-role { z-index: 5; }
+.unit-identity {
+  position: absolute;
+  z-index: 4;
+  right: 7px;
+  bottom: 6px;
+  left: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  pointer-events: none;
+}
+.unit-identity .unit-name {
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #f4f8ff;
+  font: 700 10px/1.15 "Space Grotesk", sans-serif;
+  letter-spacing: .025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000, 0 0 10px #000b;
+}
+.unit-role-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #b9c9da;
+  font: 600 7px/1.15 "DM Sans", sans-serif;
+  letter-spacing: .075em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+.unit-card.reserve-card .unit-identity {
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  gap: 1px;
+}
+.unit-card.reserve-card .unit-identity .unit-name { font-size: 7px; }
+.unit-card.reserve-card .unit-role-label { display: none; }
+
+/* A submitted action locks all combat inputs until the next decision is ready. */
+.command-dock.is-resolving .command-prompt {
+  color: #b6c7dc;
+  border-left-color: #7d9bb5;
+}
+.command-dock.is-resolving .action-area {
+  opacity: .52;
+  filter: saturate(.65);
+  transition: opacity .18s ease, filter .18s ease;
+}
+.command-dock.is-resolving .action-area button {
+  cursor: wait;
+}
+.turn-input-locked .command-dock .action-area,
+.turn-input-locked .command-dock .target-area,
+.turn-input-locked .combat-side .unit-card {
+  pointer-events: none;
+}
+.command-dock.is-resolving .command-prompt::after {
+  content: "  ·  RESOLVING";
+  color: #83b9cc;
+  font-size: .82em;
+  font-weight: 800;
+  letter-spacing: .12em;
+  animation: turn-lock-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes turn-lock-pulse { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .command-dock.is-resolving .command-prompt::after { animation: none; }
+}

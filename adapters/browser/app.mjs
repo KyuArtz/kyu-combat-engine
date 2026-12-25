@@ -80,6 +80,8 @@ let characters = [],
   lastActionSignature = "";
 const retainedDefeated = new Map();
 let lastUiEventSeq = 0, waveBannerQueue = [], waveBannerActive = false, ultimateHideTimer = null;
+let lastDecisionAt = 0;
+const MIN_TURN_INPUT_LOCK_MS = 240;
 const colorFor = (faction) => {
   const key = String(faction || "")
     .toLowerCase()
@@ -449,6 +451,7 @@ function renderActions(data) {
           targeting: selectedAction.targeting || null,
         }
       : null,
+    inputLocked: busy,
   });
   // Keep button nodes (and hover/focus state) between polls unless action state changes.
   if (nextSignature === lastActionSignature) return;
@@ -579,16 +582,39 @@ function onUnitClick(id, side) {
       sendDecision({ type: "basic", targetId: id });
   }
 }
+function setTurnInputLock(locked) {
+  const battle = $("battle");
+  const dock = document.querySelector(".command-dock");
+  battle?.classList.toggle("turn-input-locked", locked);
+  dock?.classList.toggle("is-resolving", locked);
+  $("battle-stage")?.setAttribute("aria-busy", String(locked));
+
+  for (const root of [$("action-area"), $("target-area")]) {
+    root?.querySelectorAll("button").forEach((button) => {
+      if (locked) {
+        if (button.dataset.turnLockWasEnabled === undefined) {
+          button.dataset.turnLockWasEnabled = String(!button.disabled);
+        }
+        button.disabled = true;
+      } else if (button.dataset.turnLockWasEnabled !== undefined) {
+        button.disabled = button.dataset.turnLockWasEnabled !== "true";
+        delete button.dataset.turnLockWasEnabled;
+      }
+    });
+  }
+
+  document.querySelectorAll(".unit-card").forEach((card) => {
+    card.disabled = locked || !card.classList.contains("targetable");
+  });
+}
 async function sendDecision(decision) {
   if (busy) return;
   busy = true;
+  lastDecisionAt = Date.now();
   selectedAction = null;
   $("command-prompt").textContent = "ACTION RESOLVING…";
-  document.querySelectorAll(".unit-card").forEach((x) => (x.disabled = true));
-  $("action-area")
-    .querySelectorAll("button")
-    .forEach((x) => (x.disabled = true));
   $("target-area").classList.add("hidden");
+  setTurnInputLock(true);
   try {
     await api("/api/action", { decision });
     // The buttons and cards were disabled in place, so force both to redraw even
@@ -599,6 +625,8 @@ async function sendDecision(decision) {
   } catch (e) {
     toast(e.message);
     busy = false;
+    lastDecisionAt = 0;
+    setTurnInputLock(false);
     lastActionSignature = "";
     lastCombatantSignature = "";
     poll();
@@ -616,10 +644,15 @@ async function poll() {
     $("connection").textContent = "ENGINE ONLINE";
     document.body.classList.remove("engine-offline");
     if (data.phase !== "lobby") {
-      renderBattle(data);
-      if (data.pending) busy = false;
-      else if (data.phase === "finished" || data.phase === "error")
+      if (data.pending) {
+        busy = Boolean(lastDecisionAt && Date.now() - lastDecisionAt < MIN_TURN_INPUT_LOCK_MS);
+      } else if (data.phase === "finished" || data.phase === "error") {
         busy = false;
+      } else {
+        busy = true;
+      }
+      renderBattle(data);
+      setTurnInputLock(busy);
     }
   } catch (e) {
     $("connection").textContent = "ENGINE OFFLINE";
@@ -666,6 +699,8 @@ async function resetBattle() {
   currentPendingKey = null;
   selectedAction = null;
   busy = false;
+  lastDecisionAt = 0;
+  setTurnInputLock(false);
   $("battle").classList.add("hidden");
   $("lobby").classList.remove("hidden");
   renderRoster();
@@ -731,6 +766,7 @@ async function init() {
       currentPendingKey = null;
       busy = !state.pending;
       renderBattle(state);
+      setTurnInputLock(busy);
       startPolling();
     }
   } catch (e) {

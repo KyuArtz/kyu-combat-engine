@@ -46,3 +46,22 @@ test("status effect feedback uses shimmer and summon cards have no outline borde
   assert.match(css, /@keyframes status-shimmer/);
   assert.match(css, /\.summon-card\s*\{[^}]*outline:\s*0\s*!important/s);
 });
+
+
+test("combat input stays locked while turns resolve and only restores targetable controls", () => {
+  const app = read("adapters/browser/app.mjs");
+  assert.match(app, /MIN_TURN_INPUT_LOCK_MS/);
+  assert.match(app, /function setTurnInputLock\(locked\)/);
+  assert.match(app, /data\.pending\)\s*\{\s*busy = Boolean\(lastDecisionAt/);
+  assert.match(app, /button\.dataset\.turnLockWasEnabled/);
+  assert.match(app, /card\.disabled = locked \|\| !card\.classList\.contains\("targetable"\)/);
+});
+
+test("arena character identity is overlaid on the portrait with a bottom fade", () => {
+  const presentation = read("adapters/browser/modules/combatPresentation.mjs");
+  const css = readUiStyles(root);
+  assert.match(presentation, /class="unit-identity"/);
+  assert.match(presentation, /class="unit-role-label"/);
+  assert.match(css, /\.unit-portrait::after[\s\S]*?linear-gradient\([\s\S]*?#101722/s);
+  assert.match(css, /\.unit-identity\s*\{/);
+});
