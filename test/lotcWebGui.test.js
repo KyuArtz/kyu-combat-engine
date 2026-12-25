@@ -142,33 +142,33 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
   // Every LOTC character that has art ships a thumbnail; the silhouette must always exist.
   const characters = await (await fetch(`${base}/api/characters`)).json();
   const list = Array.isArray(characters) ? characters : characters.characters;
-  const thumbDir = path.join(root, 'ui', 'web', 'portraits', 'thumb');
-  assert.ok(fs.existsSync(path.join(thumbDir, 'silhouette.webp')), 'silhouette thumbnail is required');
+  const thumbDir = path.join(root, 'adapters', 'browser', 'assets', 'profiles', 'lotc', 'characters', 'portraits');
+  assert.ok(fs.existsSync(path.join(root, 'adapters', 'browser', 'assets', 'shared', 'characters', 'portraits', 'silhouette.webp')), 'shared silhouette portrait is required');
   const withArt = list.filter((c) => fs.existsSync(path.join(thumbDir, `${c.id}.webp`)));
   assert.ok(withArt.length >= 14, 'LOTC roster thumbnails should be present');
 
-  const real = await fetch(`${base}/portraits/thumb/${withArt[0].id}.webp`);
+  const real = await fetch(`${base}/assets/profiles/lotc/characters/portraits/${withArt[0].id}.webp`);
   assert.equal(real.status, 200);
   assert.equal(real.headers.get('content-type'), 'image/webp');
   assert.equal(real.headers.get('x-portrait-fallback'), null);
 
-  const missing = await fetch(`${base}/portraits/thumb/no-such-character.webp`);
-  assert.equal(missing.status, 200);
-  assert.equal(missing.headers.get('content-type'), 'image/webp');
-  assert.equal(missing.headers.get('x-portrait-fallback'), '1');
+  const missing = await fetch(`${base}/assets/profiles/lotc/characters/portraits/no-such-character.webp`);
+  assert.equal(missing.status, 404);
 
-  // The fallback is scoped to portraits: other missing files still 404 rather than returning an image.
+  const iconFallback = await fetch(`${base}/assets/shared/units/icons/no-such-unit.webp`);
+  assert.equal(iconFallback.status, 200);
+  assert.equal(iconFallback.headers.get('x-portrait-fallback'), '1');
   assert.equal((await fetch(`${base}/missing.webp`)).status, 404);
 });
 
 test('GUI serves only the public static allowlist', async (t) => {
   const { base } = await startServer(t);
-  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/favicon/combat-lab.svg', ...getUiStylePaths(path.resolve(__dirname, '..')), '/portraits/thumb/silhouette.webp']) {
+  for (const file of ['/', '/app.js', '/app.mjs', '/style.css', '/assets/shared/brand/combat-lab.svg', ...getUiStylePaths(path.resolve(__dirname, '..')), '/assets/shared/characters/portraits/silhouette.webp']) {
     assert.equal((await fetch(`${base}${file}`)).status, 200, `${file} should be public`);
   }
   const html = await (await fetch(`${base}/`)).text();
-  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\/combat-lab\.svg"/);
-  const favicon = await fetch(`${base}/favicon/combat-lab.svg`);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/assets\/shared\/brand\/combat-lab\.svg"/);
+  const favicon = await fetch(`${base}/assets/shared/brand/combat-lab.svg`);
   assert.match(favicon.headers.get('content-type') || '', /image\/svg\+xml/);
   for (const file of ['/server.js', '/index.js', '/content/profiles/index.js']) {
     assert.equal((await fetch(`${base}${file}`)).status, 404, `${file} should not be public`);

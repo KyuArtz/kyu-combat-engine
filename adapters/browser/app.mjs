@@ -90,8 +90,9 @@ const colorFor = (faction) => {
     .split(/[ ,]/)[0];
   return factionColors[key] || factionColors.default;
 };
-const PORTRAIT_FALLBACK = "/portraits/thumb/silhouette.webp";
-const portrait = (id) => `/portraits/thumb/${encodeURIComponent(id)}.webp`;
+const PORTRAIT_FALLBACK = "/assets/shared/characters/portraits/silhouette.webp";
+const activeProfileId = () => $("profile-select")?.value || current?.contentProfile?.id || "lotc";
+const portrait = (id) => `/assets/profiles/${encodeURIComponent(activeProfileId())}/characters/portraits/${encodeURIComponent(id)}.webp`;
 // Safety net if the server fallback is unreachable: swap any failed portrait for the silhouette once.
 document.addEventListener(
   "error",
@@ -99,7 +100,17 @@ document.addEventListener(
     const img = event.target;
     if (
       img instanceof HTMLImageElement &&
-      img.src.includes("/portraits/") &&
+      img.src.includes("/assets/profiles/") &&
+      img.src.includes("/characters/portraits/") &&
+      img.dataset.profileFallback !== "1"
+    ) {
+      img.dataset.profileFallback = "1";
+      const filename = img.src.slice(img.src.lastIndexOf("/") + 1);
+      img.src = `/assets/shared/characters/portraits/${filename}`;
+    } else if (
+      img instanceof HTMLImageElement &&
+      img.src.includes("/assets/shared/characters/portraits/") &&
+      !img.src.endsWith("/silhouette.webp") &&
       img.dataset.fallback !== "1"
     ) {
       img.dataset.fallback = "1";
@@ -304,13 +315,17 @@ $("arena-fullscreen")?.addEventListener("click", () => {
 function showUltimateCinematic(actor, skill = null) {
   if (!actor) return;
   const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
-  const artwork = actor.side === "enemy"
-    ? `/unit-icons/${encodeURIComponent(actor.skillSet || actor.id)}.webp`
-    : portrait(actor.id);
+  const profileId = activeProfileId();
+  const artworkId = actor.side === "enemy" ? (actor.skillSet || actor.id) : actor.id;
+  const artwork = `/assets/profiles/${encodeURIComponent(profileId)}/characters/covers/${encodeURIComponent(artworkId)}.webp`;
   const skillName = skill?.name || actor.ultimate?.name || "Ultimate";
+  const fallbackSources = actor.side === "enemy"
+    ? [`/assets/profiles/${encodeURIComponent(profileId)}/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/units/icons/${encodeURIComponent(artworkId)}.webp`, PORTRAIT_FALLBACK]
+    : [`/assets/profiles/${encodeURIComponent(profileId)}/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/characters/portraits/${encodeURIComponent(artworkId)}.webp`, PORTRAIT_FALLBACK];
   image.onerror = () => {
-    image.onerror = null;
-    image.src = PORTRAIT_FALLBACK;
+    const nextSource = fallbackSources.shift();
+    if (nextSource) image.src = nextSource;
+    else image.onerror = null;
   };
   image.src = artwork;
   image.alt = actor.name || "Ultimate user";

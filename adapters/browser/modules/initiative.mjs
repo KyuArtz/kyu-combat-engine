@@ -32,7 +32,7 @@ export function renderInitiative(order = [], esc) {
     token.title = `${index === 0 ? "Now: " : ""}${unit.name || id}`;
     token.setAttribute("aria-label", token.title);
     const image = token.querySelector("img");
-    const source = `/unit-icons/${encodeURIComponent(id)}.webp`;
+    const source = `/assets/shared/units/icons/${encodeURIComponent(id)}.webp`;
     if (image.getAttribute("src") !== source) image.src = source;
     if (image.alt !== (unit.name || id)) image.alt = unit.name || id;
     if (isNew && !reducedMotion) {

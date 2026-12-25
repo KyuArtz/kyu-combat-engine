@@ -24,8 +24,8 @@ let source = profile.source || {};
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 4173);
-const PORTRAIT_DIR = path.join(ROOT, "portraits", "thumb");
-const PORTRAIT_FALLBACK = path.join(PORTRAIT_DIR, "silhouette.webp");
+const CARD_PORTRAIT_DIR = path.join(ROOT, "assets", "shared", "characters", "portraits");
+const PORTRAIT_FALLBACK = path.join(CARD_PORTRAIT_DIR, "silhouette.webp");
 let roster = profile.listCharacters();
 let characterById = new Map(roster.map((entry) => [entry.id, entry]));
 function activateProfile(nextProfile) {
@@ -33,7 +33,7 @@ function activateProfile(nextProfile) {
   if (!validation.valid) throw new Error(`Profile validation failed for ${nextProfile.id}: ${validation.issues.filter((issue) => issue.severity === "error").map((issue) => `${issue.path}: ${issue.message}`).join("; ")}`);
   profile = nextProfile; profileValidation = validation; source = profile.source || {}; roster = profile.listCharacters(); characterById = new Map(roster.map((entry) => [entry.id, entry]));
 }
-const staticTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp" };
+const staticTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".avif": "image/avif" };
 let session = null;
 let resolveDecision = null;
 let diagnosticsCache = null;
@@ -169,6 +169,7 @@ function snapshot() {
   const summons = state.actors.filter((actor) => actor.summon).map((actor) => actorView(actor));
   return {
     phase: session.phase,
+    contentProfile: { id: profile.id, name: profile.name },
     error: session.error || null,
     result: session.result || null,
     round: state.round,
@@ -351,14 +352,16 @@ const server = http.createServer(async (req, res) => {
       return json(res, 403, { error: "Forbidden" });
     }
     const allowedStatic = ["index.html", "app.js", "app.mjs", "style.css"].includes(relativeFile) ||
-      relativeFile.startsWith(`modules${path.sep}`) || relativeFile.startsWith(`portraits${path.sep}`) ||
-      relativeFile.startsWith(`styles${path.sep}`) || relativeFile.startsWith(`favicon${path.sep}`) ||
-      relativeFile.startsWith(`unit-icons${path.sep}`);
+      relativeFile.startsWith(`modules${path.sep}`) || relativeFile.startsWith(`styles${path.sep}`) ||
+      relativeFile.startsWith(`assets${path.sep}`);
     if (!allowedStatic) return json(res, 404, { error: "Not found" });
     fs.readFile(file, (error, data) => {
       if (error) {
-        // Portraits are still being produced: serve the silhouette instead of a broken image.
-        if ((file.startsWith(PORTRAIT_DIR + path.sep) || relativeFile.startsWith(`unit-icons${path.sep}`)) && path.extname(file) === ".webp") {
+        // Missing shared portraits/icons use a silhouette. Missing profile art remains a 404
+        // so the client can try the matching shared fallback asset.
+        const sharedPortraits = `assets${path.sep}shared${path.sep}characters${path.sep}portraits${path.sep}`;
+        const sharedIcons = `assets${path.sep}shared${path.sep}units${path.sep}icons${path.sep}`;
+        if ((relativeFile.startsWith(sharedPortraits) || relativeFile.startsWith(sharedIcons)) && path.extname(file) === ".webp") {
           return fs.readFile(PORTRAIT_FALLBACK, (fallbackError, fallback) => {
             if (fallbackError) return json(res, 404, { error: "Not found" });
             res.writeHead(200, { "content-type": staticTypes[".webp"], "cache-control": "no-cache", "x-portrait-fallback": "1" });

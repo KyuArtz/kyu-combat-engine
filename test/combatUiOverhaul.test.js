@@ -112,7 +112,7 @@ test('GUI serves the new UI modules and snapshot includes explicit reserve/incap
     assert.equal(response.status, 200, `${file} should be served`);
     assert.match(response.headers.get('content-type') || '', /javascript/);
   }
-  const iconResponse = await fetch(`${base}/unit-icons/silhouette.webp`);
+  const iconResponse = await fetch(`${base}/assets/shared/units/icons/no-such-unit.webp`);
   assert.equal(iconResponse.status, 200);
   assert.match(iconResponse.headers.get('content-type') || '', /image\/webp/);
   const roster = await (await fetch(`${base}/api/characters`)).json();

@@ -18,7 +18,9 @@ export function createCombatPresentation({ $, esc, colorFor, portrait, bar, disp
     const isActive = getCurrent()?.pending?.actor?.id === unit.id;
     const incapacitated = Boolean(unit.incapacitated || !unit.alive);
     const cls = ["unit-card", compact ? "reserve-card" : "", incapacitated ? "down incapacitated" : "", clickable ? "targetable" : "", isActive ? "active-attacker" : "", unit.summon ? "summon-card" : ""].filter(Boolean).join(" ");
-    const art = unit.summon ? fallbackPortrait : portrait(unit.id);
+    const art = unit.summon ? fallbackPortrait : unit.side === "enemy"
+      ? `/assets/shared/units/icons/${encodeURIComponent(unit.skillSet || unit.id)}.webp`
+      : portrait(unit.id);
     const shieldValue = Math.max(0, Number(unit.shields) || 0);
     const roleLabel = Array.isArray(unit.roles) && unit.roles.length ? unit.roles.join(" / ") : unit.role || "";
     const card = `<button class="${cls} ${untargetableSummon ? "untargetable-summon" : ""}" data-unit="${esc(unit.id)}" data-side="${side}" style="--unit-glow:${glow};--tint:${tint};--owner-tint:${ownerTint}" ${clickable ? "" : "disabled"} aria-label="${esc(unit.name)} · ${Math.max(0, unit.hp)} HP of ${unit.maxHp} · ${Math.max(0, unit.mp)} MP of ${unit.maxMp}${shieldValue ? ` · Shield ${shieldValue}` : ""}"><div class="unit-portrait ${shieldValue > 0 ? "shielded" : ""}"><img src="${art}" alt="${esc(unit.name)}">${roleBadges(unit.roles?.length ? unit.roles : unit.role, esc)}<div class="unit-identity"><strong class="unit-name">${esc(unit.name)}</strong>${roleLabel ? `<span class="unit-role-label">${esc(roleLabel)}</span>` : ""}</div>${shieldValue > 0 ? `<span class="shield-aura" aria-label="Shield active"></span>` : ""}</div><div class="hp-stack">${bar(unit.hp, unit.maxHp)}${shieldValue > 0 ? `<i class="hp-shield" style="width:${Math.min(100, (shieldValue / Math.max(1, unit.maxHp)) * 100)}%"></i>` : ""}<span class="bar-text">HP ${Math.max(0, unit.hp)} / ${unit.maxHp}</span></div><div class="mp-stack">${bar(unit.mp, unit.maxMp, "mp")}<span class="bar-text">MP ${Math.max(0, unit.mp)} / ${unit.maxMp}</span></div></button>`;

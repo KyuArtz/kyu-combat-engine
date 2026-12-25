@@ -93,11 +93,14 @@ test("profile selector has no redundant caption and fullscreen stays icon-only",
 });
 
 
-test("ultimate cinematic parent becomes visible when its active state is applied", () => {
+test("ultimate cinematic keeps character artwork opaque while the backdrop remains translucent", () => {
   const css = read("adapters/browser/styles/arena.css");
+  const overrides = read("adapters/browser/styles/asset-overrides.css");
   const app = read("adapters/browser/app.mjs");
-  assert.match(css, /\.ultimate-cinematic\s*\{[^}]*opacity:\s*0/s);
   assert.match(css, /\.ultimate-cinematic\.is-active\s*\{[^}]*opacity:\s*1/s);
+  assert.match(overrides, /\.ultimate-art-wrap img\s*\{[^}]*opacity:\s*1/s);
+  assert.match(overrides, /\.ultimate-cinematic-backdrop\s*\{[^}]*opacity:\s*1/s);
+  assert.match(overrides, /background:\s*none/);
   assert.match(app, /overlay\.classList\.add\("is-active"\)/);
 });
 
@@ -119,7 +122,8 @@ test("ultimate cut-in shows one portrait and a skill name for ally or enemy ulti
   assert.match(app, /fullscreenHost\.append\(overlay\)/);
   assert.match(app, /document\.addEventListener\("fullscreenchange", syncUltimateOverlayFullscreenHost\)/);
   assert.match(app, /stage\?\.classList\.contains\("fullscreen-fallback"\)/);
-  assert.match(app, /actor\.side === "enemy"[\s\S]*?\/unit-icons\//);
+  assert.match(app, /characters\/covers\//);
+  assert.match(app, /assets\/shared\/units\/icons\//);
   assert.match(server, /isUltimate: Boolean\(skill\.isUltimate\)/);
   assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic,\s*\.battle-stage\.fullscreen-fallback \.ultimate-cinematic\s*\{/);
   assert.doesNotMatch(css, /ultimate-art-right|ultimate-portrait-right/);
@@ -135,8 +139,41 @@ test("ultimate banner fills the viewport with a translucent fade and side-aware 
   assert.match(finalStyles, /width: 100vw/);
   assert.match(finalStyles, /height: 100dvh/);
   assert.match(finalStyles, /rgba\(7, 12, 22, \.18\)/);
-  assert.match(finalStyles, /opacity: \.76/);
+  assert.match(read("adapters/browser/styles/asset-overrides.css"), /opacity:\s*1\s*!important/);
   assert.match(finalStyles, /\.ultimate-cinematic--enemy \.ultimate-copy/);
   assert.match(finalStyles, /clip-path: none !important/);
   assert.match(finalStyles, /overflow: visible !important/);
+});
+
+
+test("profile art is separated into splash covers and card portraits", () => {
+  const app = read("adapters/browser/app.mjs");
+  const server = read("adapters/browser/server.js");
+  const assets = read("adapters/browser/assets/README.md");
+  assert.match(app, /characters\/covers/);
+  assert.match(app, /characters\/portraits/);
+  assert.match(server, /contentProfile: \{ id: profile\.id/);
+  assert.match(assets, /characters\/covers/);
+  assert.match(assets, /skills/);
+  assert.match(assets, /factions/);
+  assert.match(assets, /roles/);
+  assert.match(assets, /masteries/);
+});
+
+test("both profiles have the complete organized UI asset category layout", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "..", "adapters", "browser", "assets", "profiles");
+  for (const profile of ["lotc", "fod"]) {
+    for (const folder of [
+      "characters/covers",
+      "characters/portraits",
+      "skills",
+      "factions",
+      "roles",
+      "masteries",
+    ]) {
+      assert.ok(fs.existsSync(path.join(root, profile, folder)), `${profile}/${folder} should exist`);
+    }
+  }
 });

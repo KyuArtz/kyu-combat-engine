@@ -1,0 +1,20 @@
+/* Asset-specific overrides: the portrait/splash remains fully opaque.
+   Only the translucent background layer dims the live arena behind it. */
+.ultimate-cinematic,
+.ultimate-cinematic.is-active {
+  opacity: 1 !important;
+  transition: none !important;
+}
+.ultimate-cinematic-backdrop {
+  opacity: 1 !important;
+}
+.ultimate-art-wrap::after {
+  background: none !important;
+}
+.ultimate-art-wrap img {
+  opacity: 1 !important;
+}
+@keyframes ultimate-fullscreen-art {
+  from { transform: scale(1.025); }
+  to { transform: scale(1); }
+}
