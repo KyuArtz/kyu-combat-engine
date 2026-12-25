@@ -280,8 +280,11 @@ function queueWaveBanner(title, detail, kind = "next", duration = 1900) {
 function showUltimateCinematic(actor) {
   if (!actor?.ultimate) return;
   const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
-  image.src = portrait(actor.id);
+  const artwork = portrait(actor.id);
+  image.src = artwork;
   image.alt = actor.name || "Ultimate user";
+  const rightImage = $("ultimate-portrait-right");
+  rightImage.src = artwork;
   $("ultimate-actor").textContent = actor.name || "Ultimate";
   $("ultimate-title").textContent = actor.ultimate.name || "Ultimate";
   $("ultimate-description").textContent = actor.ultimate.description || "";

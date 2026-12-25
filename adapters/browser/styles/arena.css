@@ -1596,3 +1596,117 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-art img { transition: none; }
 }
+
+
+/* Ultimate banner with mirrored character artwork framing the central callout. */
+.ultimate-cinematic-cut {
+  grid-template-columns: minmax(150px, 25%) minmax(0, 1fr) minmax(150px, 25%);
+  min-height: min(410px, 66vh);
+  width: min(1180px, 96vw);
+  background:
+    linear-gradient(90deg, #142b43 0%, #17283d 24%, #111c2d 50%, #17283d 76%, #142b43 100%);
+}
+.ultimate-art-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 300px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #15283a 0%, #101722 100%);
+}
+.ultimate-art-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ultimate-art-left::after {
+  background: linear-gradient(90deg, transparent 36%, #142235 100%), linear-gradient(0deg, #101722b8, transparent 58%);
+}
+.ultimate-art-right::after {
+  background: linear-gradient(270deg, transparent 36%, #142235 100%), linear-gradient(0deg, #101722b8, transparent 58%);
+}
+.ultimate-art-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  object-position: center 12%;
+}
+.ultimate-art-right img {
+  transform: scaleX(-1) scale(1.08);
+}
+.ultimate-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 28px clamp(14px, 2.2vw, 32px);
+  text-align: center;
+  transform: none;
+}
+.ultimate-copy strong {
+  margin-top: 12px;
+}
+.ultimate-copy h2 {
+  overflow-wrap: anywhere;
+}
+.ultimate-copy p {
+  margin-inline: auto;
+}
+.ultimate-cinematic.is-active .ultimate-art-left img {
+  animation: ultimate-art-push 2.7s ease-out both;
+}
+.ultimate-cinematic.is-active .ultimate-art-right img {
+  animation: ultimate-art-push-mirror 2.7s ease-out both;
+}
+@keyframes ultimate-art-push-mirror {
+  from { transform: scaleX(-1) scale(1.22); }
+  to { transform: scaleX(-1) scale(1.04); }
+}
+@media (max-width: 680px) {
+  .ultimate-cinematic-cut {
+    grid-template-columns: minmax(70px, 22%) minmax(0, 1fr) minmax(70px, 22%);
+    min-height: 250px;
+    width: 96vw;
+  }
+  .ultimate-art-wrap,
+  .ultimate-art-wrap img {
+    min-height: 250px;
+  }
+  .ultimate-copy {
+    padding: 16px 8px;
+  }
+  .ultimate-copy strong {
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+  .ultimate-copy h2 {
+    font-size: clamp(18px, 5vw, 30px);
+  }
+  .ultimate-copy p {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 390px) {
+  .ultimate-cinematic-cut {
+    grid-template-columns: 18% minmax(0, 1fr) 18%;
+  }
+  .ultimate-copy {
+    padding-inline: 5px;
+  }
+  .ultimate-kicker {
+    font-size: 7px;
+    letter-spacing: .08em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ultimate-cinematic.is-active .ultimate-art-left img,
+  .ultimate-cinematic.is-active .ultimate-art-right img {
+    animation-duration: .01ms !important;
+  }
+}
