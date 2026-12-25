@@ -339,7 +339,7 @@ html,*{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:t
 }
 .header-profile-control {
   display: grid;
-  grid-template-columns: auto minmax(140px, 220px);
+  grid-template-columns: minmax(140px, 220px);
   align-items: center;
   gap: 3px 10px;
   min-width: 0;
@@ -367,7 +367,7 @@ html,*{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:t
   font: 600 10px "DM Sans", sans-serif;
 }
 .header-profile-control #profile-description {
-  grid-column: 2;
+  grid-column: 1;
   min-width: 0;
   overflow: hidden;
   color: #7188a1;
@@ -402,7 +402,7 @@ html,*{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:t
   .topbar-main { flex-wrap: wrap; }
   .header-profile-control {
     flex: 1 1 100%;
-    grid-template-columns: auto minmax(120px, 1fr);
+    grid-template-columns: minmax(120px, 1fr);
     padding: 7px 0 0;
     border-left: 0;
     border-top: 1px solid #3b4c62;

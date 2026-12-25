@@ -75,3 +75,18 @@ test("roster selection hero info is layered over the portrait artwork", () => {
   assert.match(css, /\.hero-art::after\s*\{[\s\S]*?linear-gradient\([\s\S]*?#101722/s);
   assert.match(css, /\.hero-card\.selected\s*\{/);
 });
+
+test("profile selector has no redundant caption and fullscreen stays icon-only", () => {
+  const html = read("adapters/browser/index.html");
+  const header = html.slice(html.indexOf('<header class="topbar">'), html.indexOf("</header>"));
+  const fullscreen = html.match(/<button[^>]*id="arena-fullscreen"[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
+  const workspace = read("adapters/browser/modules/workspace.mjs");
+  const css = read("adapters/browser/styles/shared-ui.css");
+  assert.doesNotMatch(header, /CONTENT PROFILE|<label[^>]*for="profile-select"/i);
+  assert.match(header, /id="profile-select"/);
+  assert.match(fullscreen, /aria-label="Enter fullscreen"/);
+  assert.match(fullscreen, />⛶<\/button>/);
+  assert.doesNotMatch(fullscreen, /FULLSCREEN/);
+  assert.match(workspace, /active \? "Exit fullscreen" : "Enter fullscreen"/);
+  assert.match(css, /grid-template-columns: minmax\(140px, 220px\)/);
+});
