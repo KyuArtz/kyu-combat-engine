@@ -17,6 +17,7 @@
 - [x] Define and validate the battle content port; preserve the legacy `content` option.
 - [x] Define the presentation port for prompts, logs and status display; preserve the legacy `ui` option while accepting `presentationPort`.
 - [x] Add an application composition root used by browser and simulation entry points to invoke profile battle factories. Profile-specific factory assembly now lives under `application/profiles/`; content modules retain compatibility aliases.
+- [x] Isolate built-in LOTC/FOD profiles from global legacy skill/faction registries; move reusable content registries and shared examples under `content/`, retaining compatibility imports.
 - [x] Move terminal and browser implementations under `adapters/` (legacy `ui/` paths retained for compatibility).
 - [x] Move simulator, replay, benchmark, validation and asset tooling under `tooling/` (legacy launchers and npm command strings retained).
 - [x] Move shared event vocabulary and message formatting into runtime primitives so systems and AI no longer depend on core compatibility paths.

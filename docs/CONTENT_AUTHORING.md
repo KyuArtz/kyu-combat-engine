@@ -9,9 +9,10 @@ LOTC and FOD are independent profiles:
 - `content/lotc/` contains LOTC character data, skill sets, passive wiring and enemy content.
 - `content/fod/` contains FOD character data, skill sets, passive wiring and enemy content.
 - `content/profiles/` registers profile adapters.
-- `content/shared/` contains reusable content runtime handlers and the profile-scoped enemy-content factory.
+- `content/shared/` contains reusable content runtime handlers, shared training/example content, the default enemy policy and the profile-scoped enemy-content factory.
+- `content/registries/` contains the generic registry helper used by legacy catalog APIs; runtime effect/passive/summon handler registries remain with Combat Core.
 
-Keep profile-specific IDs and definitions inside their profile. Combat rules should not branch on LOTC/FOD character IDs.
+Keep profile-specific IDs and definitions inside their profile. Combat rules should not branch on LOTC/FOD character IDs. Do not populate `characters/roster.js` or `characters/skillData` as a profile-import side effect; supply profile-owned roster, faction and skill bundles through the battle content port. The global `characters/` and `data/` registries remain compatibility extension points for direct historical callers only.
 
 ## 2. Characters and actor factories
 
@@ -31,17 +32,19 @@ When adding a skill:
 4. Add validation/regression tests for new effect combinations and edge cases.
 5. Run profile validation and the full test suite.
 
+Profile skill sets are checked against the content contracts in `content/contracts/`. The built-in LOTC/FOD battle factories inject their own skill dictionaries; the legacy `characters/skills.js` API continues to read the process-wide skill registry for older direct callers. The skill validator checks supported effect definitions, passive event subscriptions and summon templates. Profile-authored `sharedAction` steps are also checked against the supported action vocabulary; inline summon steps, passive handlers and profile-specific `special` rule IDs must be declared by that profile. Keep those declarations in `content/profiles/<profile>.js` alongside the profile's skill sets.
+
 Damage identity matters: Physical is the baseline ATK-based damage identity; Mastery-based damage is separate and uses its own scaling/resistance semantics. Do not reintroduce Kinetic as a mastery category.
 
 ## 4. Passives
 
-Passive definitions are attached to actors through profile skill sets. Runtime handlers are dispatched by `combat-core/systems/passives/registry.js`; shared handlers currently live in `content/shared/runtime.js`, while FOD-specific behavior lives in `content/fod/passives.js`.
+Passive definitions are attached to actors through profile skill sets. Runtime handlers are dispatched by `combat-core/systems/passives/registry.js`; LOTC-specific behavior lives in `content/lotc/passives.js`, and FOD-specific behavior lives in `content/fod/passives.js`. Each profile declares its available passive handler names through `contractHandlers.passive`; skill validation rejects subscriptions to undeclared handlers.
 
 Prefer declarative subscriptions and shared handlers when behavior is genuinely shared. Keep profile-specific mechanics in the owning profile. Test activation conditions, duration, consumption, target scope and interactions with statuses, shields, summons or multi-hit skills where relevant.
 
 ## 5. Enemies and AI
 
-Each profile's enemy catalog is under `content/<profile>/enemies/`. Enemy definitions reference a skill set, passive, roles, stats, target-selection preference and AI policy. The shared factory/validator is `content/shared/enemyContent.js`.
+Each profile's enemy catalog is under `content/<profile>/enemies/`. Enemy definitions reference a skill set, passive, roles, stats, target-selection preference and AI policy. The shared factory/validator is `content/shared/enemyContent.js`; `content/contracts/` additionally checks policy IDs, enemy policy references and policy skill references against each enemy's skill set.
 
 Keep role metadata and AI policy consistent with intended combat function. Add tests that prove the policy selects valid actions and targets in a real battle, not merely that its definition loads.
 
@@ -70,6 +73,7 @@ Use unique instance IDs when an encounter contains multiple instances of one ene
 ## 7. Validation checklist
 
 - [ ] Profile validation passes.
+- [ ] Every shared-action step uses a supported operation, and every profile-specific summon/passive handler is declared.
 - [ ] Every referenced character, enemy, skill and policy exists.
 - [ ] Actor instances are fresh; mutable state is not shared between battles.
 - [ ] Skill costs, cooldowns, targeting and damage identity are valid.

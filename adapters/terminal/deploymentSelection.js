@@ -1,4 +1,8 @@
-const { getCharacterPreview, getFactionLabel, formatRoleLabel } = require("../characters/roster.js");
+const {
+  getCharacterPreview,
+  getFactionLabel: getLegacyFactionLabel,
+  formatRoleLabel,
+} = require("../characters/roster.js");
 
 const SEPARATOR = "-------------------------------------------------------------------------------------";
 
@@ -6,12 +10,12 @@ function normalize(value) {
   return String(value ?? "").trim().toLowerCase();
 }
 
-function describeActor(actor) {
+function describeActor(actor, getFactionLabel = getLegacyFactionLabel) {
   const role = (actor.roles?.length ? actor.roles : (actor.role ? [actor.role] : [])).map(formatRoleLabel).join(" / ") || "Unassigned";
   return `${actor.name} | ${getFactionLabel(actor.faction)} | ${role}`;
 }
 
-function matchesFilter(actor, filter) {
+function matchesFilter(actor, filter, getFactionLabel = getLegacyFactionLabel) {
   if (!filter || filter.field === "all") return true;
   const expected = normalize(filter.value);
   if (!expected) return true;
@@ -42,10 +46,15 @@ function renderStats(stats) {
   ].join(" | ");
 }
 
-function createDeploymentSelector({ ask, output }) {
+function createDeploymentSelector({ ask, output, playableFactions = [] }) {
   if (typeof ask !== "function" || !output || typeof output.log !== "function") {
     throw new TypeError("Deployment selector requires ask() and output.log().");
   }
+
+  const factionLabels = new Map((Array.isArray(playableFactions) ? playableFactions : [])
+    .filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
+    .map((entry) => [entry.id, entry.label]));
+  const getFactionLabel = (faction) => factionLabels.get(faction) || getLegacyFactionLabel(faction);
 
   async function selectFaction(factions) {
     if (!Array.isArray(factions) || factions.length < 2) throw new TypeError("Faction selection needs at least two choices.");
@@ -91,7 +100,7 @@ function createDeploymentSelector({ ask, output }) {
   }
 
   function printRoster(roster, selectedIds, filter, maxPartySize = 5) {
-    const filtered = roster.filter((actor) => matchesFilter(actor, filter));
+    const filtered = roster.filter((actor) => matchesFilter(actor, filter, getFactionLabel));
     output.log("\n=== UNIFIED OPERATIVE ROSTER =========================================================");
     const filterLabel = !filter
       ? "All operatives"
@@ -111,6 +120,7 @@ function createDeploymentSelector({ ask, output }) {
 
   function printCharacterDetails(actor) {
     const preview = getCharacterPreview(actor);
+    preview.factionLabel = getFactionLabel(actor.faction);
     output.log(`\n=== OPERATIVE PROFILE: ${preview.name.toUpperCase()} ===============================================`);
     output.log(`Faction: ${preview.factionLabel}`);
     output.log(`Role: ${preview.role}`);
@@ -135,7 +145,7 @@ function createDeploymentSelector({ ask, output }) {
     const ordered = [];
     while (ordered.length < count) {
       output.log(`\nChoose ${label} slot ${ordered.length + 1} of ${count}:`);
-      remaining.forEach((actor, index) => output.log(`${index + 1}. ${describeActor(actor)}`));
+      remaining.forEach((actor, index) => output.log(`${index + 1}. ${describeActor(actor, getFactionLabel)}`));
       const selectedIndex = Number(await ask(`Choose operative (1-${remaining.length}): `)) - 1;
       if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= remaining.length) {
         output.log("Invalid selection. Try again.");
@@ -178,7 +188,7 @@ function createDeploymentSelector({ ask, output }) {
       }
       if (answer === "selected") {
         const chosen = selectedActors();
-        output.log(`\nSelected (${chosen.length}/${maxPartySize}): ${chosen.map(describeActor).join("; ") || "none"}`);
+        output.log(`\nSelected (${chosen.length}/${maxPartySize}): ${chosen.map((actor) => describeActor(actor, getFactionLabel)).join("; ") || "none"}`);
         continue;
       }
       if (answer.startsWith("search ")) {

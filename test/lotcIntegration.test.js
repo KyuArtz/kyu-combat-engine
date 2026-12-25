@@ -59,7 +59,12 @@ function createTestSkillSet() {
   context.effectHandlers = createSharedEffectHandlers(context);
   context.passiveHandlers = createSharedPassiveHandlers(context);
   context.summonHandlers = createSharedSummonHandlers(context);
-  return { context, skills: createSkills(context) };
+  return {
+    context,
+    skills: createSkills(context, {
+      characterSkillData: require("../content/lotc/index.js").skillData,
+    }),
+  };
 }
 
 test("LOTC pack exposes 14 normalized playable character profiles", () => {

@@ -132,7 +132,11 @@ function createBattle({
   const presentationOutput = { log: presentationPort.log };
   const { say } = createBattleLog(state, { log: presentationPort.log }, resolvedEventPort);
   let skillSet;
-  const deploymentSelector = presentationPort.createDeploymentSelector({ ask, output: presentationOutput });
+  const deploymentSelector = presentationPort.createDeploymentSelector({
+    ask,
+    output: presentationOutput,
+    playableFactions: resolvedContentPort.playableFactions,
+  });
   const encounterFlow = createBattleEncounterFlow({
     state, encounter, standaloneMatch, content: resolvedContentPort, events: resolvedEventPort, say,
     formation, sideDefinitions, statSet, onEncounterComplete,

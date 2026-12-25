@@ -6,7 +6,7 @@ const lotc = require("../../content/lotc/index.js");
 const enemyContent = lotc.enemyContent;
 const { createBattle } = require("../../combat-core/core/battle.js");
 const { createDefaultBattleContentPort } = require("../../content/shared/defaultBattleContent.js");
-const { createSkills: createDefaultSkills } = require("../../characters/skills.js");
+const { createSkillContent } = require("../../content/shared/skillContent.js");
 const { createSharedEffectHandlers } = require("../../content/shared/effectHandlers.js");
 const { createLotcEffectRules } = require("../../content/lotc/effectRules.js");
 const { createLotcPassiveHandlers } = require("../../content/lotc/passives.js");
@@ -24,7 +24,6 @@ function createLotcBattle(options = {}) {
   if (options.content !== undefined && options.contentPort !== undefined && options.content !== options.contentPort) {
     throw new TypeError("Pass either contentPort or the legacy content option, not two different content ports.");
   }
-  lotc.registerLotcRoster();
   const hasExplicitOpponentFactory = options.opponentFactory != null;
   const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
   return createBattle({
@@ -35,11 +34,16 @@ function createLotcBattle(options = {}) {
     content: undefined,
     contentPort: createDefaultBattleContentPort({
       encounters: enemyContent.encounters,
+      createPlayableRoster: lotc.createPlayableRoster,
+      playableFactions: lotc.playableFactions,
       validateEncounterData: enemyContent.validateEncounterData,
       createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
       createEncounterReinforcements: enemyContent.createEncounterReinforcements,
       enemyPolicies: enemyContent.enemyPolicies,
-      createSkills: (context) => createDefaultSkills(context, { enemySkillData: enemyContent.enemySkills }),
+      createSkills: (context) => createSkillContent(context, {
+        characterSkillData: lotc.skillData,
+        enemySkillData: enemyContent.enemySkills,
+      }),
       ...(options.content || {}),
       ...(options.contentPort || {}),
     }),

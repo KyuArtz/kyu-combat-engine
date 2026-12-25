@@ -84,8 +84,56 @@ function createFodActor(id, side = "ally") {
     capabilities: isSynthetic ? ["mechanical", "electronic-systems", "synthetic"] : ["organic", "biological-processes"],
   });
 }
+function createFodPlayableRoster({ side = "ally" } = {}) {
+  if (!["ally", "enemy"].includes(side)) {
+    throw new TypeError('Roster side must be "ally" or "enemy".');
+  }
+  return ids.map((id) => createFodActor(id, side));
+}
+
+function createFodPlayableFactions() {
+  const groups = new Map();
+  for (const entry of roster) {
+    const character = charactersInfo[entry.id] || {};
+    const label = character.faction || entry.faction || "Unknown";
+    const id = String(label).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+    if (!groups.has(id)) groups.set(id, { id, label, ids: [] });
+    groups.get(id).ids.push(entry.id);
+  }
+  return Object.freeze([...groups.values()].map(({ id, label, ids: factionIds }) => Object.freeze({
+    id,
+    label,
+    factory: ({ side = "ally" } = {}) => {
+      if (!["ally", "enemy"].includes(side)) {
+        throw new TypeError('Roster side must be "ally" or "enemy".');
+      }
+      return factionIds.map((characterId) => createFodActor(characterId, side));
+    },
+  })));
+}
+const playableFactions = createFodPlayableFactions();
+
 function createFodBattle(options = {}) {
   return require("../../application/profiles/fod.js").createFodBattle(options);
 }
 
-module.exports = { createMeo9Handler, createFodSkills, id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), enemyContent, source };
+module.exports = {
+  createMeo9Handler,
+  createFodSkills,
+  id: "fod",
+  name: "FOD",
+  description: "Sci-fi character content profile",
+  listCharacters,
+  characterIds: ids,
+  createActor: createFodActor,
+  createBattle: createFodBattle,
+  createPlayableRoster: createFodPlayableRoster,
+  playableFactions,
+  skillSets: Object.values(fodSkillSets),
+  contractHandlers: {
+    passive: ["fodPassive"],
+    summon: ["fodMeo9"],
+  },
+  enemyContent,
+  source,
+};

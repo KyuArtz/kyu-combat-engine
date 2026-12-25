@@ -39,9 +39,11 @@ The arrows describe dependency direction: higher-level composition depends on lo
 | `combat-core/` | Canonical battle orchestration, state, turns, skill interpretation, events, AI policies and reusable combat mechanics. | Combat Core; implementation is grouped under `core/`, `systems/` and `ai/` subdirectories. |
 | `core/`, `systems/`, `ai/` | Legacy per-module compatibility facades forwarding to `combat-core/`. The `core/battle.js` facade additionally supplies the historical default content adapter for direct callers. | Retain through the compatibility period; new production imports use `combat-core/`. |
 | `domain/` | Canonical actor construction and faction-affinity validation/resolution. | Domain; expand with stat/value definitions. |
-| `characters/` | Shared roster/skill registries and legacy shared character data; actor factory path is a compatibility facade. | Content registries/data. |
-| `data/` | Shared training fixtures and legacy/global enemy/encounter registries. | Content for shared catalogs; Tooling for test-only fixtures. |
-| `content/` | LOTC/FOD profiles, profile registry, shared content runtime and enemy-content factory. | Content, with composition moved to an application composition root. |
+| `characters/` | Legacy roster, skill and enemy APIs for direct historical callers; actor factory path is a compatibility facade. Built-in profile composition no longer reads or mutates the global skill/faction registries. | Keep as a compatibility layer; canonical authored profile content lives under `content/`. |
+| `data/` | Legacy global enemy/skill/encounter registries plus compatibility paths for shared training fixtures and the placeholder passive. | Keep registry APIs for legacy callers; canonical reusable content lives under `content/shared/`. |
+| `content/` | LOTC/FOD profiles, profile registry, shared content bundles, authored-content registry helper, contracts and enemy-content factory. | Canonical owner for authored profile/shared content; composition lives in `application/`. |
+| `content/registries/` | Generic keyed registry helper used by legacy content catalog APIs. | Content; Combat Core retains only runtime handler registries. |
+| `content/contracts/` | Profile-level validation for declarative skills, shared-action operations, handler declarations and enemy policies. | Content boundary; invoked by profile registration and application composition. |
 | `ui/` | Legacy terminal/browser compatibility paths and source-inspection fixtures. | `adapters/` (canonical implementations). |
 | `simulator/` | Legacy import/CLI compatibility launchers. | `tooling/simulator/`. |
 | `scripts/` | Legacy CLI compatibility launchers. | `tooling/scripts/`. |
@@ -53,8 +55,8 @@ The arrows describe dependency direction: higher-level composition depends on lo
 - `combat-core/core/battle.js` is the canonical battle composition root. It assembles state, RNG/event/content/presentation ports, controllers, turn runner and encounter flow without importing profile content. `application/compositionRoot.js` and `application/profiles/` own profile-specific assembly. The legacy `core/battle.js` facade injects the historical default content adapter for direct callers that omit a content port.
 - `combat-core/core/turnEngine.js` and `combat-core/core/turnRunner.js` execute rounds and actor turns. `runtime/decisionView.js` provides the read-only decision-view contract; `runtime/incomingPressureTelemetry.js` provides its shared telemetry primitive. `core/turnView.js` and `core/incomingPressureTelemetry.js` remain compatibility facades.
 - `combat-core/systems/` contains reusable mechanics. Effects, passives and summons dispatch through registries. `combat-core/systems/summons/lifecycle.js` owns summon activation timing, owner-turn duration, expiry, owner-defeat dismissal and destruction reactions; passive runtime delegates those operations while retaining passive event orchestration. `combat-core/ai/` owns enemy action selection and targeting policy execution.
-- `content/profiles/` registers LOTC and FOD profile objects. Each profile supplies actor creation and references its application-owned battle factory plus its own enemy-content bundle. Browser and batch simulation invoke these through `application/compositionRoot.js`; profile-specific battle assembly is implemented under `application/profiles/`, while content modules retain actor, skill, enemy and encounter definitions plus compatibility factory paths.
-- `content/shared/runtime.js` is now a compatibility facade over focused effect, passive and summon handler modules. Effect execution is profile-neutral and receives optional `profileEffectRules`; LOTC character-specific targeting, damage, healing, regeneration, elemental-cycle and flashpoint behavior lives in `content/lotc/effectRules.js`. LOTC passive event handlers live in `content/lotc/passives.js`; FOD passives remain in `content/fod/passives.js`. The shared passive path is a compatibility facade, not a shared implementation. LOTC summon activations live in `content/lotc/summons.js`; `content/shared/summonHandlers.js` retains only the legacy factory alias.
+- `content/profiles/` registers LOTC and FOD profile objects. Each profile supplies actor creation, its own playable-roster/faction factories, declarative skill sets and enemy-content bundle, plus its application-owned battle factory. Browser and batch simulation invoke these through `application/compositionRoot.js`; profile-specific battle assembly is implemented under `application/profiles/`. Built-in profile imports do not mutate `characters/roster.js` or `characters/skillData`; those global registries remain available only through the legacy direct-call adapter.
+- `content/shared/runtime.js` is now a compatibility facade over focused effect, passive and summon handler modules. Effect execution is profile-neutral and receives optional `profileEffectRules`; LOTC character-specific targeting, damage, healing, regeneration, elemental-cycle and flashpoint behavior lives in `content/lotc/effectRules.js`. LOTC passive event handlers live in `content/lotc/passives.js`; FOD passives remain in `content/fod/passives.js`. The shared passive path is a compatibility facade, not a shared implementation. LOTC summon activations live in `content/lotc/summons.js`; `content/shared/summonHandlers.js` retains only the legacy factory alias. Shared training actors, the placeholder passive example and the `basicOnly` fallback policy are canonical under `content/shared/`; former `data/` paths re-export them.
 - `combat-core/core/ports/presentationPort.js` validates prompts, menus, logging and status-display capabilities. The historical `ui` / `output` options are adapted to this port; callers may inject `presentationPort` directly. `adapters/presentation/headless.js` provides a headless implementation, while `core/headlessUI.js` remains a compatibility facade. `adapters/terminal/` contains terminal presentation modules and `adapters/browser/` owns the browser server/client and assets. Historical `ui/` paths remain compatibility copies/facades for callers and source-based legacy tests.
 - `tooling/simulator/` consumes profiles and battle factories for deterministic analysis and replay. Historical `simulator/` paths forward to canonical tooling modules. `tooling/scripts/` owns verification and portrait asset workflows; historical `scripts/` commands remain launchers.
 
@@ -66,15 +68,15 @@ The arrows describe dependency direction: higher-level composition depends on lo
 4. Adapters call application/profile factories and translate I/O. They do not implement damage, turn order or status rules.
 5. Tooling calls the same public factories as applications. Production modules never import tests or test fixtures.
 6. Cross-profile sharing is explicit. LOTC and FOD definitions remain isolated; shared mechanics do not contain profile-ID conditionals.
-7. Registries are composition-time extension points, not a reason for arbitrary modules to import one another.
-8. Compatibility wrappers may preserve old paths during moves, but new code uses canonical paths.
+7. Registries are composition-time extension points, not a reason for arbitrary modules to import one another. Authored-content registries belong under `content/`; effect/passive/summon handler registries belong with their runtime mechanics under `combat-core/systems/`.
+8. Compatibility wrappers may preserve old paths during moves, but new code uses canonical paths. Built-in profile imports must not write to process-wide legacy registries.
 
 ## 6. Boundary pressure points found in the current baseline
 
 - `content/shared/runtime.js` remains as a compatibility facade. Its implementation has been separated into `content/shared/effectHandlers.js`, `passiveHandlers.js` and `summonHandlers.js`; LOTC and FOD passive implementations are profile-owned; actor-specific effect rules and LOTC summon activations are provided through profile-owned registrations. Generic summon lifecycle timing is isolated in `systems/summons/lifecycle.js`.
 - `content/lotc/launch.js` imports the terminal adapter; an application entry point currently lives inside the content tree.
 - `index.js` combines terminal startup and simulator re-exports instead of exposing a small intentional public API.
-- `characters/` and `data/` still contain shared and legacy content catalogs awaiting further content-boundary review. `combat-core/` is now the canonical owner for battle orchestration, mechanics and AI. Historical `core/`, `systems/` and `ai/` module paths are compatibility facades. Actor construction, faction-affinity validation/resolution, stat definitions and damage-identity metadata live under `domain/`.
+- `characters/` and `data/` retain legacy global extension registries and entry points for direct historical callers. Built-in LOTC/FOD application composition now supplies profile-owned skills, rosters, factions, enemies, policies and encounters; it does not consume those globals. The generic content registry factory is canonical under `content/registries/`, while `combat-core/core/registry.js` remains a compatibility facade. Further removal/deprecation of old global APIs is a Phase F decision and must follow a documented compatibility window.
 - `tooling/simulator/` imports `testkit/` for headless setup; decide whether these helpers are reusable tooling or testing support.
 - Profile-specific battle factories are now implemented under `application/profiles/`; content profile modules expose compatibility aliases. The canonical Combat Core requires explicit content-port injection. A legacy `core/battle.js` facade supplies the default content adapter for direct historical callers.
 - There is no dedicated public API stability policy. The package is private.
@@ -118,9 +120,16 @@ Do not move the entire repository in one change. Each phase preserves behavior a
 
 ### Phase D — Content composition
 
-- Keep LOTC/FOD and future profiles under `content/`.
-- Move profile assembly into a composition root wiring content to combat core and adapters.
-- Remove profile-specific behavior from shared engine mechanics.
+- [x] Keep LOTC/FOD profile skill sets, passive data, summon handler declarations, enemies and policies under `content/`.
+- [x] Move profile assembly into an application composition root wiring content to Combat Core and runtime adapters.
+- [x] Formalize skill/effect, passive subscription, summon handler and enemy-policy contracts in `content/contracts/` while reusing the existing declarative skill and enemy-policy validators.
+- [x] Validate profile contracts during profile registration and again at application composition; surface contract failures through profile validation.
+- [x] Keep LOTC and FOD skill content and handler declarations independent; custom handlers are declared by the owning profile.
+- [x] Move the generic authored-content registry helper out of Combat Core; retain its historical import paths as facades.
+- [x] Move shared training actors, the placeholder passive example and the reusable `basicOnly` enemy policy under `content/shared/`; retain former `data/` paths as facades.
+- [x] Remove built-in LOTC skill/faction registration side effects. LOTC and FOD inject their own skill sets, playable roster factories and faction lists through their battle content ports.
+- [x] Audit remaining global enemy, skill, encounter and faction registries. They remain supported as legacy extension points for direct `core/battle.js` callers, but built-in profile composition no longer depends on them; any removal requires the Phase F deprecation policy.
+- [x] Audit the remaining legacy shared-content paths and retain only compatibility entry points where old imports are still supported.
 
 ### Phase E — Adapters and Tooling
 

@@ -34,7 +34,14 @@ module.exports = {
   characterIds: lotc.lotcCharacterIds,
   createActor: lotc.createLotcActor,
   createBattle: createLotcBattle,
+  createPlayableRoster: lotc.createPlayableRoster,
+  playableFactions: lotc.playableFactions,
   skillSets: lotc.skillSets,
+  contractHandlers: {
+    passive: ["sharedPassive"],
+    summon: ["lotcBloomGolem", "lotcTreantStrike"],
+    special: ["cycleElement"],
+  },
   enemyContent: lotc.enemyContent,
   source,
 };

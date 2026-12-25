@@ -1,7 +1,8 @@
 "use strict";
 
 const REQUIRED_STATS = ["HP", "MP", "ATK", "MPow", "DEF", "RES", "SPD"];
-const { validateSkillData: validateDeclarativeSkillData } = require("./skillDataValidation.js");
+const { validateSkillData: validateDeclarativeSkillData } = require("../../combat-core/core/skillDataValidation.js");
+const { validateProfileContracts } = require("./index.js");
 const TARGETING = new Set(["enemy", "ally", "none", "mode"]);
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -81,6 +82,8 @@ function validateContentProfile(profile, { checkIsolation = true } = {}) {
       catch (err) { error("SKILL_DATA_SCHEMA_INVALID", `skillData.${skillId}`, err.message); }
     }
   }
+  const contractResult = validateProfileContracts(profile);
+  issues.push(...contractResult.issues);
   if (checkIsolation && typeof profile.createActor === "function" && declaredIds.length) {
     try {
       const first = profile.createActor(declaredIds[0], "ally");
@@ -97,7 +100,7 @@ function validateContentProfile(profile, { checkIsolation = true } = {}) {
       if (second.stats.HP === -123 || second.statuses.__validationProbe || second.capabilities.includes("__validationProbe") || second.passiveFlags.__validationProbe || second.cooldowns.__validationProbe || second.characterData?.__validationProbe || original?.stats?.HP !== originalHp) error("PROFILE_ISOLATION_FAILED", `profile.${profile.id}`, "Actor instances share mutable data with each other or source profile data.");
     } catch (err) { error("PROFILE_ISOLATION_CHECK_FAILED", `profile.${profile.id}`, err.message); }
   }
-  return { valid: !issues.some((entry) => entry.severity === "error"), profileId: profile.id || null, characterCount: rosterIds.size, skillSetCount: Array.isArray(profile.skillSets) ? profile.skillSets.length : null, issues };
+  return { valid: !issues.some((entry) => entry.severity === "error"), profileId: profile.id || null, characterCount: rosterIds.size, skillSetCount: Array.isArray(profile.skillSets) ? profile.skillSets.length : null, contractSummary: contractResult.skipped ? null : { enemyCount: contractResult.enemyCount, policyCount: contractResult.policyCount }, issues };
 }
 
 

@@ -30,6 +30,8 @@ function createFodBattle(options = {}) {
     content: undefined,
     contentPort: createDefaultBattleContentPort({
       encounters: enemyContent.encounters,
+      createPlayableRoster: fod.createPlayableRoster,
+      playableFactions: fod.playableFactions,
       validateEncounterData: enemyContent.validateEncounterData,
       createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
       createEncounterReinforcements: enemyContent.createEncounterReinforcements,

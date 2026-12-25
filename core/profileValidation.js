@@ -1,3 +1,3 @@
 "use strict";
-// Compatibility facade; canonical implementation lives under combat-core/core/.
-module.exports = require("../combat-core/core/profileValidation.js");
+// Compatibility facade: profile validation is owned by the content layer.
+module.exports = require("../content/contracts/profileValidation.js");

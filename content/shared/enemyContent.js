@@ -11,7 +11,7 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
   const enemyDefinitions = Object.freeze({ ...enemies });
   const encounterDefinitions = Object.freeze({ ...encounters });
   const skillDefinitions = Object.freeze({ ...enemySkills });
-  const policies = Object.freeze({ basicOnly: require("../../data/enemyAI/basicOnly.js"), ...enemyPolicies });
+  const policies = Object.freeze({ basicOnly: require("./enemyPolicies/basicOnly.js"), ...enemyPolicies });
 
   function createEnemyFromDefinition(definition, { stats: statOverrides = {}, actorId } = {}) {
     if (!definition || !definition.id || !definition.name || !definition.stats) {

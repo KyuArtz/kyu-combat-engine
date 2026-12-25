@@ -1,6 +1,6 @@
 "use strict";
 const { listProfiles, loadProfile } = require("../../content/profiles/index.js");
-const { validateContentProfile } = require("../../combat-core/core/profileValidation.js");
+const { validateContentProfile } = require("../../content/contracts/profileValidation.js");
 const results = listProfiles().map(({ id }) => validateContentProfile(loadProfile(id)));
 let hasErrors = false;
 for (const result of results) {

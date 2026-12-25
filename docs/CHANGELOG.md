@@ -14,6 +14,21 @@
 - Updated browser and terminal entry points to use canonical adapter implementations; legacy UI launchers remain available.
 - Added regression coverage for the new domain and architecture boundaries.
 
+### Architecture / Phase D progress
+- Added `content/contracts/` to formalize declarative skill/effect definitions, shared-action operations, passive subscriptions, summon handler references and enemy AI policies.
+- Declared LOTC and FOD passive/summon handler names in their own content profiles; profile validation now rejects unsupported shared actions and undeclared handler references.
+- Added enemy-policy checks for registry IDs, enemy policy references and skill keys available to each enemy.
+- Enforced content contracts when profiles register and again at the application composition boundary, while exposing contract issues through the profile validation report.
+- Added regression coverage for valid LOTC/FOD contracts and invalid shared actions, summon handlers, passive handlers and enemy policies.
+- Moved the generic authored-content registry helper from Combat Core into `content/registries/`; retained the former Combat Core and root paths as compatibility facades.
+- Moved shared training actors, the placeholder passive example and the `basicOnly` enemy policy into `content/shared/`, retaining their historical `data/` paths as facades.
+- Removed LOTC's import-time writes to global character-skill and faction registries. LOTC and FOD now inject their own skill dictionaries, playable-roster factories and faction lists into application composition.
+- Kept global `characters/` and `data/` registries as legacy extension points for direct historical callers; built-in profile composition no longer depends on them. Added regression checks for profile isolation, profile-owned roster injection and compatibility import identity.
+- Updated the terminal deployment selector to use faction labels supplied by the active profile, avoiding reliance on process-wide roster registration. No combat execution or balance behavior was intentionally changed.
+
+### Breaking changes
+- None. Existing skill definitions, handler execution, profile APIs and legacy import paths remain compatible; profiles that add new custom handlers must declare those handler names in `contractHandlers`.
+
 
 ## 0.1.12 — Combat Core boundary work (continued)
 - Added validated RNG, event and content ports to battle composition. Custom adapters can be injected through `rngPort`, `eventPort` and `contentPort`; the legacy `events` and `content` options remain supported. The content contract covers encounters, wave/reinforcement creation, playable rosters, skills and enemy policies. The resolved ports are exposed on the battle instance for inspection.

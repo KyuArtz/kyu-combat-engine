@@ -1,5 +1,5 @@
-// Enemy AI policy registry, keyed by policy id. "basicOnly" is the engine fallback.
+// Legacy global enemy-policy registry. Built-in profiles own their policy catalogs.
 // Add content with: require("./data/enemyAI").register("id", policy)
-const registry = require("../../combat-core/core/registry.js").createRegistry("Enemy AI policy");
+const registry = require("../../content/registries/createRegistry.js").createRegistry("Enemy AI policy");
 registry.register("basicOnly", require("./basicOnly.js"));
 module.exports = registry;

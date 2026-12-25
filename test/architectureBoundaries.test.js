@@ -234,3 +234,50 @@ test("runtime primitives do not import core orchestration modules", () => {
   });
   assert.deepEqual(violations, []);
 });
+
+
+test("generic authored-content registries live under content and legacy paths are facades", () => {
+  const canonical = require("../content/registries/createRegistry.js");
+  assert.strictEqual(require("../combat-core/core/registry.js"), canonical);
+  assert.strictEqual(require("../core/registry.js"), canonical);
+  assert.strictEqual(
+    require("../data/enemyAI/basicOnly.js"),
+    require("../content/shared/enemyPolicies/basicOnly.js"),
+  );
+  assert.strictEqual(
+    require("../data/trainingOpponents.js"),
+    require("../content/shared/trainingOpponents.js"),
+  );
+  assert.strictEqual(
+    require("../data/placeholderPassive.js"),
+    require("../content/shared/placeholderPassive.js"),
+  );
+
+  for (const file of [
+    "data/enemies/index.js",
+    "data/enemySkills/index.js",
+    "data/enemyAI/index.js",
+    "data/encounters/index.js",
+    "characters/skillData/index.js",
+  ]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), /combat-core\/core\/registry/);
+  }
+});
+
+test("built-in profile content no longer registers into global legacy skill or faction registries", () => {
+  const lotcSource = fs.readFileSync(path.join(root, "content/lotc/index.js"), "utf8");
+  const lotcApplication = fs.readFileSync(path.join(root, "application/profiles/lotc.js"), "utf8");
+  const fodApplication = fs.readFileSync(path.join(root, "application/profiles/fod.js"), "utf8");
+  assert.doesNotMatch(lotcSource, /characters\/skillData/);
+  assert.doesNotMatch(lotcApplication, /registerLotcRoster/);
+  assert.match(lotcApplication, /characterSkillData:\s*lotc\.skillData/);
+  assert.match(lotcApplication, /createPlayableRoster:\s*lotc\.createPlayableRoster/);
+  assert.match(fodApplication, /createPlayableRoster:\s*fod\.createPlayableRoster/);
+});
+
+test("profile battle composition uses the content skill builder instead of the legacy character registry", () => {
+  const source = fs.readFileSync(path.join(root, "application/profiles/lotc.js"), "utf8");
+  assert.match(source, /content\/shared\/skillContent/);
+  assert.doesNotMatch(source, /characters\/skills/);
+  assert.equal(typeof require("../content/shared/skillContent.js").createSkillContent, "function");
+});

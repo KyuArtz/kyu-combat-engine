@@ -1,3 +1,4 @@
 "use strict";
-// Compatibility facade; canonical implementation lives under combat-core/core/.
-module.exports = require("../combat-core/core/registry.js");
+
+// Historical import path retained for consumers of the generic content helper.
+module.exports = require("../content/registries/createRegistry.js");
