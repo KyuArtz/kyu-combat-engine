@@ -65,3 +65,13 @@ test("arena character identity is overlaid on the portrait with a bottom fade", 
   assert.match(css, /\.unit-portrait::after[\s\S]*?linear-gradient\([\s\S]*?#101722/s);
   assert.match(css, /\.unit-identity\s*\{/);
 });
+
+
+test("roster selection hero info is layered over the portrait artwork", () => {
+  const deployment = read("adapters/browser/modules/deployment.mjs");
+  const css = read("adapters/browser/styles/arena.css");
+  assert.match(deployment, /<div class="hero-art">[\s\S]*?<div class="hero-info">[\s\S]*?<div class="hero-name">/);
+  assert.match(css, /\.hero-info\s*\{[\s\S]*?position:\s*absolute/);
+  assert.match(css, /\.hero-art::after\s*\{[\s\S]*?linear-gradient\([\s\S]*?#101722/s);
+  assert.match(css, /\.hero-card\.selected\s*\{/);
+});
