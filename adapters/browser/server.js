@@ -119,7 +119,9 @@ function actorView(actor, reserve = false) {
   }));
   const enemySkills = (profile.enemyContent?.enemySkills?.[actor.skillSet]?.skills || []).map((skill) => ({
     key: skill.key, name: skill.name || skill.key || "Enemy skill",
-    description: skill.description || skill.desc || "", category: skill.category || "Enemy technique",
+    description: skill.description || skill.desc || "",
+    category: skill.category || (skill.isUltimate ? "Ultimate" : "Enemy technique"),
+    isUltimate: Boolean(skill.isUltimate),
   }));
   const passiveName = typeof passiveData === "string" ? passiveData : passiveData?.name || info.passiveSkill?.title || "";
   const passiveDescription = (typeof passiveData === "object" ? passiveData?.description : "") || info.passiveSkill?.description || "";

@@ -281,7 +281,9 @@ function queueWaveBanner(title, detail, kind = "next", duration = 1900) {
 }
 function syncUltimateOverlayFullscreenHost() {
   const overlay = $("ultimate-cinematic");
-  const fullscreenHost = document.fullscreenElement;
+  const stage = $("battle-stage");
+  const fullscreenHost = document.fullscreenElement
+    || (stage?.classList.contains("fullscreen-fallback") ? stage : null);
   if (fullscreenHost) {
     if (overlay.parentElement !== fullscreenHost) fullscreenHost.append(overlay);
     return;
@@ -294,12 +296,27 @@ function syncUltimateOverlayFullscreenHost() {
   }
 }
 document.addEventListener("fullscreenchange", syncUltimateOverlayFullscreenHost);
+$("arena-fullscreen")?.addEventListener("click", () => {
+  // The fallback class is toggled by the workspace handler on the same click.
+  setTimeout(syncUltimateOverlayFullscreenHost, 0);
+});
 
 function showUltimateCinematic(actor, skill = null) {
   if (!actor) return;
   const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
-  const artwork = portrait(actor.id);
+  const artwork = actor.side === "enemy"
+    ? `/unit-icons/${encodeURIComponent(actor.id)}.webp`
+    : portrait(actor.id);
   const skillName = skill?.name || actor.ultimate?.name || "Ultimate";
+  image.onerror = actor.side === "enemy"
+    ? () => {
+        image.onerror = () => {
+          image.onerror = null;
+          image.src = PORTRAIT_FALLBACK;
+        };
+        image.src = portrait(actor.id);
+      }
+    : null;
   image.src = artwork;
   image.alt = actor.name || "Ultimate user";
   $("ultimate-title").textContent = String(skillName).replace(/^Ultimate:\s*/i, "");

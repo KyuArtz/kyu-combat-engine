@@ -1654,7 +1654,8 @@
 .ultimate-cinematic.is-active .ultimate-art-wrap img {
   animation: ultimate-art-push 2.7s ease-out both;
 }
-.battle-stage:fullscreen .ultimate-cinematic {
+.battle-stage:fullscreen .ultimate-cinematic,
+.battle-stage.fullscreen-fallback .ultimate-cinematic {
   position: absolute;
   z-index: 10000;
   inset: 0;

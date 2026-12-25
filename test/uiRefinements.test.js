@@ -106,6 +106,7 @@ test("ultimate cut-in shows one portrait and a skill name for ally or enemy ulti
   const html = read("adapters/browser/index.html");
   const app = read("adapters/browser/app.mjs");
   const css = read("adapters/browser/styles/arena.css");
+  const server = read("adapters/browser/server.js");
   const banner = html.slice(html.indexOf('id="ultimate-cinematic"'), html.indexOf('id="toast"'));
   const handler = app.slice(app.indexOf("function processPresentationEvents"), app.indexOf("function renderBattle"));
   assert.equal((banner.match(/id="ultimate-portrait"/g) || []).length, 1);
@@ -117,6 +118,10 @@ test("ultimate cut-in shows one portrait and a skill name for ally or enemy ulti
   assert.doesNotMatch(handler, /actor\?\.side === "ally"/);
   assert.match(app, /fullscreenHost\.append\(overlay\)/);
   assert.match(app, /document\.addEventListener\("fullscreenchange", syncUltimateOverlayFullscreenHost\)/);
+  assert.match(app, /stage\?\.classList\.contains\("fullscreen-fallback"\)/);
+  assert.match(app, /actor\.side === "enemy"[\s\S]*?\/unit-icons\//);
+  assert.match(server, /isUltimate: Boolean\(skill\.isUltimate\)/);
   assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic\s*\{/);
+  assert.match(css, /\.battle-stage\.fullscreen-fallback \.ultimate-cinematic\s*\{/);
   assert.doesNotMatch(css, /ultimate-art-right|ultimate-portrait-right/);
 });
