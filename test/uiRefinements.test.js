@@ -121,7 +121,6 @@ test("ultimate cut-in shows one portrait and a skill name for ally or enemy ulti
   assert.match(app, /stage\?\.classList\.contains\("fullscreen-fallback"\)/);
   assert.match(app, /actor\.side === "enemy"[\s\S]*?\/unit-icons\//);
   assert.match(server, /isUltimate: Boolean\(skill\.isUltimate\)/);
-  assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic\s*\{/);
-  assert.match(css, /\.battle-stage\.fullscreen-fallback \.ultimate-cinematic\s*\{/);
+  assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic,\s*\.battle-stage\.fullscreen-fallback \.ultimate-cinematic\s*\{/);
   assert.doesNotMatch(css, /ultimate-art-right|ultimate-portrait-right/);
 });
