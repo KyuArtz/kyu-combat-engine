@@ -305,21 +305,17 @@ function showUltimateCinematic(actor, skill = null) {
   if (!actor) return;
   const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
   const artwork = actor.side === "enemy"
-    ? `/unit-icons/${encodeURIComponent(actor.id)}.webp`
+    ? `/unit-icons/${encodeURIComponent(actor.skillSet || actor.id)}.webp`
     : portrait(actor.id);
   const skillName = skill?.name || actor.ultimate?.name || "Ultimate";
-  image.onerror = actor.side === "enemy"
-    ? () => {
-        image.onerror = () => {
-          image.onerror = null;
-          image.src = PORTRAIT_FALLBACK;
-        };
-        image.src = portrait(actor.id);
-      }
-    : null;
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = PORTRAIT_FALLBACK;
+  };
   image.src = artwork;
   image.alt = actor.name || "Ultimate user";
   $("ultimate-title").textContent = String(skillName).replace(/^Ultimate:\s*/i, "");
+  overlay.classList.toggle("ultimate-cinematic--enemy", actor.side === "enemy");
   syncUltimateOverlayFullscreenHost();
   overlay.hidden = false;
   overlay.setAttribute("aria-hidden", "false");

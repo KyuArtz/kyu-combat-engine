@@ -1683,3 +1683,150 @@
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Full-screen ultimate presentation. The arena remains visible through a soft
+   translucent fade; the artwork and title switch sides for enemy ultimates. */
+.ultimate-cinematic {
+  position: fixed;
+  z-index: 9000;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: transparent;
+}
+.ultimate-cinematic.is-active {
+  opacity: 1;
+  transition: opacity .24s ease-out;
+}
+.ultimate-cinematic-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 12, 22, .18) 0%, rgba(7, 12, 22, .04) 40%, rgba(7, 12, 22, .52) 100%),
+    linear-gradient(90deg, rgba(7, 12, 22, .22) 0%, transparent 72%);
+  opacity: 1;
+}
+.ultimate-cinematic-cut {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: visible !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none !important;
+  transform: none;
+  opacity: 1;
+}
+.ultimate-art-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+}
+.ultimate-art-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(9, 15, 25, .05) 0%, transparent 48%, rgba(9, 15, 25, .42) 100%);
+}
+.ultimate-art-wrap img {
+  position: absolute;
+  left: 0;
+  right: auto;
+  bottom: 0;
+  display: block;
+  width: min(84vw, 1500px);
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  object-fit: contain;
+  object-position: left bottom;
+  opacity: .76;
+  filter: saturate(1.08) contrast(1.04) drop-shadow(0 0 46px rgba(0, 0, 0, .4));
+  transform: none;
+}
+.ultimate-copy {
+  position: absolute;
+  z-index: 4;
+  left: clamp(26px, 6.5vw, 104px);
+  right: auto;
+  bottom: clamp(30px, 7.5vh, 92px);
+  max-width: min(58vw, 850px);
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  transform: none;
+}
+.ultimate-copy h2 {
+  margin: 0;
+  color: #fff4d4;
+  font: 800 clamp(30px, 5.2vw, 76px)/1.04 "Space Grotesk", sans-serif;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 5px #000d, 0 0 28px #73d7ed77;
+}
+.ultimate-cinematic--enemy .ultimate-art-wrap img {
+  left: auto;
+  right: 0;
+  object-position: right bottom;
+}
+.ultimate-cinematic--enemy .ultimate-copy {
+  left: auto;
+  right: clamp(26px, 6.5vw, 104px);
+  text-align: right;
+}
+.ultimate-cinematic.is-active .ultimate-cinematic-cut {
+  animation: ultimate-fullscreen-enter .38s cubic-bezier(.2, .78, .22, 1) both;
+}
+.ultimate-cinematic.is-active .ultimate-art-wrap img {
+  animation: ultimate-fullscreen-art .62s cubic-bezier(.18, .76, .25, 1) both;
+}
+@keyframes ultimate-fullscreen-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ultimate-fullscreen-art {
+  from { opacity: .28; transform: scale(1.025); }
+  to { opacity: .76; transform: scale(1); }
+}
+.battle-stage:fullscreen .ultimate-cinematic,
+.battle-stage.fullscreen-fallback .ultimate-cinematic {
+  position: absolute;
+  z-index: 10000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 680px) {
+  .ultimate-art-wrap img { width: 100vw; height: 100dvh; }
+  .ultimate-copy {
+    left: 6vw;
+    right: auto;
+    bottom: 6vh;
+    max-width: 88vw;
+  }
+  .ultimate-copy h2 { font-size: clamp(25px, 8vw, 48px); }
+  .ultimate-cinematic--enemy .ultimate-copy {
+    left: auto;
+    right: 6vw;
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ultimate-cinematic.is-active .ultimate-cinematic-cut,
+  .ultimate-cinematic.is-active .ultimate-art-wrap img {
+    animation-duration: .01ms !important;
+  }
+}

@@ -52,6 +52,10 @@ module.exports = createProfileEnemyContent({
   enemySkills: {
     fod_security_drone: { characterId: "fod_security_drone", skills: [
       { key: "pulse_burst", name: "Pulse Burst", description: "Fires a charged electromagnetic pulse at one target for 100% MPow.", cost: 18, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "masteryHit", element: "Electromagnetic", power: 1.0, scalingStat: "MPow" }] },
+      { key: "ultimate", name: "Orbital Lockdown", category: "Ultimate", isUltimate: true, description: "Overloads the combat grid, striking every opposing combatant and disrupting their speed.", cost: 44, cooldown: 5, targeting: "none", tags: ["enemy", "ultimate", "damaging"], message: "Orbital Lockdown begins!", effects: [{ type: "sharedAction", steps: [
+        { action: "damage", target: "allEnemies", power: 1.22, element: "Electromagnetic", scalingStat: "MPow" },
+        { action: "debuff", target: "allEnemies", id: "fod_orbital_disruption", data: { stat: "SPD", amount: -10, turns: 2 } },
+      ] }] },
     ] },
     fod_rogue_synth: { characterId: "fod_rogue_synth", skills: [
       { key: "system_spike", name: "System Spike", description: "Disrupts one target, reducing SPD by 12 for 2 turns, then deals Nanotech damage equal to 90% MPow.", cost: 22, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
@@ -76,10 +80,15 @@ module.exports = createProfileEnemyContent({
         { type: "status", id: "fod_enforcer_exposed", stat: "RES", amount: -10, turns: 2, debuff: true },
         { type: "masteryHit", element: "Electromagnetic", power: 1.05, scalingStat: "MPow", critRateBonus: 8 },
       ] },
+      { key: "ultimate", name: "Blackout Protocol", category: "Ultimate", isUltimate: true, description: "Crashes the battlefield systems with a full-spectrum electromagnetic burst that damages and slows every opponent.", cost: 48, cooldown: 5, targeting: "none", tags: ["enemy", "ultimate", "damaging"], message: "Blackout Protocol initiated!", effects: [{ type: "sharedAction", steps: [
+        { action: "damage", target: "allEnemies", power: 1.28, element: "Electromagnetic", scalingStat: "MPow" },
+        { action: "debuff", target: "allEnemies", id: "fod_blackout_protocol", data: { stat: "SPD", amount: -12, turns: 2 } },
+      ] }] },
     ] },
   },
   enemyPolicies: {
     droneTactics: { id: "droneTactics", rules: [
+      { when: [{ type: "boss" }, { type: "skillReady", key: "ultimate" }], action: { type: "skill", key: "ultimate", target: "current" } },
       { when: [{ type: "skillReady", key: "pulse_burst" }], action: { type: "skill", key: "pulse_burst", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
     synthTactics: { id: "synthTactics", rules: [
@@ -92,6 +101,7 @@ module.exports = createProfileEnemyContent({
       { when: [{ type: "skillReady", key: "repair_wave" }, { type: "hpRatioAtMost", value: 0.65 }], action: { type: "skill", key: "repair_wave", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
     enforcerTactics: { id: "enforcerTactics", rules: [
+      { when: [{ type: "boss" }, { type: "skillReady", key: "ultimate" }], action: { type: "skill", key: "ultimate", target: "current" } },
       { when: [{ type: "skillReady", key: "electrocuting_verdict" }], action: { type: "skill", key: "electrocuting_verdict", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
   },
@@ -116,7 +126,7 @@ module.exports = createProfileEnemyContent({
         { id: "phantom-overseer", name: "Wave 3 — Overseer Command", enemies: [
           { enemy: "fod_security_drone", instanceId: "final", stats: { HP: 650, MP: 92, DEF: 60, RES: 50 } },
           { enemy: "fod_scrap_hunter", instanceId: "final", stats: { HP: 400, MP: 54, ATK: 82, SPD: 116 } },
-          { enemy: "fod_veteran_enforcer", instanceId: "final", stats: { HP: 900, MP: 130, ATK: 86, MPow: 90, DEF: 56, RES: 54, SPD: 104, CritRate: 22 } },
+          { enemy: "fod_veteran_enforcer", instanceId: "final", boss: true, stats: { HP: 900, MP: 130, ATK: 86, MPow: 90, DEF: 56, RES: 54, SPD: 104, CritRate: 22 } },
         ] },
       ],
       rewards: { salvageData: 100 },
@@ -135,7 +145,7 @@ module.exports = createProfileEnemyContent({
           { enemy: "fod_scrap_hunter", instanceId: "disruptors-b", stats: { HP: 470, ATK: 90 } },
         ] },
         { id: "breach-overseer", name: "Breach Overseer", enemies: [
-          { enemy: "fod_security_drone", instanceId: "overseer", stats: { HP: 1100, ATK: 90, MPow: 100, DEF: 74 } },
+          { enemy: "fod_security_drone", instanceId: "overseer", boss: true, stats: { HP: 1100, MP: 100, ATK: 90, MPow: 100, DEF: 74 } },
           { enemy: "fod_rogue_synth", instanceId: "overseer", stats: { HP: 660, MPow: 104 } },
         ] },
       ],

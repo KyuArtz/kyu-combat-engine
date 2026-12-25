@@ -124,3 +124,19 @@ test("ultimate cut-in shows one portrait and a skill name for ally or enemy ulti
   assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic,\s*\.battle-stage\.fullscreen-fallback \.ultimate-cinematic\s*\{/);
   assert.doesNotMatch(css, /ultimate-art-right|ultimate-portrait-right/);
 });
+
+
+test("ultimate banner fills the viewport with a translucent fade and side-aware skill title", () => {
+  const app = read("adapters/browser/app.mjs");
+  const css = read("adapters/browser/styles/arena.css");
+  const finalStyles = css.slice(css.indexOf("/* Full-screen ultimate presentation."));
+  assert.match(app, /overlay\.classList\.toggle\("ultimate-cinematic--enemy", actor\.side === "enemy"\)/);
+  assert.match(app, /actor\.skillSet \|\| actor\.id/);
+  assert.match(finalStyles, /width: 100vw/);
+  assert.match(finalStyles, /height: 100dvh/);
+  assert.match(finalStyles, /rgba\(7, 12, 22, \.18\)/);
+  assert.match(finalStyles, /opacity: \.76/);
+  assert.match(finalStyles, /\.ultimate-cinematic--enemy \.ultimate-copy/);
+  assert.match(finalStyles, /clip-path: none !important/);
+  assert.match(finalStyles, /overflow: visible !important/);
+});

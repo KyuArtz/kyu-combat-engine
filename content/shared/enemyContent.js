@@ -13,7 +13,7 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
   const skillDefinitions = Object.freeze({ ...enemySkills });
   const policies = Object.freeze({ basicOnly: require("./enemyPolicies/basicOnly.js"), ...enemyPolicies });
 
-  function createEnemyFromDefinition(definition, { stats: statOverrides = {}, actorId } = {}) {
+  function createEnemyFromDefinition(definition, { stats: statOverrides = {}, actorId, boss = false } = {}) {
     if (!definition || !definition.id || !definition.name || !definition.stats) {
       throw new TypeError("Invalid enemy definition: id, name and stats are required.");
     }
@@ -29,6 +29,7 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
       ...(definition.passive ? { passive: structuredClone(definition.passive) } : {}),
       ...(definition.targetSelection ? { targetSelection: definition.targetSelection } : {}),
       aiPolicy: definition.aiPolicy || "basicOnly",
+      ...(boss || definition.boss ? { boss: true } : {}),
       stats: {
         CritRate: 5, Evasion: 0, masteryBonus: {}, masteryResistance: {},
         ...structuredClone(definition.stats), ...structuredClone(statOverrides),
@@ -37,7 +38,7 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
   }
 
   function normalizeEntry(entry) {
-    if (typeof entry === "string") return { enemyId: entry, stats: {}, instanceId: null };
+    if (typeof entry === "string") return { enemyId: entry, stats: {}, instanceId: null, boss: false };
     if (!entry || typeof entry !== "object" || typeof entry.enemy !== "string") {
       throw new TypeError("Enemy entry must be an enemy id or an object with an enemy field.");
     }
@@ -50,7 +51,10 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
     if (entry.instanceId !== undefined && (typeof entry.instanceId !== "string" || !entry.instanceId.trim())) {
       throw new TypeError("Enemy instanceId must be a non-empty string.");
     }
-    return { enemyId: entry.enemy, stats, instanceId: entry.instanceId || null };
+    if (entry.boss !== undefined && typeof entry.boss !== "boolean") {
+      throw new TypeError("Enemy boss flag must be a boolean when provided.");
+    }
+    return { enemyId: entry.enemy, stats, instanceId: entry.instanceId || null, boss: entry.boss === true };
   }
 
   function createEnemyEntries(entries, encounterId) {
@@ -63,7 +67,7 @@ function createProfileEnemyContent({ enemies, encounters, enemySkills, enemyPoli
       const actorId = entry.instanceId ? `${definition.id}-${entry.instanceId}` : definition.id;
       if (actorIds.has(actorId)) throw new Error(`Encounter "${encounterId}" creates duplicate enemy actor id "${actorId}".`);
       actorIds.add(actorId);
-      return createEnemyFromDefinition(definition, { stats: entry.stats, actorId });
+      return createEnemyFromDefinition(definition, { stats: entry.stats, actorId, boss: entry.boss });
     });
   }
 

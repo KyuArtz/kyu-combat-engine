@@ -19,7 +19,7 @@ function validatePolicy(policy) {
       throw new TypeError(`Invalid rule ${index} in enemy AI policy "${policy.id}".`);
     }
     for (const condition of rule.when) {
-      if (!condition || !["skillReady", "hpRatioAtMost", "targetMissingStatus", "chance"].includes(condition.type)) {
+      if (!condition || !["skillReady", "hpRatioAtMost", "targetMissingStatus", "chance", "boss"].includes(condition.type)) {
         throw new TypeError(`Unknown condition in enemy AI policy "${policy.id}".`);
       }
       if (condition.type === "chance" && !(Number.isFinite(condition.value) && condition.value >= 0 && condition.value <= 1)) {
@@ -71,6 +71,7 @@ function createEnemyAI(context) {
   function conditionPasses(condition, actor, target) {
     switch (condition.type) {
       case "skillReady": return enemySkillReady(actor, condition.key);
+      case "boss": return Boolean(actor.boss);
       case "hpRatioAtMost": return Number.isFinite(actor.stats?.HP) && actor.stats.HP > 0 && actor.hp / actor.stats.HP <= condition.value;
       case "targetMissingStatus": return Boolean(target && !target.statuses?.[condition.key]);
       // Keep chance evaluation in rule order: earlier failed predicates consume no RNG.

@@ -17,6 +17,7 @@ const VETERANS = [
       ["siege-casters", ["lotc_hexer", "lotc_hound", "lotc_hound"]],
       ["siege-commander", ["lotc_ashguard", "lotc_hexer"]],
     ],
+    bossEnemy: "lotc_ashguard",
     reinforcement: { id: "siege-last-hound", atLeast: 5, enemy: "lotc_hound" },
   },
   {
@@ -26,6 +27,7 @@ const VETERANS = [
       ["breach-disruptors", ["fod_rogue_synth", "fod_scrap_hunter", "fod_scrap_hunter"]],
       ["breach-overseer", ["fod_security_drone", "fod_rogue_synth"]],
     ],
+    bossEnemy: "fod_security_drone",
     reinforcement: { id: "breach-last-hunter", atLeast: 5, enemy: "fod_scrap_hunter" },
   },
 ];
@@ -71,6 +73,8 @@ for (const spec of VETERANS) {
   test(`${profileId}: ${encounterId} has three waves and one five-defeat reinforcement group`, () => {
     const definition = loadProfile(profileId).enemyContent.encounters[encounterId];
     assert.deepEqual(definition.waves.map((wave) => [wave.id, wave.enemies.map(enemyIdOf)]), spec.waves);
+    const bossEntry = definition.waves[2].enemies.find((entry) => typeof entry === "object" && entry.boss);
+    assert.equal(enemyIdOf(bossEntry), spec.bossEnemy, "the final commander is marked as the boss");
     assert.equal(definition.reinforcements.length, 1);
     const [group] = definition.reinforcements;
     assert.equal(group.id, spec.reinforcement.id);
@@ -88,6 +92,7 @@ for (const spec of VETERANS) {
       assert.equal(actors.length, wave.enemies.length);
       wave.enemies.forEach((entry, position) => {
         for (const [stat, value] of Object.entries(entry.stats || {})) assert.equal(actors[position].stats[stat], value, `${wave.id} ${actors[position].id} ${stat} override`);
+        assert.equal(Boolean(actors[position].boss), Boolean(entry.boss), `${wave.id} ${actors[position].id} boss flag`);
       });
       spawned.push(...actors);
     });

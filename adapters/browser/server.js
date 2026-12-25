@@ -135,7 +135,7 @@ function actorView(actor, reserve = false) {
     skills: characterSkills.length ? characterSkills : enemySkills,
     ultimate: ultimateInfo ? { key: "ultimate", name: (ultimateInfo.title || ultimateInfo.name || "Ultimate").replace(/^Ultimate: /i, ""), description: ultimateInfo.description || ultimateInfo.desc || "" } : null,
     passive: passiveName, passiveName, passiveDescription,
-    reserve: Boolean(reserve), incapacitated: !actor.alive,
+    reserve: Boolean(reserve), incapacitated: !actor.alive, boss: Boolean(actor.boss),
     fielded: Boolean(session?.battle.state.enemyParty.active.includes(actor)),
     passiveSummon: Boolean(actor.passiveSummon), untargetable: Boolean(actor.untargetable),
     targetableByEnemy: Boolean(actor.targetableByEnemy), ownerId: actor.ownerId || null,

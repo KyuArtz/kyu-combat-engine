@@ -48,6 +48,10 @@ module.exports = createProfileEnemyContent({
   enemySkills: {
     lotc_ashguard: { characterId: "lotc_ashguard", skills: [
       { key: "shield_bash", name: "Shield Bash", description: "Slams a shield into one target, dealing Physical damage equal to 125% ATK.", cost: 14, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "physicalHit", power: 1.25 }] },
+      { key: "ultimate", name: "Citadel Breaker", category: "Ultimate", isUltimate: true, description: "Unleashes a crushing shockwave that strikes all opposing combatants and weakens their ATK.", cost: 42, cooldown: 5, targeting: "none", tags: ["enemy", "ultimate", "damaging"], message: "Citadel Breaker tears through the formation!", effects: [{ type: "sharedAction", steps: [
+        { action: "damage", target: "allEnemies", power: 1.2, element: "Physical", scalingStat: "ATK" },
+        { action: "debuff", target: "allEnemies", id: "lotc_citadel_shaken", data: { stat: "ATK", amount: -8, turns: 2 } },
+      ] }] },
     ] },
     lotc_hexer: { characterId: "lotc_hexer", skills: [
       { key: "cinder_bolt", name: "Cinder Bolt", description: "Hurls a Flame bolt at one target for 90% MPow and inflicts Ash Scorch for 2 turns.", cost: 20, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
@@ -72,10 +76,15 @@ module.exports = createProfileEnemyContent({
         { type: "status", id: "lotc_champion_exposed", stat: "RES", amount: -10, turns: 2, debuff: true },
         { type: "masteryHit", element: "Void", power: 1.05, scalingStat: "MPow", critRateBonus: 8 },
       ] },
+      { key: "ultimate", name: "Ashen Eclipse", category: "Ultimate", isUltimate: true, description: "Calls down a void eclipse that damages every opposing combatant and tears through their resistance.", cost: 48, cooldown: 5, targeting: "none", tags: ["enemy", "ultimate", "damaging"], message: "Ashen Eclipse engulfs the battlefield!", effects: [{ type: "sharedAction", steps: [
+        { action: "damage", target: "allEnemies", power: 1.28, element: "Void", scalingStat: "MPow" },
+        { action: "debuff", target: "allEnemies", id: "lotc_ashen_dread", data: { stat: "RES", amount: -10, turns: 2 } },
+      ] }] },
     ] },
   },
   enemyPolicies: {
     ashguardTactics: { id: "ashguardTactics", rules: [
+      { when: [{ type: "boss" }, { type: "skillReady", key: "ultimate" }], action: { type: "skill", key: "ultimate", target: "current" } },
       { when: [{ type: "skillReady", key: "shield_bash" }], action: { type: "skill", key: "shield_bash", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
     hexerTactics: { id: "hexerTactics", rules: [
@@ -88,6 +97,7 @@ module.exports = createProfileEnemyContent({
       { when: [{ type: "skillReady", key: "cinder_recovery" }, { type: "hpRatioAtMost", value: 0.8 }], action: { type: "skill", key: "cinder_recovery", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
     championTactics: { id: "championTactics", rules: [
+      { when: [{ type: "boss" }, { type: "skillReady", key: "ultimate" }], action: { type: "skill", key: "ultimate", target: "current" } },
       { when: [{ type: "skillReady", key: "void_verdict" }], action: { type: "skill", key: "void_verdict", target: "current" } },
     ], fallback: { type: "basic", target: "current" } },
   },
@@ -112,7 +122,7 @@ module.exports = createProfileEnemyContent({
         { id: "ashen-champion", name: "Wave 3 — Champion's Guard", enemies: [
           { enemy: "lotc_ashguard", instanceId: "final" , stats: { HP: 850, MP: 65, DEF: 62, RES: 50 } },
           { enemy: "lotc_hound", instanceId: "final", stats: { HP: 490, MP: 54, ATK: 82, SPD: 134 } },
-          { enemy: "lotc_ashen_champion", instanceId: "final", stats: { HP: 1080, MP: 130, ATK: 86, MPow: 90, DEF: 56, RES: 54, SPD: 104, CritRate: 22 } },
+          { enemy: "lotc_ashen_champion", instanceId: "final", boss: true, stats: { HP: 1080, MP: 130, ATK: 86, MPow: 90, DEF: 56, RES: 54, SPD: 104, CritRate: 22 } },
         ] },
       ],
       rewards: { encounterPoints: 100 },
@@ -131,7 +141,7 @@ module.exports = createProfileEnemyContent({
           { enemy: "lotc_hound", instanceId: "casters-b", stats: { HP: 470, ATK: 90 } },
         ] },
         { id: "siege-commander", name: "Siege Commander", enemies: [
-          { enemy: "lotc_ashguard", instanceId: "commander", stats: { HP: 1120, ATK: 92, DEF: 74 } },
+          { enemy: "lotc_ashguard", instanceId: "commander", boss: true, stats: { HP: 1120, MP: 75, ATK: 92, DEF: 74 } },
           { enemy: "lotc_hexer", instanceId: "commander", stats: { HP: 640, MPow: 100 } },
         ] },
       ],
