@@ -100,6 +100,10 @@ test("ultimate cinematic keeps character artwork opaque while the backdrop remai
   assert.match(css, /\.ultimate-cinematic\.is-active\s*\{[^}]*opacity:\s*1/s);
   assert.match(overrides, /\.ultimate-art-wrap img\s*\{[^}]*opacity:\s*1/s);
   assert.match(overrides, /\.ultimate-cinematic-backdrop\s*\{[^}]*opacity:\s*1/s);
+  assert.match(overrides, /rgba\(7, 12, 22, \.16\)/);
+  assert.match(overrides, /rgba\(7, 12, 22, \.30\)/);
+  assert.match(overrides, /@keyframes ultimate-fullscreen-enter\s*\{\s*from \{ transform:/);
+  assert.doesNotMatch(overrides, /@keyframes ultimate-fullscreen-enter[\s\S]*?opacity:/);
   assert.match(overrides, /background:\s*none/);
   assert.match(app, /overlay\.classList\.add\("is-active"\)/);
 });
