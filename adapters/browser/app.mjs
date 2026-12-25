@@ -79,6 +79,7 @@ let characters = [],
   lastCombatantSignature = "",
   lastActionSignature = "";
 const retainedDefeated = new Map();
+let lastUiEventSeq = 0, waveBannerQueue = [], waveBannerActive = false, ultimateHideTimer = null;
 const colorFor = (faction) => {
   const key = String(faction || "")
     .toLowerCase()
@@ -252,8 +253,72 @@ function renderEffects(data) {
 }
 
 const { renderDiagnostics, renderBatchReport, renderBattleReport } = createReports({ $, esc });
+function setWaveStatus(data) {
+  const wave = data.wave;
+  $("wave-status").textContent = wave ? `WAVE ${wave.index}${wave.count > 1 ? ` / ${wave.count}` : ""}` : "ENCOUNTER";
+}
+function playWaveBanner() {
+  if (waveBannerActive || !waveBannerQueue.length) return;
+  waveBannerActive = true;
+  const banner = $("wave-banner"), item = waveBannerQueue.shift();
+  $("wave-banner-title").textContent = item.title;
+  $("wave-banner-detail").textContent = item.detail || "";
+  banner.className = `wave-banner ${item.kind || "next"}`;
+  banner.hidden = false;
+  requestAnimationFrame(() => banner.classList.add("is-visible"));
+  setTimeout(() => {
+    banner.classList.remove("is-visible");
+    setTimeout(() => { banner.hidden = true; waveBannerActive = false; playWaveBanner(); }, 240);
+  }, item.duration || 1900);
+}
+function queueWaveBanner(title, detail, kind = "next", duration = 1900) {
+  waveBannerQueue.push({ title, detail, kind, duration });
+  playWaveBanner();
+}
+function showUltimateCinematic(actor) {
+  if (!actor?.ultimate) return;
+  const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
+  image.src = portrait(actor.id);
+  image.alt = actor.name || "Ultimate user";
+  $("ultimate-actor").textContent = actor.name || "Ultimate";
+  $("ultimate-title").textContent = actor.ultimate.name || "Ultimate";
+  $("ultimate-description").textContent = actor.ultimate.description || "";
+  overlay.hidden = false;
+  overlay.setAttribute("aria-hidden", "false");
+  overlay.classList.remove("is-active");
+  requestAnimationFrame(() => overlay.classList.add("is-active"));
+  clearTimeout(ultimateHideTimer);
+  ultimateHideTimer = setTimeout(() => {
+    overlay.classList.remove("is-active");
+    overlay.setAttribute("aria-hidden", "true");
+    setTimeout(() => { overlay.hidden = true; }, 360);
+  }, 2850);
+}
+function processPresentationEvents(data) {
+  for (const event of [...(data.events || [])].sort((x, y) => (x.seq || 0) - (y.seq || 0))) {
+    const seq = Number(event.seq) || 0;
+    if (!seq || seq <= lastUiEventSeq) continue;
+    lastUiEventSeq = seq;
+    if (event.type === "EncounterWaveCleared") {
+      queueWaveBanner(`WAVE ${event.waveIndex || data.wave?.index || 1} CLEARED`, "Enemy formation defeated.", "cleared", 1600);
+    } else if (event.type === "EncounterWaveStarted") {
+      const index = event.waveIndex || data.wave?.index || 1;
+      queueWaveBanner(index > 1 ? `NEXT WAVE · ${index}` : `WAVE ${index}`, event.name || `Wave ${index}`, "next", 2050);
+    } else if (event.type === "SkillUsed") {
+      const units = [...(data.player?.active || []), ...(data.player?.reserve || []), ...(data.enemies || []), ...(data.summons || [])];
+      const actor = units.find((unit) => unit.id === event.actorId);
+      const skill = actor?.skills?.find((entry) => entry.key === event.skillKey);
+      const isUltimate = String(event.skillKey || "").toLowerCase() === "ultimate"
+        || String(skill?.category || "").toLowerCase() === "ultimate"
+        || actor?.ultimate?.key === event.skillKey;
+      if (actor?.side === "ally" && isUltimate) showUltimateCinematic(actor);
+    }
+  }
+}
 function renderBattle(data) {
   current = data;
+  setWaveStatus(data);
+  processPresentationEvents(data);
   $("lobby").classList.add("hidden");
   $("battle").classList.remove("hidden");
   $("round-number").textContent = data.round || 1;
@@ -591,6 +656,12 @@ async function resetBattle() {
   lastFxSeq = null;
   fxQueue.length = 0;
   fxPending.clear();
+  waveBannerQueue = [];
+  waveBannerActive = false;
+  clearTimeout(ultimateHideTimer);
+  $("wave-banner").hidden = true;
+  $("ultimate-cinematic").hidden = true;
+  lastUiEventSeq = 0;
   ((lastCombatantSignature = ""), (lastActionSignature = ""));
   currentPendingKey = null;
   selectedAction = null;
@@ -650,6 +721,7 @@ async function init() {
     $("connection").textContent = "ENGINE ONLINE";
     const state = await api("/api/state");
     if (state.phase && state.phase !== "lobby") {
+      lastUiEventSeq = Math.max(0, ...(state.events || []).map((event) => Number(event.seq) || 0));
       selected = state.player?.active?.map((x) => x.id) || [];
       lastLog = [];
       lastUnits.clear();
@@ -700,6 +772,9 @@ $("start-battle").addEventListener("click", async () => {
   try {
     lastUnits.clear();
     lastActionSignature = "";
+    lastUiEventSeq = 0;
+    waveBannerQueue = [];
+    waveBannerActive = false;
     const data = await api("/api/start", {
       party: selected,
       activeCount: activeSlots(),
@@ -720,11 +795,16 @@ function renderLineup() {
     const source = rosterUnit(unit), stats = { ...(source.stats || {}), ...(unit.stats || {}) };
     const entries = [["HP", unit.maxHp ?? stats.HP], ["MP", unit.maxMp ?? stats.MP], ...Object.entries(stats).filter(([key]) => !["HP", "MP"].includes(key))];
     const statRows = entries.filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => `<span><b>${esc(key)}</b> ${esc(Math.round(Number(value)))}</span>`).join("");
-    const skills = source.skills || source.skillSet || source.abilities || unit.skills || unit.skillSet || unit.abilities || [];
+    const skills = Array.isArray(unit.skills) && unit.skills.length ? unit.skills : (source.skills || source.abilities || []);
     const skillList = Array.isArray(skills) ? skills : Object.entries(skills).map(([name, detail]) => ({ name, ...(typeof detail === "object" ? detail : { description: detail }) }));
-    const skillMarkup = skillList.length ? skillList.map((skill) => `<article class="lineup-ability"><strong>${esc(skill.name || skill.label || skill.id || "Ability")}</strong><p>${esc(skill.description || skill.desc || skill.details || "Description unavailable in battle data.")}</p></article>`).join("") : '<p class="lineup-muted">Skill descriptions are not exposed in this battle snapshot.</p>';
-    const passive = source.passiveDescription || source.passive || source.signatureAbility || unit.passiveDescription || unit.passive;
-    return `<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5><p>${esc(passive || "No passive description available.")}</p></div>`;
+    const skillMarkup = skillList.length ? skillList.map((skill) => `<article class="lineup-ability"><strong>${esc(skill.name || skill.label || skill.id || "Ability")}</strong><p>${esc(skill.description || skill.desc || skill.details || "Description not supplied by this content profile.")}</p></article>`).join("") : '<p class="lineup-muted">No active skill descriptions are defined.</p>';
+    const passiveData = unit.passiveData || (typeof unit.passive === "object" ? unit.passive : null) || source.passive || null;
+    const passiveName = unit.passiveName || passiveData?.name || source.passiveSkill?.title || (typeof unit.passive === "string" ? unit.passive : "");
+    const passiveDescription = unit.passiveDescription || passiveData?.description || source.passiveSkill?.description || "";
+    const passiveMarkup = passiveName || passiveDescription
+      ? `<div class="lineup-passive">${passiveName ? `<strong>${esc(passiveName)}</strong>` : ""}<p>${esc(passiveDescription || "No detailed passive description is available.")}</p></div>`
+      : '<p class="lineup-muted">No passive description is defined for this unit.</p>';
+    return `<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
   };
   const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="/unit-icons/${encodeURIComponent(unit.id)}.webp" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
   const allies = [...(current.player?.active || []), ...(current.player?.reserve || [])];

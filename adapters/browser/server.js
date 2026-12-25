@@ -108,14 +108,31 @@ function snapshotDiagnostics(snapshot) {
 }
 function actorView(actor, reserve = false) {
   const shields = (actor.shields || []).reduce((sum, item) => sum + item.value, 0);
+  const info = source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {};
+  const enemyDefinition = profile.enemyContent?.enemies?.[actor.skillSet] || profile.enemyContent?.enemies?.[actor.id] || {};
+  const passiveData = actor.passive || enemyDefinition.passive || null;
+  const characterSkillEntries = [["skill1", info.skill1], ["skill2", info.skill2], ["skill3", info.skill3], ["ultimate", info.ultimate]].filter(([, skill]) => Boolean(skill));
+  const characterSkills = characterSkillEntries.map(([key, skill], index) => ({
+    key, category: key === "ultimate" ? "Ultimate" : `Skill ${index + 1}`,
+    name: (skill.title || skill.name || "Ability").replace(/^Skill \d+: |^Ultimate: /i, ""),
+    description: skill.description || skill.desc || "",
+  }));
+  const enemySkills = (profile.enemyContent?.enemySkills?.[actor.skillSet]?.skills || []).map((skill) => ({
+    key: skill.key, name: skill.name || skill.key || "Enemy skill",
+    description: skill.description || skill.desc || "", category: skill.category || "Enemy technique",
+  }));
+  const passiveName = typeof passiveData === "string" ? passiveData : passiveData?.name || info.passiveSkill?.title || "";
+  const passiveDescription = (typeof passiveData === "object" ? passiveData?.description : "") || info.passiveSkill?.description || "";
+  const ultimateInfo = info.ultimate || null;
   return {
     id: actor.id, name: actor.name, side: actor.side, faction: actor.loreFaction || actor.faction,
-    role: actor.role, roles: actor.roles || [], hp: actor.hp, maxHp: actor.stats.HP,
-    mp: actor.mp, maxMp: actor.stats.MP, alive: actor.alive, summon: Boolean(actor.summon),
-    shields, stats: { ATK: actor.stats.ATK, MPow: actor.stats.MPow, DEF: actor.stats.DEF, RES: actor.stats.RES, SPD: actor.stats.SPD },
-    skills: (() => { const info = source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}; const characterSkills = [info.skill1, info.skill2, info.skill3, info.ultimate].filter(Boolean).map((skill) => ({ name: skill.title || skill.name || "Ability", description: skill.description || skill.desc || "" })); if (characterSkills.length) return characterSkills; return (profile.enemyContent?.enemySkills?.[actor.skillSet]?.skills || []).map((skill) => ({ name: skill.name || skill.key || "Enemy skill", description: skill.description || skill.message || "No description provided by the content profile." })); })(),
-    passive: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.title || "",
-    passiveDescription: (source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {}).passiveSkill?.description || "",
+    role: actor.role, roles: actor.roles || [], skillSet: actor.skillSet || null,
+    hp: actor.hp, maxHp: actor.stats.HP, mp: actor.mp, maxMp: actor.stats.MP,
+    alive: actor.alive, summon: Boolean(actor.summon), shields,
+    stats: { ATK: actor.stats.ATK, MPow: actor.stats.MPow, DEF: actor.stats.DEF, RES: actor.stats.RES, SPD: actor.stats.SPD, CritRate: actor.stats.CritRate, Evasion: actor.stats.Evasion },
+    skills: characterSkills.length ? characterSkills : enemySkills,
+    ultimate: ultimateInfo ? { key: "ultimate", name: (ultimateInfo.title || ultimateInfo.name || "Ultimate").replace(/^Ultimate: /i, ""), description: ultimateInfo.description || ultimateInfo.desc || "" } : null,
+    passive: passiveName, passiveName, passiveDescription,
     reserve: Boolean(reserve), incapacitated: !actor.alive,
     fielded: Boolean(session?.battle.state.enemyParty.active.includes(actor)),
     passiveSummon: Boolean(actor.passiveSummon), untargetable: Boolean(actor.untargetable),
@@ -138,9 +155,26 @@ function snapshot() {
     ...state.enemyParty.reserve,
   ]) enemyActorsById.set(actor.id, actor);
   const enemies = [...enemyActorsById.values()].map((actor) => actorView(actor, enemyReserveIds.has(actor.id)));
-  // Enemies from later waves do not exist as actors yet; list them as reserve.
-  const upcoming = (state.encounter?.waveRosters || []).slice((state.encounter?.waveIndex ?? 0) + 1).flat()
-    .map((id) => ({ id, name: id.replace(/^(lotc|fod)_/, "").replaceAll("_", " "), reserve: true, alive: true }));
+  const encounterDefinition = profile.enemyContent?.encounters?.[state.encounter?.id];
+  const waveDefinitions = Array.isArray(encounterDefinition?.waves) ? encounterDefinition.waves
+    : [{ id: "main", name: encounterDefinition?.name || "Main Wave", enemies: encounterDefinition?.enemies || [] }];
+  const waveIndex = state.encounter?.waveIndex ?? 0;
+  const activeWave = waveDefinitions[waveIndex] || { id: `wave-${waveIndex + 1}`, name: `Wave ${waveIndex + 1}`, enemies: [] };
+  const wave = { index: waveIndex + 1, count: waveDefinitions.length, id: activeWave.id || `wave-${waveIndex + 1}`, name: activeWave.name || `Wave ${waveIndex + 1}` };
+  const upcomingWaves = waveDefinitions.slice(waveIndex + 1).map((definition, offset) => ({
+    index: waveIndex + offset + 2, id: definition.id || `wave-${waveIndex + offset + 2}`,
+    name: definition.name || `Wave ${waveIndex + offset + 2}`,
+    enemies: (definition.enemies || []).map((entry) => {
+      const enemyId = typeof entry === "string" ? entry : entry.enemy;
+      const enemyDefinition = profile.enemyContent?.enemies?.[enemyId] || {};
+      return {
+        id: entry && typeof entry === "object" && entry.instanceId ? `${enemyId}-${entry.instanceId}` : enemyId,
+        name: enemyDefinition.name || String(enemyId || "Unknown enemy").replace(/^(lotc|fod)_/, "").replaceAll("_", " "),
+        role: enemyDefinition.role || "", side: "enemy", faction: enemyDefinition.faction || "unknown", reserve: true, alive: true,
+      };
+    }),
+  }));
+  const upcoming = upcomingWaves.flatMap((entry) => entry.enemies);
   const acting = session.pending && state.actors.find((actor) => actor.alive && actor.id === session.pending.actor.id);
   const initiative = session.phase === "finished" ? [] : forecastTurns(state, (actor, stat) => effectiveStat(state, actor, stat), acting || null)
     .map((actor) => ({ id: actor.id, name: actor.name, side: actor.side }));
@@ -153,6 +187,8 @@ function snapshot() {
     seed: state.rng.seed,
     player,
     enemies,
+    wave,
+    upcomingWaves,
     upcoming,
     initiative,
     summons,

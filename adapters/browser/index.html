@@ -13,10 +13,9 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">⌘</span><span>COMBAT LAB <small>SIMULATION &
-            ANALYSIS</small></span></a>
+      <a class="brand" href="#"><span class="brand-mark">⌘</span><span>COMBAT LAB <small>TACTICAL ARENA</small></span></a>
       <div class="top-meta">
-        <span class="engine-dot"></span> COMBAT ENGINE <b>0.1.12</b><span class="divider"></span><span
+        <span class="engine-dot" aria-hidden="true"></span><b>0.1.12</b><span class="divider"></span><span
           id="connection">CONNECTING</span>
       </div>
     </header>
@@ -29,7 +28,7 @@
               metadata…</span>
           </div>
           <div class="hero-rule">
-            <span></span> SIMULATION SETUP <span></span>
+            <span></span> SQUAD DEPLOYMENT <span></span>
           </div>
         </div>
         <nav class="workspace-tabs" role="tablist" aria-label="Combat Lab workspace">
@@ -205,9 +204,14 @@
       <section id="battle" class="screen battle-screen hidden">
         <div id="battle-stage" class="battle-stage">
           <div class="arena compact-arena" id="combat-arena">
-            <div class="arena-toolbar"><span class="arena-round">ROUND <b id="round-number">1</b></span>
-              <div id="initiative-bar" class="initiative-bar" aria-label="Initiative order"></div><button
-                id="arena-fullscreen" class="mini-button" type="button" aria-pressed="false">⛶ FULLSCREEN</button>
+            <div class="arena-toolbar">
+              <span class="arena-round">ROUND <b id="round-number">1</b></span>
+              <span id="wave-status" class="wave-status">WAVE 1</span>
+              <div id="initiative-bar" class="initiative-bar" aria-label="Initiative order"></div>
+              <button id="arena-fullscreen" class="mini-button" type="button" aria-pressed="false">⛶ FULLSCREEN</button>
+            </div>
+            <div id="wave-banner" class="wave-banner" hidden aria-live="assertive">
+              <div class="wave-banner-panel"><span class="wave-banner-kicker">ENCOUNTER UPDATE</span><strong id="wave-banner-title"></strong><small id="wave-banner-detail"></small></div>
             </div>
             <div class="arena-grid"></div>
             <div class="arena-topline">
@@ -243,10 +247,11 @@
                   <div id="enemy-active-states" class="arena-unit-states"></div>
                 </div>
                 <div class="arena-status-divider">|</div>
-                <div class="arena-status-group reserve-group" title="Enemy reserve"><span
+                <div class="arena-status-group reserve-group" title="Current wave reserve"><span
                     class="status-group-label">RESERVE</span>
                   <div id="enemy-reserve-states" class="arena-unit-states"></div>
                 </div>
+                <div id="enemy-wave-reserves" class="enemy-wave-reserves" aria-label="Upcoming wave reserves"></div>
               </div>
             </div>
           </div>
@@ -371,6 +376,13 @@
         </div>
       </section>
     </main>
+  </div>
+  <div id="ultimate-cinematic" class="ultimate-cinematic" hidden aria-hidden="true">
+    <div class="ultimate-cinematic-backdrop"></div>
+    <div class="ultimate-cinematic-cut">
+      <div class="ultimate-art-wrap"><img id="ultimate-portrait" alt="" /></div>
+      <div class="ultimate-copy"><span class="ultimate-kicker">LIMIT BREAK · ULTIMATE</span><strong id="ultimate-actor"></strong><h2 id="ultimate-title"></h2><p id="ultimate-description"></p></div>
+    </div>
   </div>
   <div id="toast" class="toast"></div>
   <script type="module" src="/app.mjs"></script>

@@ -47,28 +47,28 @@ module.exports = createProfileEnemyContent({
   },
   enemySkills: {
     lotc_ashguard: { characterId: "lotc_ashguard", skills: [
-      { key: "shield_bash", name: "Shield Bash", cost: 14, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "physicalHit", power: 1.25 }] },
+      { key: "shield_bash", name: "Shield Bash", description: "Slams a shield into one target, dealing Physical damage equal to 125% ATK.", cost: 14, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "physicalHit", power: 1.25 }] },
     ] },
     lotc_hexer: { characterId: "lotc_hexer", skills: [
-      { key: "cinder_bolt", name: "Cinder Bolt", cost: 20, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "cinder_bolt", name: "Cinder Bolt", description: "Hurls a Flame bolt at one target for 90% MPow and inflicts Ash Scorch for 2 turns.", cost: 20, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "lotc_ash_scorch", turns: 2, debuff: true },
         { type: "masteryHit", element: "Flame", power: 0.9, scalingStat: "MPow", critRateBonus: 5 },
       ] },
     ] },
     lotc_hound: { characterId: "lotc_hound", skills: [
-      { key: "ember_lunge", name: "Ember Lunge", cost: 16, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "ember_lunge", name: "Ember Lunge", description: "Marks one target as Opened for 2 turns, then strikes with Shadow damage equal to 80% MPow.", cost: 16, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "lotc_opening", turns: 2, debuff: true, mark: true },
         { type: "masteryHit", element: "Shadow", power: 0.8, scalingStat: "MPow", critRateBonus: 5 },
       ] },
     ] },
     lotc_ashen_medic: { characterId: "lotc_ashen_medic", skills: [
-      { key: "cinder_recovery", name: "Cinder Recovery", cost: 28, cooldown: 4, targeting: "none", tags: ["enemy", "support"], message: "Enemy technique resolved.", effects: [
+      { key: "cinder_recovery", name: "Cinder Recovery", description: "Restores 8% Max HP to all allies and cleanses their debuffs.", cost: 28, cooldown: 4, targeting: "none", tags: ["enemy", "support"], message: "Enemy technique resolved.", effects: [
         { type: "healAllies", percentMaxHP: 8 },
         { type: "cleanseAllies" },
       ] },
     ] },
     lotc_ashen_champion: { characterId: "lotc_ashen_champion", skills: [
-      { key: "void_verdict", name: "Void Verdict", cost: 26, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "void_verdict", name: "Void Verdict", description: "Deals 105% MPow as Void damage and reduces the target's RES by 10 for 2 turns.", cost: 26, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "lotc_champion_exposed", stat: "RES", amount: -10, turns: 2, debuff: true },
         { type: "masteryHit", element: "Void", power: 1.05, scalingStat: "MPow", critRateBonus: 8 },
       ] },

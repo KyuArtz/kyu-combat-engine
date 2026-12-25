@@ -51,28 +51,28 @@ module.exports = createProfileEnemyContent({
   },
   enemySkills: {
     fod_security_drone: { characterId: "fod_security_drone", skills: [
-      { key: "pulse_burst", name: "Pulse Burst", cost: 18, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "masteryHit", element: "Electromagnetic", power: 1.0, scalingStat: "MPow" }] },
+      { key: "pulse_burst", name: "Pulse Burst", description: "Fires a charged electromagnetic pulse at one target for 100% MPow.", cost: 18, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [{ type: "masteryHit", element: "Electromagnetic", power: 1.0, scalingStat: "MPow" }] },
     ] },
     fod_rogue_synth: { characterId: "fod_rogue_synth", skills: [
-      { key: "system_spike", name: "System Spike", cost: 22, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "system_spike", name: "System Spike", description: "Disrupts one target, reducing SPD by 12 for 2 turns, then deals Nanotech damage equal to 90% MPow.", cost: 22, cooldown: 2, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "fod_system_disrupted", stat: "SPD", amount: -12, turns: 2, debuff: true },
         { type: "masteryHit", element: "Nanotech", power: 0.9, scalingStat: "MPow", critRateBonus: 5 },
       ] },
     ] },
     fod_scrap_hunter: { characterId: "fod_scrap_hunter", skills: [
-      { key: "salvage_ambush", name: "Salvage Ambush", cost: 16, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "salvage_ambush", name: "Salvage Ambush", description: "Marks one target as Exposed for 2 turns, then strikes with Energy damage equal to 80% ATK.", cost: 16, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "fod_exposed", turns: 2, debuff: true, mark: true },
         { type: "masteryHit", element: "Energy", power: 0.8, scalingStat: "ATK", critRateBonus: 5 },
       ] },
     ] },
     fod_field_repairer: { characterId: "fod_field_repairer", skills: [
-      { key: "repair_wave", name: "Repair Wave", cost: 30, cooldown: 4, targeting: "none", tags: ["enemy", "support"], message: "Enemy technique resolved.", effects: [
+      { key: "repair_wave", name: "Repair Wave", description: "Restores 6% Max HP to all allies and cleanses their debuffs.", cost: 30, cooldown: 4, targeting: "none", tags: ["enemy", "support"], message: "Enemy technique resolved.", effects: [
         { type: "healAllies", percentMaxHP: 6 },
         { type: "cleanseAllies" },
       ] },
     ] },
     fod_veteran_enforcer: { characterId: "fod_veteran_enforcer", skills: [
-      { key: "electrocuting_verdict", name: "Electrocuting Verdict", cost: 26, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
+      { key: "electrocuting_verdict", name: "Electrocuting Verdict", description: "Deals 105% MPow as Electromagnetic damage and reduces the target's RES by 10 for 2 turns.", cost: 26, cooldown: 3, targeting: "enemy", tags: ["enemy"], message: "Enemy technique resolved.", effects: [
         { type: "status", id: "fod_enforcer_exposed", stat: "RES", amount: -10, turns: 2, debuff: true },
         { type: "masteryHit", element: "Electromagnetic", power: 1.05, scalingStat: "MPow", critRateBonus: 8 },
       ] },

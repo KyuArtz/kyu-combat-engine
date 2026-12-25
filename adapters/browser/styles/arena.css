@@ -1288,3 +1288,54 @@
   border-color: #b4edff;
   box-shadow: inset 0 0 22px #5ac8ff66, 0 0 16px #5ac8ff99;
 }
+#combat-arena{position:relative}
+.hero{position:relative;padding:34px 0 20px}
+.hero:before{content:"";position:absolute;top:4px;left:50%;width:min(780px,90%);height:120px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse,#5ba9bd16,transparent 70%)}
+.profile-control{position:relative;z-index:1}
+.hero-rule{margin-top:15px;color:#91a9bd;font-size:9px;letter-spacing:2.8px}
+.roster-panel,.deployment-panel,.batch-panel,.composition-panel,.experiment-import-panel{border-color:#3c5068;background:linear-gradient(145deg,#202d40f2,#151e2d 72%),radial-gradient(ellipse at top left,#58b4c31a,transparent 60%);box-shadow:0 16px 45px #050a1280,inset 0 1px #ffffff0a}
+.workspace-tabs{border-color:#3c5068;background:linear-gradient(135deg,#141e2d,#101722);box-shadow:0 10px 28px #050a1260}
+.workspace-tab.active{border-color:#70b7c4;background:linear-gradient(135deg,#315b6a,#24384e);box-shadow:inset 0 1px #ffffff18,0 0 16px #63c8da1a}
+.hero-card{border-color:#4a627e;box-shadow:0 7px 18px #05091480,inset 0 1px #ffffff10;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.hero-card:hover{transform:translateY(-3px);border-color:#84d1dc;box-shadow:0 12px 26px #050914a6,0 0 18px #6ec8d526}
+.primary-button{box-shadow:0 8px 22px #58adbf24,inset 0 1px #ffffff45;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+.primary-button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 11px 27px #58adbf35,inset 0 1px #ffffff55}
+.status-group-label{display:none!important}
+.enemy-status{flex-wrap:wrap;justify-content:flex-end}
+.enemy-wave-reserves{display:flex;flex:1 1 100%;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0;margin-top:3px}
+.wave-reserve-group{display:flex;align-items:center;gap:5px;padding-left:8px;border-left:1px solid #485a70}
+.wave-reserve-label{color:#8ea7c0;font-size:8px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.wave-reserve-group .arena-unit-state{width:19px;height:19px;padding:2px}
+.arena-toolbar{gap:10px}
+.wave-status{flex:0 0 auto;padding:5px 9px;border:1px solid #567a8d;border-radius:5px;color:#b9e9ed;background:linear-gradient(135deg,#254657,#1d2c40);font-size:9px;font-weight:800;letter-spacing:.14em;box-shadow:inset 0 1px #ffffff14,0 3px 10px #0003}
+.wave-banner[hidden]{display:none!important}
+.wave-banner{position:absolute;z-index:60;left:50%;top:48%;width:min(690px,88%);transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+.wave-banner-panel{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 26px 20px;border-top:1px solid #9de8ef;border-bottom:1px solid #9de8ef;background:linear-gradient(90deg,transparent,#0b1524ed 15%,#12243af2 50%,#0b1524ed 85%,transparent);box-shadow:0 12px 45px #0008,inset 0 0 30px #70cddd17;text-align:center;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%)}
+.wave-banner.is-visible{opacity:1}
+.wave-banner.is-visible .wave-banner-panel{animation:wave-banner-in .42s cubic-bezier(.18,.82,.22,1) both}
+.wave-banner-kicker{color:#91c9d6;font-size:8px;font-weight:800;letter-spacing:.3em}
+.wave-banner-panel strong{color:#f3fbff;font:700 clamp(18px,3vw,29px) "Space Grotesk",sans-serif;letter-spacing:.12em;text-shadow:0 0 20px #80dbea70}
+.wave-banner-panel small{color:#b8c9d9;font-size:10px;letter-spacing:.08em}
+.wave-banner.cleared .wave-banner-panel{border-color:#c9b57b;background:linear-gradient(90deg,transparent,#211d19ed 15%,#3b3024f2 50%,#211d19ed 85%,transparent)}
+.wave-banner.cleared .wave-banner-panel strong{color:#f6e3b0;text-shadow:0 0 20px #e9c87a70}
+@keyframes wave-banner-in{from{opacity:0;transform:translateY(14px) scaleX(.86);filter:blur(5px)}to{opacity:1;transform:translateY(0) scaleX(1);filter:blur(0)}}
+.ultimate-cinematic[hidden]{display:none!important}
+.ultimate-cinematic{position:fixed;z-index:700;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0}
+.ultimate-cinematic-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 48%,#275b82a8,transparent 48%),linear-gradient(115deg,#030711f2,#0a1427ed 52%,#070b16f5);opacity:0}
+.ultimate-cinematic-cut{position:relative;display:grid;grid-template-columns:minmax(180px,36%) minmax(0,1fr);align-items:center;width:min(1120px,94vw);min-height:min(440px,70vh);overflow:hidden;border-top:2px solid #a8eaf1;border-bottom:2px solid #a8eaf1;background:linear-gradient(105deg,#142b43f5,#101a2df2 70%);box-shadow:0 20px 90px #000e,0 0 45px #6dd3e43b;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);transform:translateX(9vw) skewX(-5deg) scaleX(1.08);opacity:0}
+.ultimate-art-wrap{position:relative;align-self:stretch;min-height:290px;overflow:hidden}
+.ultimate-art-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#111c2c 100%),linear-gradient(0deg,#0c1524a8,transparent 50%)}
+.ultimate-art-wrap img{width:100%;height:100%;min-height:290px;object-fit:cover;object-position:top center;filter:saturate(1.2) contrast(1.06);transform:scale(1.08)}
+.ultimate-copy{position:relative;z-index:1;padding:30px clamp(18px,4vw,54px);transform:skewX(5deg)}
+.ultimate-kicker{color:#9ce6ee;font-size:10px;font-weight:900;letter-spacing:.32em}
+.ultimate-copy strong{display:block;margin-top:14px;color:#d5e8f6;font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+.ultimate-copy h2{margin:7px 0 10px;color:#fff5d9;font:700 clamp(26px,5vw,54px) "Space Grotesk",sans-serif;line-height:1.02;text-shadow:0 0 28px #63d7ec8c,2px 3px #07101d}
+.ultimate-copy p{max-width:640px;margin:0;color:#c1d2e2;font-size:clamp(11px,1.4vw,14px);line-height:1.55}
+.ultimate-cinematic.is-active .ultimate-cinematic-backdrop{opacity:1;animation:ultimate-backdrop-in .28s ease both}
+.ultimate-cinematic.is-active .ultimate-cinematic-cut{opacity:1;animation:ultimate-cut-in .62s cubic-bezier(.12,.85,.18,1) both}
+.ultimate-cinematic.is-active .ultimate-art-wrap img{animation:ultimate-art-push 2.7s ease-out both}
+@keyframes ultimate-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes ultimate-cut-in{0%{opacity:0;transform:translateX(16vw) skewX(-8deg) scaleX(1.16)}60%{opacity:1;transform:translateX(-1vw) skewX(-4deg) scaleX(1.02)}100%{opacity:1;transform:translateX(0) skewX(-5deg) scaleX(1)}}
+@keyframes ultimate-art-push{from{transform:scale(1.22)}to{transform:scale(1.04)}}
+@media(max-width:680px){.ultimate-cinematic-cut{grid-template-columns:34% minmax(0,1fr);min-height:260px}.ultimate-art-wrap,.ultimate-art-wrap img{min-height:260px}.ultimate-copy{padding:18px 12px}.ultimate-kicker{font-size:8px;letter-spacing:.16em}.ultimate-copy strong{font-size:9px;letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){.wave-banner.is-visible .wave-banner-panel,.ultimate-cinematic.is-active .ultimate-cinematic-cut,.ultimate-cinematic.is-active .ultimate-art-wrap img{animation-duration:.01ms!important}}
