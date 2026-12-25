@@ -27,6 +27,6 @@ function run(label, args) {
 }
 
 run("JavaScript syntax", ["tooling/scripts/verify.js", "--syntax-only"]);
-run("Regression tests", ["--test", "--test-concurrency=1", "--test-reporter=spec"]);
+run("Regression tests", ["--test", "--test-reporter=spec"]);
 run("Profile validation", ["tooling/simulator/profileValidationCli.js"]);
-console.log("\n[verify] All verification stages passed.");
+console.log("\n[verify] All verification stages passed.\n");
