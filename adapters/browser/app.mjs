@@ -56,6 +56,8 @@ const fxQueue = [],
   fxPending = new Map();
 const unitName = (id) => allUnits(current).find((u) => u.id === id)?.name || id;
 const $ = (id) => document.getElementById(id);
+const ultimateOverlayHome = $("ultimate-cinematic")?.parentNode || null;
+const ultimateOverlayHomeNextSibling = $("ultimate-cinematic")?.nextSibling || null;
 const factionColors = {
   dracona: ["#553c42", "#d47d64"],
   abyssal: ["#433c62", "#a68ed7"],
@@ -277,19 +279,34 @@ function queueWaveBanner(title, detail, kind = "next", duration = 1900) {
   waveBannerQueue.push({ title, detail, kind, duration });
   playWaveBanner();
 }
-function showUltimateCinematic(actor) {
-  if (!actor?.ultimate) return;
+function syncUltimateOverlayFullscreenHost() {
+  const overlay = $("ultimate-cinematic");
+  const fullscreenHost = document.fullscreenElement;
+  if (fullscreenHost) {
+    if (overlay.parentElement !== fullscreenHost) fullscreenHost.append(overlay);
+    return;
+  }
+  if (ultimateOverlayHome && overlay.parentElement !== ultimateOverlayHome) {
+    const anchor = ultimateOverlayHomeNextSibling?.parentNode === ultimateOverlayHome
+      ? ultimateOverlayHomeNextSibling
+      : null;
+    ultimateOverlayHome.insertBefore(overlay, anchor);
+  }
+}
+document.addEventListener("fullscreenchange", syncUltimateOverlayFullscreenHost);
+
+function showUltimateCinematic(actor, skill = null) {
+  if (!actor) return;
   const overlay = $("ultimate-cinematic"), image = $("ultimate-portrait");
   const artwork = portrait(actor.id);
+  const skillName = skill?.name || actor.ultimate?.name || "Ultimate";
   image.src = artwork;
   image.alt = actor.name || "Ultimate user";
-  const rightImage = $("ultimate-portrait-right");
-  rightImage.src = artwork;
-  $("ultimate-actor").textContent = actor.name || "Ultimate";
-  $("ultimate-title").textContent = actor.ultimate.name || "Ultimate";
-  $("ultimate-description").textContent = actor.ultimate.description || "";
+  $("ultimate-title").textContent = String(skillName).replace(/^Ultimate:\s*/i, "");
+  syncUltimateOverlayFullscreenHost();
   overlay.hidden = false;
   overlay.setAttribute("aria-hidden", "false");
+  overlay.setAttribute("aria-label", `${actor.name || "Combatant"} — ${skillName}`);
   overlay.classList.remove("is-active");
   requestAnimationFrame(() => overlay.classList.add("is-active"));
   clearTimeout(ultimateHideTimer);
@@ -313,10 +330,16 @@ function processPresentationEvents(data) {
       const units = [...(data.player?.active || []), ...(data.player?.reserve || []), ...(data.enemies || []), ...(data.summons || [])];
       const actor = units.find((unit) => unit.id === event.actorId);
       const skill = actor?.skills?.find((entry) => entry.key === event.skillKey);
-      const isUltimate = String(event.skillKey || "").toLowerCase() === "ultimate"
-        || String(skill?.category || "").toLowerCase() === "ultimate"
+      const skillKey = String(event.skillKey || "").toLowerCase();
+      const skillCategory = String(skill?.category || "").toLowerCase();
+      const skillName = String(skill?.name || "").toLowerCase();
+      const isUltimate = skillKey === "ultimate"
+        || skillKey.includes("ultimate")
+        || skillCategory.includes("ultimate")
+        || skillName.startsWith("ultimate:")
+        || skill?.isUltimate === true
         || actor?.ultimate?.key === event.skillKey;
-      if (actor?.side === "ally" && isUltimate) showUltimateCinematic(actor);
+      if (actor && isUltimate) showUltimateCinematic(actor, skill);
     }
   }
 }

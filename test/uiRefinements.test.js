@@ -100,3 +100,23 @@ test("ultimate cinematic parent becomes visible when its active state is applied
   assert.match(css, /\.ultimate-cinematic\.is-active\s*\{[^}]*opacity:\s*1/s);
   assert.match(app, /overlay\.classList\.add\("is-active"\)/);
 });
+
+
+test("ultimate cut-in shows one portrait and a skill name for ally or enemy ultimates", () => {
+  const html = read("adapters/browser/index.html");
+  const app = read("adapters/browser/app.mjs");
+  const css = read("adapters/browser/styles/arena.css");
+  const banner = html.slice(html.indexOf('id="ultimate-cinematic"'), html.indexOf('id="toast"'));
+  const handler = app.slice(app.indexOf("function processPresentationEvents"), app.indexOf("function renderBattle"));
+  assert.equal((banner.match(/id="ultimate-portrait"/g) || []).length, 1);
+  assert.doesNotMatch(banner, /ultimate-portrait-right|ultimate-actor|ultimate-description|ultimate-kicker/);
+  assert.match(banner, /id="ultimate-title"/);
+  assert.match(handler, /skillCategory\.includes\("ultimate"\)/);
+  assert.match(handler, /skillName\.startsWith\("ultimate:"\)/);
+  assert.match(handler, /if \(actor && isUltimate\) showUltimateCinematic\(actor, skill\)/);
+  assert.doesNotMatch(handler, /actor\?\.side === "ally"/);
+  assert.match(app, /fullscreenHost\.append\(overlay\)/);
+  assert.match(app, /document\.addEventListener\("fullscreenchange", syncUltimateOverlayFullscreenHost\)/);
+  assert.match(css, /\.battle-stage:fullscreen \.ultimate-cinematic\s*\{/);
+  assert.doesNotMatch(css, /ultimate-art-right|ultimate-portrait-right/);
+});
