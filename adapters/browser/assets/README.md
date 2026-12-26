@@ -31,6 +31,9 @@ assets/
     brand/combat-lab.svg
 ```
 
+Use the explicit paths `characters/covers/<id>.webp` and
+`characters/portraits/<id>.webp` for the two character art types.
+
 Keep splash covers and card portraits as separate image files. The roster and
 combat cards resolve the portrait within the selected profile. Ultimate cut-ins
 resolve the profile splash cover for either side, then fall back to that profile's
