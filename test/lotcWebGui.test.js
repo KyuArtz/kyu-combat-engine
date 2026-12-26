@@ -52,7 +52,7 @@ function getStatus(port, requestPath, headers) {
   assert.ok(ren.factions.includes('dracona'));
   assert.ok(ren.factions.includes('lightHarbinger'));
   assert.ok(ren.masteries.includes('fire'));
-  for (const file of ['/assets/profiles/lotc/factions/dracona.webp', '/assets/profiles/lotc/factions/lightharbingers.webp', '/assets/profiles/lotc/roles/warrior.webp', '/assets/profiles/lotc/masteries/fire.webp']) {
+  for (const file of ['/assets/profiles/lotc/factions/dracona.webp', '/assets/profiles/lotc/factions/lightharbingers.webp', '/assets/profiles/lotc/factions/abyssal.webp', '/assets/profiles/lotc/factions/bloomforge.webp', '/assets/profiles/lotc/factions/forgesteel.webp', '/assets/profiles/lotc/factions/magellion.webp', '/assets/profiles/lotc/factions/solaraenian.webp', '/assets/profiles/lotc/factions/tidecallers.webp', '/assets/profiles/lotc/factions/umbrakith.webp', '/assets/profiles/lotc/factions/vulpheirian.webp', '/assets/profiles/lotc/roles/warrior.webp', '/assets/profiles/lotc/masteries/fire.webp']) {
     assert.equal((await fetch(base + file)).status, 200, file + ' should be served');
   }
   const switchResponse = await fetch(base + '/api/profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'fod' }) });

@@ -13,6 +13,11 @@ const ASSET_ALIASES = {
     serpents: "serpent",
     serpentsyndicate: "serpent",
     gat: "gat",
+    abyssalorder: "abyssal",
+    bloomforgeorder: "bloomforge",
+    formersolaraeniankingdom: "solaraenian",
+    tidecallerscovenant: "tidecallers",
+    umbrakithdominion: "umbrakith",
   },
   roles: {
     fieldmedic: "field_medic",

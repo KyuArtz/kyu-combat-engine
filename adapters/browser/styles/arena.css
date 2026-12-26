@@ -80,7 +80,7 @@
   min-height: 112px;
 }
 
-.hero-art img {
+.hero-art > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1461,7 +1461,7 @@
     radial-gradient(ellipse at 50% 35%, var(--glow), transparent 66%),
     linear-gradient(145deg, var(--tint), #101722 78%);
 }
-.hero-art img {
+.hero-art > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1484,7 +1484,7 @@
     #101722 100%
   );
 }
-.hero-card:hover .hero-art img {
+.hero-card:hover .hero-art > img {
   transform: scale(1.035);
   filter: saturate(1.08) brightness(1.04);
 }
@@ -1599,7 +1599,7 @@
   .hero-name { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-art img { transition: none; }
+  .hero-art > img { transition: none; }
 }
 
 

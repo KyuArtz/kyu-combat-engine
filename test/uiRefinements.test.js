@@ -44,6 +44,37 @@ test("Lineup and arena status share the same character icon asset path", () => {
   assert.doesNotMatch(presentation + app, /\/unit-icons\//);
 });
 
+
+test("LOTC faction labels resolve to supplied emblem filenames", async () => {
+  const { contentAssetUrl } = await import("../adapters/browser/modules/contentAssets.mjs");
+  const expected = {
+    "dracona": "dracona",
+    "lightHarbinger": "lightharbingers",
+    "Light Harbingers": "lightharbingers",
+    "Forgesteel Concord": "forgesteel",
+    "Abyssal Order": "abyssal",
+    "Umbrakith Dominion": "umbrakith",
+    "Former Solaraenian Kingdom": "solaraenian",
+    "Bloomforge Order": "bloomforge",
+    "Tidecaller's Covenant": "tidecallers",
+    "magellion": "magellion",
+    "solaraenian": "solaraenian",
+    "tidecallers": "tidecallers",
+    "umbrakith": "umbrakith",
+    "vulpheirian": "vulpheirian",
+  };
+  for (const [label, filename] of Object.entries(expected)) {
+    assert.equal(contentAssetUrl("lotc", "factions", label), `/assets/profiles/lotc/factions/${filename}.webp`, label);
+  }
+});
+
+test("roster portrait CSS does not override nested faction, role or mastery icons", () => {
+  const css = read("adapters/browser/styles/arena.css");
+  assert.match(css, /\.hero-art\s*>\s*img/);
+  assert.doesNotMatch(css, /\.hero-art\s+img/);
+  assert.match(css, /\.hero-card:hover\s+\.hero-art\s*>\s*img/);
+});
+
 test("FOD faction labels resolve to the supplied Phantom, GAT and Serpent emblems", async () => {
   const { contentAssetUrl } = await import("../adapters/browser/modules/contentAssets.mjs");
   assert.equal(contentAssetUrl("fod", "factions", "Phantom Rebellion"), "/assets/profiles/fod/factions/phantom.webp");
