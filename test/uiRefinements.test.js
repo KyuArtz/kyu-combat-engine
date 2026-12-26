@@ -44,6 +44,32 @@ test("Lineup and arena status share the same character icon asset path", () => {
   assert.doesNotMatch(presentation + app, /\/unit-icons\//);
 });
 
+test("FOD faction labels resolve to the supplied Phantom, GAT and Serpent emblems", async () => {
+  const { contentAssetUrl } = await import("../adapters/browser/modules/contentAssets.mjs");
+  assert.equal(contentAssetUrl("fod", "factions", "Phantom Rebellion"), "/assets/profiles/fod/factions/phantom.webp");
+  assert.equal(contentAssetUrl("fod", "factions", "Serpent Syndicate"), "/assets/profiles/fod/factions/serpent.webp");
+  assert.equal(contentAssetUrl("fod", "factions", "G.A.T"), "/assets/profiles/fod/factions/gat.webp");
+});
+
+test("formation composition uses readable role, faction and mastery labels instead of icon badges", () => {
+  const composition = read("adapters/browser/modules/composition.mjs");
+  const css = read("adapters/browser/styles/analysis.css");
+  assert.match(composition, /composition-option-meta-line/);
+  assert.match(composition, /ROLE/);
+  assert.match(composition, /FACTION/);
+  assert.match(composition, /MASTERY/);
+  assert.doesNotMatch(composition, /roleBadges|assetIconList|composition-option-assets/);
+  assert.match(css, /\.composition-option-meta-line/);
+});
+
+test("Lineup skill art resolves from key, category or skill order", () => {
+  const app = read("adapters/browser/app.mjs");
+  assert.match(app, /function resolveLineupSkillSlot\(skill, index\)/);
+  assert.match(app, /category\.includes\("ultimate"\)/);
+  assert.match(app, /category\.match\(\/skill/);
+  assert.match(app, /lineupArt\(slot, "lineup-ability-art"\)/);
+});
+
 test("lineup modal is wired beside the battle log and split by team", () => {
   const html = read("adapters/browser/index.html");
   const app = readUi();

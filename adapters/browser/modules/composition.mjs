@@ -1,17 +1,13 @@
-import { roleBadges } from "./roleIcons.mjs";
-import { assetIconList } from "./contentAssets.mjs";
-
 export function createComposition(ctx) {
 function renderCompositionPool() {
   const pool = ctx.$("composition-pool");
   if (!pool) return;
-  const profileId = ctx.getProfileId?.() || "lotc";
   pool.innerHTML = ctx.characters
     .map((c) => {
-      const roleAssets = roleBadges(c.roles?.length ? c.roles : c.role, ctx.esc, profileId);
-      const factionAssets = assetIconList(c.factions?.length ? c.factions : [c.faction], "factions", profileId, ctx.esc, "composition-faction-icons");
-      const masteryAssets = assetIconList(c.masteries, "masteries", profileId, ctx.esc, "composition-mastery-icons");
-      return `<label class="composition-option"><input type="checkbox" value="${ctx.esc(c.id)}" ${ctx.compositionCandidates.has(c.id) ? "checked" : ""}><span class="composition-option-copy"><strong>${ctx.esc(c.name)}</strong><small>${ctx.esc(c.role || c.faction || "Character")}</small><span class="composition-option-assets">${roleAssets}${factionAssets}${masteryAssets}</span></span></label>`;
+      const roles = (c.roles?.length ? c.roles : [c.role]).filter(Boolean).join(" / ") || "Unassigned";
+      const faction = (c.factions?.length ? c.factions : [c.faction]).filter(Boolean).join(", ") || "Independent";
+      const masteries = (c.masteries || []).filter(Boolean).join(", ");
+      return `<label class="composition-option"><input type="checkbox" value="${ctx.esc(c.id)}" ${ctx.compositionCandidates.has(c.id) ? "checked" : ""}><div class="composition-option-copy"><strong>${ctx.esc(c.name)}</strong><div class="composition-option-meta"><div class="composition-option-meta-line"><b>ROLE</b><span>${ctx.esc(roles)}</span></div><div class="composition-option-meta-line"><b>FACTION</b><span>${ctx.esc(faction)}</span></div>${masteries ? `<div class="composition-option-meta-line"><b>MASTERY</b><span>${ctx.esc(masteries)}</span></div>` : ""}</div></div></label>`;
     })
     .join("");
   pool.querySelectorAll("input[type=checkbox]").forEach((input) =>
