@@ -54,3 +54,12 @@ export function assetIconList(values, category, profileId, esc, wrapperClass = "
   return '<span class="asset-icon-list ' + esc(wrapperClass) + '" aria-label="' +
     esc(entries.map((entry) => categoryLabel + " " + entry.label).join(", ")) + '">' + badges + "</span>";
 }
+
+
+// Shared character icon used by the arena status rail, initiative bar and Lineup.
+export function unitIconUrl(unitId) {
+  const id = String(unitId ?? "").trim();
+  return id
+    ? "/assets/shared/units/icons/" + encodeURIComponent(id) + ".webp"
+    : "/assets/shared/characters/portraits/silhouette.webp";
+}

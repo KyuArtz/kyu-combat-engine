@@ -1833,7 +1833,7 @@
 }
 
 
-/* Faction and mastery art appears alongside role icons on combat and Lineup cards. */
+/* Combat cards show mastery beside role; Lineup retains faction and mastery artwork. */
 .unit-asset-rail,
 .lineup-asset-rail {
   display: flex;

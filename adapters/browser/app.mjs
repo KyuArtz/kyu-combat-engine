@@ -1,5 +1,5 @@
 import { roleBadges } from "./modules/roleIcons.mjs";
-import { assetIconList } from "./modules/contentAssets.mjs";
+import { assetIconList, unitIconUrl } from "./modules/contentAssets.mjs";
 import { renderInitiative } from "./modules/initiative.mjs";
 import { createEventInspector } from "./modules/eventInspector.mjs";
 import { createReports } from "./modules/reports.mjs";
@@ -985,7 +985,7 @@ function renderLineup() {
       + assetIconList(unit.masteries, "masteries", profileId, esc, "lineup-mastery-icons");
     return `${visualAssets ? `<div class="lineup-asset-rail">${visualAssets}</div>` : ""}<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
   };
-  const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="/unit-icons/${encodeURIComponent(unit.id)}.webp" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
+  const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="${esc(unitIconUrl(unit.id))}" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
   const allies = [...(current.player?.active || []), ...(current.player?.reserve || [])];
   const enemies = [...(current.enemies || []), ...(current.summons || []).filter((u) => u.side === "enemy")];
   $("lineup-content").innerHTML = renderTeam("Ally lineup", allies, "ally") + renderTeam("Enemy lineup", enemies, "enemy");

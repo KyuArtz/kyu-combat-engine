@@ -1,4 +1,5 @@
 // Initiative order bar with keyed icon reuse and FLIP movement between turns.
+import { unitIconUrl } from "./contentAssets.mjs";
 export function renderInitiative(order = [], esc) {
   const bar = document.getElementById("initiative-bar");
   if (!bar) return;
@@ -32,7 +33,7 @@ export function renderInitiative(order = [], esc) {
     token.title = `${index === 0 ? "Now: " : ""}${unit.name || id}`;
     token.setAttribute("aria-label", token.title);
     const image = token.querySelector("img");
-    const source = `/assets/shared/units/icons/${encodeURIComponent(id)}.webp`;
+    const source = unitIconUrl(id);
     if (image.getAttribute("src") !== source) image.src = source;
     if (image.alt !== (unit.name || id)) image.alt = unit.name || id;
     if (isNew && !reducedMotion) {

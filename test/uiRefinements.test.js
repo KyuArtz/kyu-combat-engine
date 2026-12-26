@@ -26,10 +26,24 @@ test("role badges use profile artwork instead of generated inline SVG", () => {
   assert.match(roles, /assetIconList/);
   assert.match(assets, /factions/);
   assert.match(assets, /masteries/);
-  assert.match(presentation, /unit-faction-icons/);
+  assert.doesNotMatch(presentation, /unit-faction-icons|factionArt/);
   assert.match(presentation, /unit-mastery-icons/);
+  assert.match(read("adapters/browser/app.mjs"), /lineup-faction-icons/);
   assert.match(deployment, /hero-asset-rail/);
 });
+
+test("Lineup and arena status share the same character icon asset path", () => {
+  const assets = read("adapters/browser/modules/contentAssets.mjs");
+  const presentation = read("adapters/browser/modules/combatPresentation.mjs");
+  const initiative = read("adapters/browser/modules/initiative.mjs");
+  const app = read("adapters/browser/app.mjs");
+  assert.match(assets, /export function unitIconUrl\(unitId\)/);
+  assert.match(presentation, /const iconPath = unitIconUrl\(unit\.id\)/);
+  assert.match(initiative, /const source = unitIconUrl\(id\)/);
+  assert.match(app, /src="\$\{esc\(unitIconUrl\(unit\.id\)\)\}"/);
+  assert.doesNotMatch(presentation + app, /\/unit-icons\//);
+});
+
 test("lineup modal is wired beside the battle log and split by team", () => {
   const html = read("adapters/browser/index.html");
   const app = readUi();

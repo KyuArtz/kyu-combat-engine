@@ -1,4 +1,4 @@
-import { assetIconList } from "./contentAssets.mjs";
+import { assetIconList, unitIconUrl } from "./contentAssets.mjs";
 import { roleBadges } from "./roleIcons.mjs";
 export function createCombatPresentation({ $, esc, colorFor, portrait, bar, displayUnit, getCurrent, detectChanges, renderEffects, onUnitClick, fallbackPortrait, isRetained = () => false }) {
   function summonPill(unit) {
@@ -26,9 +26,8 @@ export function createCombatPresentation({ $, esc, colorFor, portrait, bar, disp
     const roleLabel = Array.isArray(unit.roles) && unit.roles.length ? unit.roles.join(" / ") : unit.role || "";
     const profileId = getCurrent()?.contentProfile?.id || "lotc";
     const roleArt = roleBadges(unit.roles?.length ? unit.roles : unit.role, esc, profileId);
-    const factionArt = assetIconList(unit.factions?.length ? unit.factions : [unit.faction], "factions", profileId, esc, "unit-faction-icons");
     const masteryArt = assetIconList(unit.masteries, "masteries", profileId, esc, "unit-mastery-icons");
-    const card = `<button class="${cls} ${untargetableSummon ? "untargetable-summon" : ""}" data-unit="${esc(unit.id)}" data-side="${side}" style="--unit-glow:${glow};--tint:${tint};--owner-tint:${ownerTint}" ${clickable ? "" : "disabled"} aria-label="${esc(unit.name)} · ${Math.max(0, unit.hp)} HP of ${unit.maxHp} · ${Math.max(0, unit.mp)} MP of ${unit.maxMp}${shieldValue ? ` · Shield ${shieldValue}` : ""}"><div class="unit-portrait ${shieldValue > 0 ? "shielded" : ""}"><img src="${art}" alt="${esc(unit.name)}">${roleArt}<div class="unit-identity"><strong class="unit-name">${esc(unit.name)}</strong>${roleLabel ? `<span class="unit-role-label">${esc(roleLabel)}</span>` : ""}${factionArt || masteryArt ? `<span class="unit-asset-rail">${factionArt}${masteryArt}</span>` : ""}</div>${shieldValue > 0 ? `<span class="shield-aura" aria-label="Shield active"></span>` : ""}</div><div class="hp-stack">${bar(unit.hp, unit.maxHp)}${shieldValue > 0 ? `<i class="hp-shield" style="width:${Math.min(100, (shieldValue / Math.max(1, unit.maxHp)) * 100)}%"></i>` : ""}<span class="bar-text">HP ${Math.max(0, unit.hp)} / ${unit.maxHp}</span></div><div class="mp-stack">${bar(unit.mp, unit.maxMp, "mp")}<span class="bar-text">MP ${Math.max(0, unit.mp)} / ${unit.maxMp}</span></div></button>`;
+    const card = `<button class="${cls} ${untargetableSummon ? "untargetable-summon" : ""}" data-unit="${esc(unit.id)}" data-side="${side}" style="--unit-glow:${glow};--tint:${tint};--owner-tint:${ownerTint}" ${clickable ? "" : "disabled"} aria-label="${esc(unit.name)} · ${Math.max(0, unit.hp)} HP of ${unit.maxHp} · ${Math.max(0, unit.mp)} MP of ${unit.maxMp}${shieldValue ? ` · Shield ${shieldValue}` : ""}"><div class="unit-portrait ${shieldValue > 0 ? "shielded" : ""}"><img src="${art}" alt="${esc(unit.name)}">${roleArt}<div class="unit-identity"><strong class="unit-name">${esc(unit.name)}</strong>${roleLabel ? `<span class="unit-role-label">${esc(roleLabel)}</span>` : ""}${masteryArt ? `<span class="unit-asset-rail">${masteryArt}</span>` : ""}</div>${shieldValue > 0 ? `<span class="shield-aura" aria-label="Shield active"></span>` : ""}</div><div class="hp-stack">${bar(unit.hp, unit.maxHp)}${shieldValue > 0 ? `<i class="hp-shield" style="width:${Math.min(100, (shieldValue / Math.max(1, unit.maxHp)) * 100)}%"></i>` : ""}<span class="bar-text">HP ${Math.max(0, unit.hp)} / ${unit.maxHp}</span></div><div class="mp-stack">${bar(unit.mp, unit.maxMp, "mp")}<span class="bar-text">MP ${Math.max(0, unit.mp)} / ${unit.maxMp}</span></div></button>`;
     return `<div class="unit-card-shell">${attachedSummons.length ? `<div class="owner-summons">${attachedSummons.map(summonPill).join("")}</div>` : ""}${card}</div>`;
   }
 
@@ -37,7 +36,7 @@ export function createCombatPresentation({ $, esc, colorFor, portrait, bar, disp
       const down = Boolean(unit.incapacitated || !unit.alive);
       const stateClass = down ? "is-down" : reserve ? "is-reserve" : "is-alive";
       const stateLabel = down ? "Incapacitated" : reserve ? "Reserve" : "Active";
-      const iconPath = `/unit-icons/${encodeURIComponent(unit.id)}.webp`;
+      const iconPath = unitIconUrl(unit.id);
       return `<span class="arena-unit-state ${stateClass}" title="${esc(unit.name)} · ${stateLabel}" aria-label="${esc(unit.name)} ${stateLabel.toLowerCase()}"><img src="${iconPath}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallbackPortrait}'"><span class="state-tooltip">${esc(unit.name)}</span></span>`;
     }).join("");
   }
