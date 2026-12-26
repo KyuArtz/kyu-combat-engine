@@ -17,10 +17,12 @@ test("arena cards expose only HP and MP resource bars and values", () => {
 
 test("role badges use profile artwork instead of generated inline SVG", () => {
   const roles = read("adapters/browser/modules/roleIcons.mjs");
+  const legacyRoles = read("ui/web/modules/roleIcons.mjs");
   const assets = read("adapters/browser/modules/contentAssets.mjs");
   const presentation = read("adapters/browser/modules/combatPresentation.mjs");
   const deployment = read("adapters/browser/modules/deployment.mjs");
   assert.doesNotMatch(roles, /<svg/);
+  assert.doesNotMatch(legacyRoles, /<svg/);
   assert.match(roles, /assetIconList/);
   assert.match(assets, /factions/);
   assert.match(assets, /masteries/);
