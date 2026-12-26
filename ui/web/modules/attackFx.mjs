@@ -153,7 +153,21 @@ function applyImpact(fx) {
   ctx.lastUnits.set(raw.id, { hp: displayUnit(raw).hp });
   const portrait = card.querySelector(".unit-portrait");
   if (portrait) {
-    portrait.classList.add(fx.type === "heal" ? "restore" : fx.type === "damage" ? "impact" : "status-pulse");
+    if (fx.type === "heal" || fx.type === "damage") {
+      portrait.classList.add(fx.type === "heal" ? "restore" : "impact");
+    } else if (fx.type === "effect") {
+      const label = String(fx.label || "").toLowerCase();
+      const polarity = /burn|poison|bleed|curse|slow|stun|weak|vulner|silence|blind|freeze|debuff|fragile|expose/.test(label) ? "debuff" : "buff";
+      const element = /burn|ignite/.test(label) ? "status-burn"
+        : /freeze|frost|ice/.test(label) ? "status-freeze"
+        : /poison|toxic/.test(label) ? "status-poison"
+        : /regen|regeneration|recover/.test(label) ? "status-regeneration" : "";
+      portrait.classList.add("status-feedback", polarity);
+      if (element) portrait.classList.add(element);
+      setTimeout(() => {
+        portrait.classList.remove("status-feedback", "buff", "debuff", "status-burn", "status-freeze", "status-poison", "status-regeneration");
+      }, 1400);
+    }
     if (fx.absorbed > 0) portrait.classList.add("shield-hit");
     const label = fx.type === "heal" ? `+${fx.amount} HP` : fx.type === "effect" ? fx.label : fx.type === "shield" ? `+${fx.amount} SHIELD` : `${fx.crit ? "CRIT " : ""}${hitText(fx)}`;
     const kind = fx.type === "heal" ? "heal" : fx.type === "effect" || fx.type === "shield" ? "effect" : fx.crit ? "crit" : fx.amount > 0 ? "damage" : "absorb";
