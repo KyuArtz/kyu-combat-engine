@@ -1217,10 +1217,26 @@
 }
 
 .lineup-ability {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 6px 8px;
   margin: 4px 0;
   border-left: 2px solid #6d9da9;
   background: #111c2a88;
+}
+
+.lineup-ability-art {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border: 1px solid #4d657f;
+  border-radius: 5px;
+}
+
+.lineup-ability-copy {
+  min-width: 0;
 }
 
 .lineup-ability strong {

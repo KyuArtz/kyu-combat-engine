@@ -114,10 +114,15 @@ function getStatus(port, requestPath, headers) {
   const app = await (await fetch(`${base}/app.mjs`)).text();
   const css = await fetchUiStyles(base);
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
+  assert.match(app, /function\s+skillAssetUrl\(/, 'skill artwork URLs should use an explicit supported slot');
   assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
+  assert.ok(app.includes('lineup-ability-art'), 'active skill artwork should appear as reference art in Lineup');
+  assert.ok(app.includes('lineup-passive-art'), 'passive artwork should appear as reference art in Lineup');
   assert.match(app, /function\s+renderSkillPreview\(/, 'selected skills should expose a persistent description preview');
   assert.match(app, /skill-art-wrap/, 'skill buttons should include artwork and a graceful fallback');
   assert.match(css, /\.skill-art-wrap/, 'skill artwork should have dedicated card styling');
+  assert.match(css, /\.lineup-ability-art/, 'Lineup active skill artwork should have dedicated styling');
+  assert.match(css, /\.lineup-passive-art/, 'Lineup passive artwork should have dedicated styling');
   assert.match(css, /\.skill-preview/, 'selected skill descriptions should be readable in the command dock');
   assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');

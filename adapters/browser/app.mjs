@@ -481,12 +481,15 @@ const eventLabels = {
   Log: "Combat message",
 };
 const { renderEventInspector, resetEventInspector } = createEventInspector({ $, esc, eventCategory, eventLabels, unitName });
+function skillAssetUrl(characterId, slot) {
+  const allowedSlots = ["passive", "skill1", "skill2", "skill3", "ultimate"];
+  if (!characterId || !allowedSlots.includes(slot)) return "";
+  return "/assets/profiles/" + encodeURIComponent(activeProfileId()) +
+    "/skills/" + encodeURIComponent(characterId) + "/" + slot + ".webp";
+}
 function skillArtUrl(action) {
   const art = action?.skillArt;
-  const allowedSlots = ["skill1", "skill2", "skill3", "ultimate"];
-  if (!art || !art.characterId || !allowedSlots.includes(art.slot)) return "";
-  return "/assets/profiles/" + encodeURIComponent(activeProfileId()) +
-    "/skills/" + encodeURIComponent(art.characterId) + "/" + art.slot + ".webp";
+  return art ? skillAssetUrl(art.characterId, art.slot) : "";
 }
 function renderSkillPreview(action) {
   const preview = $("skill-preview");
@@ -562,10 +565,10 @@ function renderActions(data) {
     const description = a.description || "No skill description is available.";
     const cost = a.cost ?? 0;
     const meta = [
-      String(cost) + " MP",
-      a.cooldown ? "CD " + a.cooldown : "",
-      a.usable ? "" : "UNAVAILABLE",
-    ].filter(Boolean).map((value) => '<span class="skill-meta-item">' + esc(value) + '</span>').join("");
+      { label: String(cost) + " MP" },
+      ...(a.cooldown ? [{ label: "CD " + a.cooldown }] : []),
+      ...(!a.usable ? [{ label: "UNAVAILABLE", kind: "is-unavailable" }] : []),
+    ].map((item) => '<span class="skill-meta-item' + (item.kind ? " " + item.kind : "") + '">' + esc(item.label) + '</span>').join("");
     const accessibleLabel = (a.name || "Skill") + ". " + description + ". " +
       String(cost) + " MP" + (a.cooldown ? ". Cooldown " + a.cooldown : "") +
       (a.usable ? "" : ". Unavailable.");
@@ -956,12 +959,21 @@ function renderLineup() {
     const statRows = entries.filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => `<span><b>${esc(key)}</b> ${esc(Math.round(Number(value)))}</span>`).join("");
     const skills = Array.isArray(unit.skills) && unit.skills.length ? unit.skills : (source.skills || source.abilities || []);
     const skillList = Array.isArray(skills) ? skills : Object.entries(skills).map(([name, detail]) => ({ name, ...(typeof detail === "object" ? detail : { description: detail }) }));
-    const skillMarkup = skillList.length ? skillList.map((skill) => `<article class="lineup-ability"><strong>${esc(skill.name || skill.label || skill.id || "Ability")}</strong><p>${esc(skill.description || skill.desc || skill.details || "Description not supplied by this content profile.")}</p></article>`).join("") : '<p class="lineup-muted">No active skill descriptions are defined.</p>';
+    const characterId = unit.skillSet || source.id || unit.id;
+    const lineupArt = (slot, className) => {
+      const url = skillAssetUrl(characterId, slot);
+      return url ? `<img class="${className}" src="${esc(url)}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">` : "";
+    };
+    const skillMarkup = skillList.length ? skillList.map((skill) => {
+      const slot = ["skill1", "skill2", "skill3", "ultimate"].includes(skill.key) ? skill.key : "";
+      const art = slot ? lineupArt(slot, "lineup-ability-art") : "";
+      return `<article class="lineup-ability">${art}<div class="lineup-ability-copy"><strong>${esc(skill.name || skill.label || skill.id || "Ability")}</strong><p>${esc(skill.description || skill.desc || skill.details || "Description not supplied by this content profile.")}</p></div></article>`;
+    }).join("") : '<p class="lineup-muted">No active skill descriptions are defined.</p>';
     const passiveData = unit.passiveData || (typeof unit.passive === "object" ? unit.passive : null) || source.passive || null;
     const passiveName = unit.passiveName || passiveData?.name || source.passiveSkill?.title || (typeof unit.passive === "string" ? unit.passive : "");
     const passiveDescription = unit.passiveDescription || passiveData?.description || source.passiveSkill?.description || "";
     const passiveMarkup = passiveName || passiveDescription
-      ? `<div class="lineup-passive">${passiveName ? `<strong>${esc(passiveName)}</strong>` : ""}<p>${esc(passiveDescription || "No detailed passive description is available.")}</p></div>`
+      ? `<div class="lineup-passive">${lineupArt("passive", "lineup-passive-art")}<div class="lineup-passive-copy">${passiveName ? `<strong>${esc(passiveName)}</strong>` : ""}<p>${esc(passiveDescription || "No detailed passive description is available.")}</p></div></div>`
       : '<p class="lineup-muted">No passive description is defined for this unit.</p>';
     return `<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
   };

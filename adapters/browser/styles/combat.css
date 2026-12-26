@@ -340,7 +340,7 @@
   white-space: nowrap;
 }
 
-.skill-meta-item:last-child:not(:first-child) {
+.skill-meta-item.is-unavailable {
   color: #d4a6a0;
 }
 
