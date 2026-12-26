@@ -968,7 +968,7 @@ function renderLineup() {
       const url = skillAssetUrl(characterId, slot);
       return url ? `<img class="${className}" src="${esc(url)}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">` : "";
     };
-    const resolveLineupSkillSlot = (skill, index) => {
+    function resolveLineupSkillSlot(skill, index) {
       const key = String(skill.key || skill.slot || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       if (["skill1", "skill2", "skill3", "ultimate"].includes(key)) return key;
       const category = String(skill.category || "").toLowerCase();
@@ -976,7 +976,7 @@ function renderLineup() {
       const numbered = category.match(/skill\s*([1-3])/);
       if (numbered) return "skill" + numbered[1];
       return ["skill1", "skill2", "skill3", "ultimate"][index] || "";
-    };
+    }
     const skillMarkup = skillList.length ? skillList.map((skill, index) => {
       const slot = resolveLineupSkillSlot(skill, index);
       const art = slot ? lineupArt(slot, "lineup-ability-art") : "";
