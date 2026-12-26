@@ -92,7 +92,7 @@ The default RNG adapter uses a seedable state. A fixed seed, identical content a
 
 ## 6. Compatibility and internal modules
 
-The package root is the only supported public module entry. `require("kyu-combat-engine/legacy")` remains available for the historical CLI/diagnostic entry during the v0.1.13 compatibility cycle. The `index.js` file is still the `npm start` command-line launcher; it is not the public package API.
+The package root is the only supported public module entry. `require("kyu-combat-engine/legacy")` remains available for historical diagnostic and simulation helper imports during the v0.1.13 compatibility cycle. `index.js` is not the public package API; running it directly opens the browser Combat Lab.
 
 Deep paths such as `core/`, `systems/`, `ai/`, `characters/`, `data/`, `content/profiles/`, `simulator/`, `scripts/`, `ui/` and `testkit/` are legacy or internal paths. Canonical implementations and the deprecation schedule are listed in [Compatibility and Deprecations](COMPATIBILITY.md). Do not build new integrations on these paths.
 

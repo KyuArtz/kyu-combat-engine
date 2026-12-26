@@ -20,12 +20,3 @@ test("a battle needs an encounter or an opponentFactory", () => {
   assert.throws(() => createBattle({ output: { log() {} }, encounter: "nope" }), /Unknown encounter "nope"/);
 });
 
-test("the placeholder passive has no stat effects and runs in a battle", async () => {
-  const { createTestParty } = require("../testkit/testActors.js");
-  const { playHeadless } = require("../testkit/headless.js");
-  const passive = require("../data/placeholderPassive.js");
-  const withPassive = ({ side }) => createTestParty({ side, count: 3 }).map((actor) => ({ ...actor, passive: structuredClone(passive) }));
-  const { result } = await playHeadless({ partyFactory: withPassive, opponentFactory: withPassive, seed: 3, maxActive: 3 });
-  assert.ok(["VICTORY", "DEFEAT"].includes(result));
-  assert.deepEqual(passive.statMods, []);
-});

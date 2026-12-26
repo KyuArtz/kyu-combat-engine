@@ -1,6 +1,6 @@
 # User Guide
 
-Practical instructions for running Combat Lab, playing battles and using the analysis tools.
+Practical instructions for running the browser Combat Lab, playing battles and using the analysis tools.
 
 ## 1. Setup
 
@@ -10,12 +10,12 @@ Practical instructions for running Combat Lab, playing battles and using the ana
 
 ```bash
 npm test
-npm run combatlab:web
+npm start
 ```
 
 The browser server binds to `127.0.0.1:4173` by default. Open `http://127.0.0.1:4173`.
 
-To start with FOD content, run `npm run fod:web`. `combatlab:web` defaults to LOTC; `lotc:web` explicitly selects LOTC.
+`npm start` launches the browser Combat Lab with the default LOTC profile. To start with FOD content, run `npm run fod:web`. `npm run combatlab:web` remains an explicit alias for the default browser application.
 
 ## 2. Browser Combat Lab
 
@@ -30,36 +30,13 @@ The battle arena presents active units, HP/MP, combat feedback, status effects, 
 
 LOTC and FOD have separate rosters, enemy catalogs, skill sets, AI policies and encounter catalogs. Encounter IDs are profile-scoped.
 
-## 3. Terminal battle
-
-```bash
-npm run lotc
-```
-
-Supported environment variables:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `KYU_SEED` | Random | Seed the battle for reproducibility. |
-| `KYU_ENCOUNTER` | Profile default | Select an encounter ID. |
-| `KYU_SCHEDULER` | `threshold` | Select `threshold` or `legacy` readiness scheduling. |
-| `KYU_OPENING` | `player-first` | Select `player-first` or `speed` opening initiative. |
-
-PowerShell example:
-
-```powershell
-$env:KYU_SEED = "12345"
-$env:KYU_ENCOUNTER = "lotc_ashen_border"
-npm run lotc
-```
-
-## 4. Deployment and encounters
+## 3. Deployment and encounters
 
 The browser deployment panel supports 1–5 active slots and 0–4 reserve slots, with a combined maximum of five. The default is 3 active plus 2 reserve. Selected characters fill active slots first, then reserve slots. Unselected characters are not deployed.
 
 Each profile has its own default three-wave combat trial. Veteran encounters remain separately selectable in encounter-aware tooling.
 
-## 5. Analysis workflows
+## 4. Analysis workflows
 
 ### Batch and stress simulation
 
@@ -112,16 +89,15 @@ npm run validate:profiles
 
 This checks registered profiles, roster consistency, actor factory output, skill-set structure and mutable actor isolation.
 
-## 6. Command reference
+## 5. Command reference
 
 | Command | Purpose |
 |---|---|
 | `npm test` | Run the Node.js regression suite. |
 | `npm run verify` | Syntax-check source, run tests and validate profiles. |
 | `npm run check:syntax` | Run syntax checks only. |
-| `npm run lotc` | Start a LOTC terminal battle. |
-| `npm run combatlab:web` | Start the browser lab with default LOTC profile. |
-| `npm run lotc:web` | Start the browser lab with LOTC. |
+| `npm start` | Start the browser Combat Lab with the default LOTC profile. |
+| `npm run combatlab:web` | Explicit alias for the default browser lab. |
 | `npm run fod:web` | Start the browser lab with FOD. |
 | `npm run stress -- [count] [seed]` | Run seeded headless stress battles. |
 | `npm run compare -- baseline.json candidate.json` | Compare stress-test reports. |
@@ -133,7 +109,7 @@ This checks registered profiles, roster consistency, actor factory output, skill
 | `npm run experiment -- ...` | Export, validate or compare experiment envelopes. |
 | `npm run portraits -- ...` | Build or verify browser portrait thumbnails. |
 
-## 7. Portrait assets
+## 6. Portrait assets
 
 ```bash
 npm run portraits
@@ -144,11 +120,11 @@ npm run portraits -- --prune
 
 This workflow requires Python 3 and Pillow (`pip install pillow`). `--check` verifies generated thumbnails; `--prune` removes thumbnails whose source portrait no longer exists. Commit generated thumbnails with source portraits when updating portrait content.
 
-## 8. Operational notes
+## 7. Operational notes
 
 - `PORT` changes the browser server port; default `4173`.
-- `COMBATLAB_PROFILE` selects `lotc` or `fod` for `combatlab:web`; default `lotc`.
-- The browser API returns `400` for malformed JSON, `422` for valid but rejected input, `413` for oversized request bodies and `500` for unexpected server failures.
+- `COMBATLAB_PROFILE` selects `lotc` or `fod` for the browser Combat Lab; default `lotc`.
+- Direct execution of `node index.js` also opens the browser Combat Lab. The historical `./legacy` module remains available for diagnostic and simulation helper imports, but it no longer launches terminal gameplay. The browser API returns `400` for malformed JSON, `422` for valid but rejected input, `413` for oversized request bodies and `500` for unexpected server failures.
 - The package is marked `private`; it is not intended for npm publishing.
 - No license is currently included. Decide on a license before accepting outside contributions or distributing under an open-source license.
 
@@ -157,7 +133,7 @@ For development and verification expectations, see the [Development Guide](DEVEL
 
 ## Runtime port injection
 
-Advanced integrations can supply `contentPort`, `rngPort` and `eventPort` to a profile's `createBattle` method. A content port provides `encounters`, `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `playableFactions`, `createSkills` and `enemyPolicies`; optional `getCharacterPreview(actor)` supplies profile-specific character details to terminal deployment selection. The profile wrapper supplies profile-owned defaults and accepts overrides through `contentPort`. The legacy `content` option remains supported; partial legacy overrides are merged with compatibility defaults. Do not pass two different objects as `contentPort` and `content`. An RNG port implements `createState(seed)` and `nextFloat(state)`. An event port implements synchronous `emit(type, payload)`, `on(type, handler)` and `onAny(handler)`. The default ports are suitable for ordinary battles. Custom RNG state should remain serializable to support snapshots and deterministic replay. The legacy `events` option remains supported as an alias for `eventPort`.
+Advanced integrations can supply `contentPort`, `rngPort` and `eventPort` to a profile's `createBattle` method. A content port provides `encounters`, `validateEncounterData`, `createEncounterWaveEnemies`, `createEncounterReinforcements`, `createPlayableRoster`, `playableFactions`, `createSkills` and `enemyPolicies`; optional `getCharacterPreview(actor)` supplies profile-specific character details to presentation adapters that need roster previews. The profile wrapper supplies profile-owned defaults and accepts overrides through `contentPort`. The legacy `content` option remains supported; partial legacy overrides are merged with compatibility defaults. Do not pass two different objects as `contentPort` and `content`. An RNG port implements `createState(seed)` and `nextFloat(state)`. An event port implements synchronous `emit(type, payload)`, `on(type, handler)` and `onAny(handler)`. The default ports are suitable for ordinary battles. Custom RNG state should remain serializable to support snapshots and deterministic replay. The legacy `events` option remains supported as an alias for `eventPort`.
 
 ## 6. Integration ports
 

@@ -2,6 +2,21 @@
 
 ## Unreleased — v0.1.13 architecture milestone
 
+### Architecture / Phase G progress
+- Retired the interactive LOTC terminal battle interface: removed `npm run lotc`, `application/launchers/lotcTerminal.js` and the legacy `content/lotc/launch.js` process-forwarding entry point.
+- Made the browser Combat Lab the default application: `npm start` and direct `node index.js` now launch the browser server with the default LOTC profile.
+- Kept the generic terminal presentation adapter and its compatibility facades available for integrations; it is no longer advertised as a built-in gameplay interface.
+- Preserved the developer and analysis command-line tools, including stress simulation, replay, benchmark, experiment and profile validation workflows.
+- Updated the README, User Guide, Architecture, API Reference, Development Guide and Compatibility policy to describe the browser-first application entry point.
+- Configured serial execution with Node’s detailed reporter and added a clean-process verification runner. The syntax checker now parses CommonJS files in-process and checks browser ES modules separately, avoiding hundreds of child-process launches before regression tests.
+- Re-ran the complete regression suite (280/280), profile validation (LOTC 14/14 and FOD 20/20, zero warnings), and syntax checks (282 JavaScript files). A seeded Floribeth three-wave battle exercised 30 shield gains, 9 heals and 95 ally-targeted damage events without reproducing a persistent combat-state fault.
+- Ran seeded encounter analytics for 10 battles each across LOTC/FOD starter and veteran encounters (40 total, seeds 62000–62009); all completed without simulation failures. In this sample, veteran scenarios were materially easier than their starter counterparts, so veteran difficulty calibration remains a content-balancing follow-up rather than being changed as part of the interface retirement.
+- Smoke-tested the browser app HTTP entry page, LOTC profile endpoint, 14-character roster and profile validation. A visual browser review of card/animation timing remains a release sign-off item.
+
+### Breaking changes
+- `npm run lotc` and the old LOTC terminal launcher paths have been removed. Use `npm start` or `npm run combatlab:web` for interactive gameplay. The `stress`, `compare`, `replay`, `benchmark`, `benchmark:encounters`, `experiment` and `validate:profiles` commands remain available for development and analysis.
+- `npm start` and direct `node index.js` now launch the browser Combat Lab instead of terminal battle gameplay. Programmatic consumers of `require("kyu-combat-engine/legacy")` retain the diagnostic/simulation helper exports, but should use the package root for supported engine APIs.
+
 ### Architecture / Phase F progress
 - Added the deliberately small CommonJS package API under `api/index.js`; package-root imports now expose profile battle creation, the lower-level battle factory, event-bus creation, the default RNG port and profile discovery.
 - Set the package `main`/root export to the public API while keeping `npm start` and the historical CLI/diagnostic module available through `index.js` and the `./legacy` subpath.
@@ -10,9 +25,10 @@
 - Documented current runtime portability, persistence/replay and plugin/extension guarantees. The engine does not yet provide a durable save-game schema, general plugin loader, sandbox or non-Node runtime distribution.
 - Added public API tests for package self-reference, profile discovery, profile-ID battle creation, compatibility registry identity and structured event recording.
 - Updated `npm run verify` to run syntax checks, the standard `npm test` command and profile validation as separate steps; the syntax scanner now includes the `api/` directory.
+- Removed the unused demo passive, its legacy alias and test, plus the unconsumed empty faction-affinity schema stub.
 
 ### Breaking changes
-- Package-root programmatic imports now resolve to the documented public API rather than the former broad CLI/diagnostic export set. Existing callers of those historical exports can temporarily use `require("kyu-combat-engine/legacy")` or the direct `index.js` path. The CLI command (`npm start`) remains unchanged.
+- Package-root programmatic imports now resolve to the documented public API rather than the former broad CLI/diagnostic export set. Existing callers of those historical exports can temporarily use `require("kyu-combat-engine/legacy")` or the direct `index.js` path. The then-current CLI command was retained at the time of the Phase F change; Phase G subsequently makes the browser Combat Lab the default `npm start` target.
 - Deep package subpath imports are not exposed by the package `exports` map; use the documented package-root API. In-repository relative legacy paths remain available during the compatibility cycle.
 
 ### Architecture / Phase C progress
@@ -41,7 +57,7 @@
 - Enforced content contracts when profiles register and again at the application composition boundary, while exposing contract issues through the profile validation report.
 - Added regression coverage for valid LOTC/FOD contracts and invalid shared actions, summon handlers, passive handlers and enemy policies.
 - Moved the generic authored-content registry helper from Combat Core into `content/registries/`; retained the former Combat Core and root paths as compatibility facades.
-- Moved shared training actors, the placeholder passive example and the `basicOnly` enemy policy into `content/shared/`, retaining their historical `data/` paths as facades.
+- Moved shared training actors and the `basicOnly` enemy policy into `content/shared/`, retaining their historical `data/` paths as facades.
 - Removed LOTC's import-time writes to global character-skill and faction registries. LOTC and FOD now inject their own skill dictionaries, playable-roster factories and faction lists into application composition.
 - Kept global `characters/` and `data/` registries as legacy extension points for direct historical callers; built-in profile composition no longer depends on them. Added regression checks for profile isolation, profile-owned roster injection and compatibility import identity.
 - Updated the terminal deployment selector to use faction labels supplied by the active profile, avoiding reliance on process-wide roster registration. No combat execution or balance behavior was intentionally changed.
@@ -336,9 +352,9 @@
   - Faction list in `systems/factionAffinities.js` is empty.
   - Passive default status id `verraToxicResistance` renamed to `affinityResistance`.
 - Removed CLI simulation and experiment tools (they were built around the old roster).
-- Removed character-specific passive handlers (catalyst, tether, reinforcement, fracture,
-  recoil dampeners, resistance-on-heal), the `consumeTetherMarks` effect and its validation,
-  and old status labels. Added `data/placeholderPassive.js` and an empty `ROLE_PRIORITY` table.
+- Removed the prototype character-specific passive handlers (catalyst, tether, reinforcement,
+  fracture, recoil dampeners and resistance-on-heal), the `consumeTetherMarks` effect and its
+  validation, and old status labels.
 - Terminal I/O moved out of `core/`: `createBattle` takes an injected `ui` (silent headless
   default, `ui/terminal.js` for readline play). `battleLog` moved to `core/`. The `input`
   and `promptOutput` options moved to `createTerminalUI`.

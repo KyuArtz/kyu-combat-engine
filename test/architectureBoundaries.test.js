@@ -246,10 +246,6 @@ test("generic authored-content registries live under content and legacy paths ar
     require("../data/trainingOpponents.js"),
     require("../content/shared/trainingOpponents.js"),
   );
-  assert.strictEqual(
-    require("../data/placeholderPassive.js"),
-    require("../content/shared/placeholderPassive.js"),
-  );
 
   for (const file of [
     "data/enemies/index.js",
@@ -281,13 +277,15 @@ test("profile battle composition uses the content skill builder instead of the l
 });
 
 
-test("Phase E application launchers and tooling have canonical ownership", () => {
+test("Phase G makes the browser Combat Lab the default and retires terminal battle launchers", () => {
   const packageJson = require("../package.json");
-  assert.equal(packageJson.scripts.lotc, "node application/launchers/lotcTerminal.js");
+  assert.equal(packageJson.scripts.start, "node adapters/browser/server.js");
+  assert.equal(packageJson.scripts.lotc, undefined);
   assert.equal(packageJson.scripts.stress, "node tooling/simulator/cli.js");
   assert.equal(packageJson.scripts["benchmark:encounters"], "node tooling/simulator/encounterBenchmark.js");
-  assert.equal(fs.existsSync(path.join(root, "application/launchers/lotcTerminal.js")), true);
-  assert.match(fs.readFileSync(path.join(root, "content/lotc/launch.js"), "utf8"), /Legacy executable path/);
+  assert.equal(fs.existsSync(path.join(root, "application/launchers/lotcTerminal.js")), false);
+  assert.equal(fs.existsSync(path.join(root, "content/lotc/launch.js")), false);
+  assert.match(fs.readFileSync(path.join(root, "index.js"), "utf8"), /adapters\/browser\/server\.js/);
   assert.deepEqual(violationsFor("tooling", new Set(["test", "testkit"])), []);
   assert.deepEqual(violationsFor("adapters/terminal", new Set([
     "characters", "content", "data", "application", "simulator", "scripts", "tooling", "test", "testkit",

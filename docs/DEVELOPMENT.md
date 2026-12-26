@@ -33,7 +33,7 @@ For encounter changes, also run `npm run benchmark:encounters -- [battles] [seed
 - Unit tests cover domain rules and isolated mechanics.
 - Integration tests cover skills, effects, passives, statuses, shields, summons, AI and encounter flow.
 - Profile tests cover content validation and profile isolation.
-- Adapter tests cover terminal/browser behavior without importing adapters into combat core.
+- Adapter tests cover browser behavior and the reusable terminal presentation adapter without importing adapters into combat core. Terminal battle gameplay is not a built-in application entry point.
 - Simulator tests cover deterministic batches, benchmarks, statistics, replay and report compatibility.
 
 Prefer behavior assertions over implementation-detail assertions. Preserve regression coverage when moving modules.
@@ -54,7 +54,7 @@ The repository is mid-transition. See [Architecture](ARCHITECTURE.md) for curren
 ## 5. Public API and compatibility
 
 - `api/index.js` is the supported package-root API. Add exports deliberately and document their contracts before exposing them.
-- `index.js` remains the command-line launcher and historical diagnostic facade; `npm start` is independent of the package `main` entry.
+- `npm start` launches `adapters/browser/server.js`, the default browser application. `index.js` remains a historical diagnostic facade; direct execution also opens the browser app. It is not the package `main` entry.
 - Do not remove legacy facades based only on an in-repository search. Follow the removal gates in [Compatibility and Deprecations](COMPATIBILITY.md).
 - Profile registration is process-local. Do not treat it as a persistent plugin catalog or save-game registry.
 

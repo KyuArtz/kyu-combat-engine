@@ -8,14 +8,14 @@ Requirements: Node.js 18.17 or newer.
 
 ```bash
 npm test
-npm run combatlab:web
+npm start
 ```
 
-Open `http://127.0.0.1:4173` in your browser. Use `npm run fod:web` to start with the FOD profile; the default is LOTC. For a terminal battle, run `npm run lotc`.
+Open `http://127.0.0.1:4173` in your browser. `npm start` opens the browser Combat Lab with the default LOTC profile. Use `npm run fod:web` to start with the FOD profile.
 
 ## Documentation
 
-- [User Guide](docs/USER_GUIDE.md) — setup, browser UI, terminal play, commands and analysis workflows.
+- [User Guide](docs/USER_GUIDE.md) — setup, browser UI, commands and analysis workflows.
 - [Architecture](docs/ARCHITECTURE.md) — system boundaries, dependency rules, current structure and staged target architecture.
 - [API Reference](docs/API_REFERENCE.md) — supported package-root API, battle factory and profile discovery.
 - [Compatibility and Deprecations](docs/COMPATIBILITY.md) — legacy import paths and retirement policy.

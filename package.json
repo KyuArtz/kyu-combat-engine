@@ -9,11 +9,10 @@
     "node": ">=18.17.0"
   },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test --test-reporter=dot",
+    "start": "node adapters/browser/server.js",
+    "test": "node --test --test-concurrency=1 --test-reporter=spec",
     "stress": "node tooling/simulator/cli.js",
     "compare": "node tooling/simulator/compare.js",
-    "lotc": "node application/launchers/lotcTerminal.js",
     "combatlab:web": "node adapters/browser/server.js",
     "lotc:web": "node adapters/browser/server.js",
     "fod:web": "COMBATLAB_PROFILE=fod node adapters/browser/server.js",
@@ -23,7 +22,7 @@
     "validate:profiles": "node tooling/simulator/profileValidationCli.js",
     "portraits": "node tooling/scripts/portraits.js",
     "experiment": "node tooling/simulator/experimentCli.js",
-    "verify": "npm run check:syntax && npm test && npm run validate:profiles",
+    "verify": "node tooling/scripts/runVerification.js",
     "check:syntax": "node tooling/scripts/verify.js --syntax-only"
   },
   "exports": {

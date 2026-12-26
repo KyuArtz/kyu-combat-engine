@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
 const sourceRoots = [
@@ -28,13 +29,24 @@ function collectJavaScript(dir) {
 const files = [...new Set(sourceRoots.flatMap((name) => collectJavaScript(path.join(root, name))))];
 console.log(`Syntax check: ${files.length} JavaScript files`);
 for (const file of files) {
-  const result = spawnSync(process.execPath, ["--check", file], { cwd: root, stdio: "inherit" });
-  if (result.error) {
-    console.error(result.error.message);
-    process.exit(1);
+  if (file.endsWith(".mjs")) {
+    const result = spawnSync(process.execPath, ["--check", file], { cwd: root, stdio: "inherit" });
+    if (result.error) {
+      console.error(result.error.message);
+      process.exit(1);
+    }
+    if (result.status !== 0) {
+      console.error(`Syntax check failed: ${path.relative(root, file)}`);
+      process.exit(1);
+    }
+    continue;
   }
-  if (result.status !== 0) {
+
+  try {
+    new vm.Script(fs.readFileSync(file, "utf8"), { filename: path.relative(root, file) });
+  } catch (error) {
     console.error(`Syntax check failed: ${path.relative(root, file)}`);
+    console.error(error.message);
     process.exit(1);
   }
 }

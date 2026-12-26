@@ -21,11 +21,23 @@
 - [x] Move terminal and browser implementations under `adapters/` (legacy `ui/` paths retained for compatibility).
 - [x] Move simulator, replay, benchmark, validation and asset tooling under `tooling/` (legacy launchers and npm command strings retained).
 - [x] Move shared event vocabulary and message formatting into runtime primitives so systems and AI no longer depend on core compatibility paths.
-- [x] Define a small supported package-root API in `api/index.js`, with a controlled CommonJS package entry and legacy CLI subpath.
+- [x] Define a small supported package-root API in `api/index.js`, with a controlled CommonJS package entry and diagnostic compatibility subpath.
 - [x] Move profile discovery/registration from `content/profiles/index.js` to `application/profiles/index.js`; retain the old path as a tested facade.
 - [x] Document legacy path mappings, deprecation rules, and removal gates in `docs/COMPATIBILITY.md`.
 - [x] Review Node/browser portability, persistence and extension/plugin limits in `docs/INTEGRATION_CONTRACTS.md`.
 - [ ] Retire compatibility wrappers and the copied `ui/web/` static mirror after the v0.1.13 compatibility cycle and a clean consumer audit (earliest planned window: v0.2.0).
+
+## Phase G — Browser-first application and engine stabilization
+
+- [x] Retire the interactive LOTC terminal battle command and dedicated launchers.
+- [x] Make `npm start` and direct `node index.js` launch the browser Combat Lab.
+- [x] Preserve developer/analysis CLI workflows: stress, comparison, replay, benchmark, experiment and profile validation.
+- [x] Update documentation and regression tests for the browser-first entry point.
+- [x] Run tests serially through the clean-process verification runner.
+- [x] Re-verify combat health/shield and healing behavior, plus incapacitation, summon lifecycle and status-effect regressions. The regression suite is green, and a seeded Floribeth battle exercised shield, healing and damage events without reproducing a persistent engine-state fault.
+- [x] Validate LOTC/FOD three-wave starter and veteran encounters with 10 seeded simulations per scenario (40 battles total, seeds 62000–62009; 0 failed simulations).
+- [x] Smoke-check the browser app entry page, profile API, character roster and profile-validation endpoint.
+- [ ] Complete a visual browser review of combat cards/animations and final release sign-off before bumping the package to v0.1.13.
 
 ## Engine and content
 
@@ -39,7 +51,6 @@
 
 ## Deferred / conditional
 
-- [ ] Independent multi-side hostility, targeting and victory rules, if required.
 - [ ] Replacing canonical HP/MP/ATK/MPow/DEF/RES/SPD semantics, if required.
 - [x] Record current Node/browser host constraints and the required adapter boundary.
 - [ ] Implement a runtime-neutral core build or additional host adapters if non-Node deployment becomes a requirement.
@@ -50,4 +61,4 @@
 
 - Keep the project in JavaScript; no TypeScript migration is planned.
 - Tactical Mark and Retaliation were removed from the old roster only. Do not interpret that as a request to delete their engine mechanics globally.
-- The Phase B–F architecture milestone is tracked for v0.1.13; keep the package at 0.1.12 during development until the milestone is ready for release.
+- The Phase B–G architecture/stabilization milestone is tracked for v0.1.13; keep the package at 0.1.12 during development until the milestone is ready for release.
