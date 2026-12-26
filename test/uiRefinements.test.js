@@ -48,4 +48,4 @@ test("status feedback uses color-coded edge glows and respects reduced motion", 
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(css, /@keyframes status-shimmer/);
   assert.match(css, /\.summon-card\s*\{[^}]*outline:\s*0\s*!important/s);
-};
+});
