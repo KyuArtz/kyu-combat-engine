@@ -973,7 +973,7 @@ function renderLineup() {
       if (["skill1", "skill2", "skill3", "ultimate"].includes(key)) return key;
       const category = String(skill.category || "").toLowerCase();
       if (category.includes("ultimate")) return "ultimate";
-      const numbered = category.match(/skill\\s*([1-3])/);
+      const numbered = category.match(/skill\s*([1-3])/);
       if (numbered) return "skill" + numbered[1];
       return ["skill1", "skill2", "skill3", "ultimate"][index] || "";
     };

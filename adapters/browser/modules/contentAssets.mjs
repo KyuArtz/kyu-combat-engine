@@ -13,7 +13,6 @@ const ASSET_ALIASES = {
     serpents: "serpent",
     serpentsyndicate: "serpent",
     gat: "gat",
-    g: "gat",
   },
   roles: {
     fieldmedic: "field_medic",
