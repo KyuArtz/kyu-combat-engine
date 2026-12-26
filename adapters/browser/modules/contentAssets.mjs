@@ -22,7 +22,7 @@ const ASSET_ALIASES = {
 
 export function contentAssetKey(value, category) {
   if (!CATEGORIES.has(category) || value == null) return "";
-  const raw = String(value).trim().replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "");
+  const raw = String(value).trim().replace(/\\/g, "/").split("/").pop().replace(/\.(?:webp|png|jpe?g|avif|svg)$/i, "");
   const compact = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!compact) return "";
   return ASSET_ALIASES[category]?.[compact] || compact;
@@ -45,7 +45,7 @@ export function assetIconList(values, category, profileId, esc, wrapperClass = "
     const key = contentAssetKey(value, category);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    const label = String(value).replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "");
+    const label = String(value).replace(/\\/g, "/").split("/").pop().replace(/\.(?:webp|png|jpe?g|avif|svg)$/i, "");
     entries.push({ key, label });
   }
   if (!entries.length) return "";
