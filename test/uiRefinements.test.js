@@ -39,8 +39,13 @@ test("defeated units are retained briefly for combat impact animation", () => {
   assert.match(presentation, /isRetained\(unit\.id\)/);
 });
 
-test("status effect feedback uses shimmer and summon cards have no outline border", () => {
+test("status feedback uses color-coded edge glows and respects reduced motion", () => {
   const css = readUiStyles(root);
-  assert.match(css, /@keyframes status-shimmer/);
+  assert.match(css, /\.unit-portrait\.status-feedback\.buff/);
+  assert.match(css, /\.unit-portrait\.status-feedback\.debuff/);
+  assert.match(css, /@keyframes status-edge-glow/);
+  assert.match(css, /@keyframes status-elemental-wash/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(css, /@keyframes status-shimmer/);
   assert.match(css, /\.summon-card\s*\{[^}]*outline:\s*0\s*!important/s);
-});
+});;
