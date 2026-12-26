@@ -97,6 +97,16 @@ function getStatus(port, requestPath, headers) {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   assert.ok(state.pending, 'battle should expose a pending player action');
+  const skillSlots = ['skill1', 'skill2', 'skill3', 'ultimate'];
+  const skillActions = state.pending.actions.filter((action) => action.type === 'skill');
+  assert.ok(skillActions.length > 0, 'pending player actions should include skills');
+  for (const action of skillActions) {
+    assert.ok(skillSlots.includes(action.key), 'character skill actions should use explicit content slot keys');
+    assert.deepEqual(action.skillArt, {
+      characterId: state.pending.actor.skillSet || state.pending.actor.id,
+      slot: action.key,
+    }, 'skill artwork should be linked to its explicit character and slot');
+  }
   assert.ok(state.enemies.some((enemy) => enemy.id === "lotc_ashguard" || enemy.id.startsWith("lotc_ashguard-")), "browser battles should use the LOTC profile encounter by default");
   assert.ok(state.enemies.every((enemy) => !enemy.id.startsWith("training-unit-")), "training opponents should not replace profile encounters in the browser");
   const rosterDuringBattle = await (await fetch(`${base}/api/characters`)).json();
@@ -104,6 +114,11 @@ function getStatus(port, requestPath, headers) {
   const app = await (await fetch(`${base}/app.mjs`)).text();
   const css = await fetchUiStyles(base);
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
+  assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
+  assert.match(app, /function\s+renderSkillPreview\(/, 'selected skills should expose a persistent description preview');
+  assert.match(app, /skill-art-wrap/, 'skill buttons should include artwork and a graceful fallback');
+  assert.match(css, /\.skill-art-wrap/, 'skill artwork should have dedicated card styling');
+  assert.match(css, /\.skill-preview/, 'selected skill descriptions should be readable in the command dock');
   assert.match(app, /activeActor:\s*data\.pending\?\.actor\?\.id/, 'combatant rendering should follow active attacker changes');
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
   assert.match(css, /\.bar\.mp\s*\{[^}]*margin-top:\s*0;[^}]*background:\s*linear-gradient\(\s*90deg,\s*#315fc0\s+0%,\s*#4d91ee\s+55%,\s*#8bc7ff\s+100%\s*\)/, 'MP fill should retain a visible blue fill');
@@ -118,6 +133,7 @@ function getStatus(port, requestPath, headers) {
   assert.match(css, /\.battle-dock-layout\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*minmax\(0,\s*1\.65fr\)\s+minmax\(285px,\s*0?\.85fr\)/, 'desktop layout should place effects beside the command dock');
   assert.match(css, /\.effects-panel\.collapsed\s+\.effects-list\s*\{\s*display:\s*none\s*;/, 'collapsed effects panel should hide its contents');
   assert.match(html, /id=\"command-prompt\"/, 'targeting prompt should live in the command dock');
+  assert.match(html, /id=\"skill-preview\"[^>]*aria-live=\"polite\"/, 'selected skill details should have a live description region');
   assert.doesNotMatch(html, /id=\"arena-prompt\"/, 'targeting prompt should no longer occupy the arena');
   assert.ok(app.includes('class="effect-pill ${statusKind(x.key)}"'), 'effects tray should render typed buff/debuff pills');
   assert.match(css, /\.effects-list\s*\{[^}]*overflow-y:\s*auto/, 'long effect lists should remain accessible by scrolling');
@@ -153,6 +169,10 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
   assert.equal(real.status, 200);
   assert.equal(real.headers.get('content-type'), 'image/webp');
   assert.equal(real.headers.get('x-portrait-fallback'), null);
+  const skillArtwork = await fetch(`${base}/assets/profiles/lotc/skills/ren/skill1.webp`);
+  assert.equal(skillArtwork.status, 200, 'committed skill artwork should be served from the profile skill directory');
+  const absentSkillArtwork = await fetch(`${base}/assets/profiles/lotc/skills/feya/skill1.webp`);
+  assert.equal(absentSkillArtwork.status, 404, 'partial skill artwork sets should remain valid without placeholder files');
 
   const missing = await fetch(`${base}/assets/profiles/lotc/characters/portraits/no-such-character.webp`);
   assert.equal(missing.status, 404);

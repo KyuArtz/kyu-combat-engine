@@ -481,13 +481,40 @@ const eventLabels = {
   Log: "Combat message",
 };
 const { renderEventInspector, resetEventInspector } = createEventInspector({ $, esc, eventCategory, eventLabels, unitName });
+function skillArtUrl(action) {
+  const art = action?.skillArt;
+  const allowedSlots = ["skill1", "skill2", "skill3", "ultimate"];
+  if (!art || !art.characterId || !allowedSlots.includes(art.slot)) return "";
+  return "/assets/profiles/" + encodeURIComponent(activeProfileId()) +
+    "/skills/" + encodeURIComponent(art.characterId) + "/" + art.slot + ".webp";
+}
+function renderSkillPreview(action) {
+  const preview = $("skill-preview");
+  if (!preview) return;
+  if (!action || action.type !== "skill") {
+    preview.innerHTML = "";
+    preview.classList.add("hidden");
+    return;
+  }
+  const description = action.description || "No skill description is available.";
+  const targetLabel = action.targeting === "mode"
+    ? "CHOOSE A MODE"
+    : action.targeting === "none"
+      ? "NO TARGET REQUIRED"
+      : "TARGET · " + String(action.targeting).toUpperCase();
+  preview.innerHTML =
+    '<div class="skill-preview-copy"><span class="skill-preview-label">SELECTED SKILL</span><strong>' +
+    esc(action.name || "Skill") + '</strong><p>' + esc(description) +
+    '</p></div><span class="skill-preview-target">' + esc(targetLabel) + '</span>';
+  preview.classList.remove("hidden");
+}
 function renderActions(data) {
   const p = data.pending;
   if (!p) {
     currentPendingKey = null;
     selectedAction = null;
   } else {
-    const pendingKey = `${p.actor.id}:${p.round}`;
+    const pendingKey = String(p.actor.id) + ":" + String(p.round);
     if (pendingKey !== currentPendingKey) {
       currentPendingKey = pendingKey;
       selectedAction = null;
@@ -503,6 +530,7 @@ function renderActions(data) {
           key: selectedAction.key,
           mode: selectedAction.mode || null,
           targeting: selectedAction.targeting || null,
+          description: selectedAction.description || null,
         }
       : null,
     inputLocked: busy,
@@ -511,33 +539,67 @@ function renderActions(data) {
   if (nextSignature === lastActionSignature) return;
   lastActionSignature = nextSignature;
   if (!p) {
+    renderSkillPreview(null);
     $("turn-title").textContent =
       data.phase === "finished"
         ? "Encounter resolved"
         : "Resolving enemy action…";
     $("action-area").innerHTML =
-      `<div class="waiting">${data.phase === "finished" ? "The battle has ended." : "The engine is resolving combat…"}`;
+      '<div class="waiting">' + (data.phase === "finished" ? "The battle has ended." : "The engine is resolving combat…") + '</div>';
     $("command-prompt").textContent = "WAITING FOR THE ENGINE";
     $("target-area").classList.add("hidden");
     return;
   }
-  $("turn-title").textContent = `${p.actor.name} · YOUR TURN`;
+  $("turn-title").textContent = p.actor.name + " · YOUR TURN";
   $("command-prompt").textContent = selectedAction
-    ? `SELECT A ${selectedAction.targeting?.toUpperCase() || "TARGET"} · ESC TO CANCEL`
+    ? "SELECT A " + String(selectedAction.targeting || "target").toUpperCase() + " · ESC TO CANCEL"
     : "CLICK AN ENEMY TO BASIC ATTACK";
+  renderSkillPreview(selectedAction);
   const skills = p.actions.filter((a) => a.type === "skill");
-  let html = skills
-    .map(
-      (a) =>
-        `<button class="skill-chip ${a.usable ? "" : "unavailable"} ${selectedAction?.key === a.key ? "chosen" : ""}" data-skill="${esc(a.key)}" ${a.usable ? "" : "disabled"} title="${esc(a.description || a.name)}"><span class="skill-name">${esc(a.name)}</span><span class="skill-cost">${a.cost || 0} MP${a.cooldown ? ` · CD ${a.cooldown}` : ""}</span></button>`,
-    )
-    .join("");
+  let html = skills.map((a) => {
+    const iconUrl = skillArtUrl(a);
+    const isUltimate = a.key === "ultimate" || a.skillArt?.slot === "ultimate";
+    const description = a.description || "No skill description is available.";
+    const cost = a.cost ?? 0;
+    const meta = [
+      String(cost) + " MP",
+      a.cooldown ? "CD " + a.cooldown : "",
+      a.usable ? "" : "UNAVAILABLE",
+    ].filter(Boolean).map((value) => '<span class="skill-meta-item">' + esc(value) + '</span>').join("");
+    const accessibleLabel = (a.name || "Skill") + ". " + description + ". " +
+      String(cost) + " MP" + (a.cooldown ? ". Cooldown " + a.cooldown : "") +
+      (a.usable ? "" : ". Unavailable.");
+    return '<button class="skill-chip' +
+      (a.usable ? "" : " unavailable") +
+      (selectedAction?.key === a.key ? " chosen" : "") +
+      (isUltimate ? " ultimate-skill" : "") +
+      '" data-skill="' + esc(a.key) + '" aria-pressed="' +
+      (selectedAction?.key === a.key ? "true" : "false") + '"' +
+      (a.usable ? "" : " disabled") +
+      ' title="' + esc(description) + '" aria-label="' + esc(accessibleLabel) + '">' +
+      '<span class="skill-art-wrap' + (iconUrl ? "" : " is-missing") + '" aria-hidden="true">' +
+      (iconUrl ? '<img class="skill-art" src="' + esc(iconUrl) + '" alt="" loading="lazy">' : "") +
+      '<span class="skill-art-fallback">' + (isUltimate ? "✦" : "◇") + '</span></span>' +
+      '<span class="skill-card-body"><span class="skill-title-row"><span class="skill-name">' +
+      esc(a.name) + '</span>' + (isUltimate ? '<span class="skill-category-badge">ULTIMATE</span>' : "") +
+      '</span><span class="skill-meta">' + meta + '</span></span></button>';
+  }).join("");
   const sw = p.actions.find((a) => a.type === "switch");
   if (sw?.reserves?.some((x) => x.alive))
-    html += `<button class="skill-chip switch-chip" id="switch-action"><span class="skill-name">Switch</span><span class="skill-cost">Reserve</span></button>`;
+    html += '<button class="skill-chip switch-chip" id="switch-action" aria-label="Switch to a reserve ally">' +
+      '<span class="skill-art-wrap switch-art" aria-hidden="true"><span class="skill-art-fallback">⇄</span></span>' +
+      '<span class="skill-card-body"><span class="skill-title-row"><span class="skill-name">Switch</span></span>' +
+      '<span class="skill-meta"><span class="skill-meta-item">RESERVE</span></span></span></button>';
   $("action-area").innerHTML =
     html ||
-    `<div class="waiting">No skills available. Click an enemy for a basic attack.</div>`;
+    '<div class="waiting">No skills available. Click an enemy for a basic attack.</div>';
+  $("action-area").querySelectorAll(".skill-art").forEach((img) => {
+    img.addEventListener("error", () => {
+      const wrapper = img.closest(".skill-art-wrap");
+      img.remove();
+      wrapper?.classList.add("is-missing");
+    }, { once: true });
+  });
   document
     .querySelectorAll("[data-skill]")
     .forEach((b) =>
@@ -566,6 +628,7 @@ function chooseSkill(key, p) {
   const action = p.actions.find((a) => a.type === "skill" && a.key === key);
   if (!action || !action.usable) return;
   selectedAction = action;
+  renderActions(current);
   if (action.targeting === "mode") {
     showChoice(
       `${action.name} · CHOOSE MODE`,
@@ -577,12 +640,16 @@ function chooseSkill(key, p) {
           mode: mode.id,
           targeting: mode.targeting,
           targets: mode.targets,
+          description: mode.description || action.description,
         };
+        renderActions(current);
         if (mode.targeting === "none")
           sendDecision({ type: "skill", skillKey: action.key, mode: mode.id });
-        else
+        else {
+          $("target-area").classList.add("hidden");
           $("command-prompt").textContent =
             `${mode.label.toUpperCase()} · CLICK A TARGET`;
+        }
       },
     );
     return;
@@ -598,6 +665,7 @@ function chooseSkill(key, p) {
 }
 function chooseSwitch(action) {
   selectedAction = null;
+  renderSkillPreview(null);
   const reserves = action.reserves.filter((x) => x.alive),
     active = action.active.filter((x) => x.alive);
   showChoice(
@@ -666,6 +734,7 @@ async function sendDecision(decision) {
   busy = true;
   lastDecisionAt = Date.now();
   selectedAction = null;
+  renderSkillPreview(null);
   $("command-prompt").textContent = "ACTION RESOLVING…";
   $("target-area").classList.add("hidden");
   setTurnInputLock(true);

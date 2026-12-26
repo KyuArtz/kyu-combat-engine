@@ -182,10 +182,17 @@ function snapshot() {
     pending: session.pending ? {
       actor: session.pending.actor, round: session.pending.round,
       actions: session.pending.actions.map((action) => {
-        const profile = source.charactersInfo?.[session.pending.actor.skillSet] || {};
-        const skillKey = action.key === "ultimate" ? "ultimate" : action.key;
-        const sourceSkill = action.type === "skill" ? (profile[skillKey] || {}) : {};
-        return { ...action, description: sourceSkill.description || (action.type === "basic" ? "A standard physical strike." : "") };
+        const characterInfo = source.charactersInfo?.[session.pending.actor.skillSet] || {};
+        const sourceSkill = action.type === "skill" ? (characterInfo[action.key] || {}) : {};
+        const skillArtSlots = ["skill1", "skill2", "skill3", "ultimate"];
+        const skillArt = action.type === "skill" && skillArtSlots.includes(action.key)
+          ? { characterId: session.pending.actor.skillSet || session.pending.actor.id, slot: action.key }
+          : null;
+        return {
+          ...action,
+          description: sourceSkill.description || action.description || (action.type === "basic" ? "A standard physical strike." : ""),
+          ...(skillArt ? { skillArt } : {}),
+        };
       }),
       allies: session.pending.allies, enemies: session.pending.enemies,
     } : null,
