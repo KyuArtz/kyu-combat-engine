@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node adapters/browser/server.js",
-    "test": "node --test --test-concurrency=1 --test-reporter=spec",
+    "test": "node --test --test-reporter=spec",
     "stress": "node tooling/simulator/cli.js",
     "compare": "node tooling/simulator/compare.js",
     "combatlab:web": "node adapters/browser/server.js",
