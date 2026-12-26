@@ -109,6 +109,11 @@ function snapshotDiagnostics(snapshot) {
 function actorView(actor, reserve = false) {
   const shields = (actor.shields || []).reduce((sum, item) => sum + item.value, 0);
   const info = source.charactersInfo?.[actor.id] || source.charactersInfo?.[actor.skillSet] || {};
+  const rosterEntry = (source.rosters?.[profile.id] || []).find((entry) => entry.id === actor.skillSet || entry.id === actor.id) || null;
+  const factions = String(rosterEntry?.faction || actor.loreFaction || actor.faction || "")
+    .split(/[;,]/).map((value) => value.trim()).filter(Boolean);
+  const roles = actor.roles?.length ? actor.roles : (rosterEntry?.roles || String(actor.role || "").split("/").map((value) => value.trim()).filter(Boolean));
+  const masteries = (info.masterImages || []).map((image) => String(image).replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "")).filter(Boolean);
   const enemyDefinition = profile.enemyContent?.enemies?.[actor.skillSet] || profile.enemyContent?.enemies?.[actor.id] || {};
   const passiveData = actor.passive || enemyDefinition.passive || null;
   const characterSkillEntries = [["skill1", info.skill1], ["skill2", info.skill2], ["skill3", info.skill3], ["ultimate", info.ultimate]].filter(([, skill]) => Boolean(skill));
@@ -128,7 +133,7 @@ function actorView(actor, reserve = false) {
   const ultimateInfo = info.ultimate || null;
   return {
     id: actor.id, name: actor.name, side: actor.side, faction: actor.loreFaction || actor.faction,
-    role: actor.role, roles: actor.roles || [], skillSet: actor.skillSet || null,
+    role: actor.role, roles, factions, masteries, skillSet: actor.skillSet || null,
     hp: actor.hp, maxHp: actor.stats.HP, mp: actor.mp, maxMp: actor.stats.MP,
     alive: actor.alive, summon: Boolean(actor.summon), shields,
     stats: { ATK: actor.stats.ATK, MPow: actor.stats.MPow, DEF: actor.stats.DEF, RES: actor.stats.RES, SPD: actor.stats.SPD, CritRate: actor.stats.CritRate, Evasion: actor.stats.Evasion },

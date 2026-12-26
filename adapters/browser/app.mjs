@@ -1,3 +1,5 @@
+import { roleBadges } from "./modules/roleIcons.mjs";
+import { assetIconList } from "./modules/contentAssets.mjs";
 import { renderInitiative } from "./modules/initiative.mjs";
 import { createEventInspector } from "./modules/eventInspector.mjs";
 import { createReports } from "./modules/reports.mjs";
@@ -16,6 +18,7 @@ const { renderCompositionPool, exportControls, wireExportControls, updateImportC
   get latestBatchReport() { return latestBatchReport; },
   get latestCompositionReport() { return latestCompositionReport; },
   get importedExperiment() { return importedExperiment; },
+  get getProfileId() { return activeProfileId; },
 });
 const { activeSlots, reserveSlots, totalSlots, renderRoster } = createDeployment({
   get $() { return $; },
@@ -26,6 +29,7 @@ const { activeSlots, reserveSlots, totalSlots, renderRoster } = createDeployment
   get portrait() { return portrait; },
   get esc() { return esc; },
   get toast() { return toast; },
+  get getProfileId() { return activeProfileId; },
 });
 const { allUnits, displayUnit, renderCombatants, queueAttackFx, runAttackFx } = createAttackFx({
   get toEffect() { return toEffect; },
@@ -975,7 +979,11 @@ function renderLineup() {
     const passiveMarkup = passiveName || passiveDescription
       ? `<div class="lineup-passive">${lineupArt("passive", "lineup-passive-art")}<div class="lineup-passive-copy">${passiveName ? `<strong>${esc(passiveName)}</strong>` : ""}<p>${esc(passiveDescription || "No detailed passive description is available.")}</p></div></div>`
       : '<p class="lineup-muted">No passive description is defined for this unit.</p>';
-    return `<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
+    const profileId = activeProfileId();
+    const visualAssets = roleBadges(unit.roles?.length ? unit.roles : unit.role, esc, profileId)
+      + assetIconList(unit.factions?.length ? unit.factions : [unit.faction], "factions", profileId, esc, "lineup-faction-icons")
+      + assetIconList(unit.masteries, "masteries", profileId, esc, "lineup-mastery-icons");
+    return `${visualAssets ? `<div class="lineup-asset-rail">${visualAssets}</div>` : ""}<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
   };
   const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="/unit-icons/${encodeURIComponent(unit.id)}.webp" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
   const allies = [...(current.player?.active || []), ...(current.player?.reserve || [])];

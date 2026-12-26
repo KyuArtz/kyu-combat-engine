@@ -1831,3 +1831,44 @@
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Faction and mastery art appears alongside role icons on combat and Lineup cards. */
+.unit-asset-rail,
+.lineup-asset-rail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.unit-asset-rail {
+  margin-top: 3px;
+}
+
+.unit-asset-rail .asset-icon-badge {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+  border-radius: 3px;
+}
+
+.unit-asset-rail .asset-icon-badge b {
+  font-size: 7px;
+}
+
+.lineup-asset-rail {
+  margin: 0 0 7px;
+}
+
+.lineup-asset-rail .asset-icon-badge {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+
+.lineup-asset-rail .unit-role {
+  display: inline-flex;
+  gap: 3px;
+}

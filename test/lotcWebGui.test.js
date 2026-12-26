@@ -44,7 +44,29 @@ function getStatus(port, requestPath, headers) {
   });
 }
 
- test('LOTC GUI roster remains available and active battle can be restored after reload', async (t) => {
+ test('GUI exposes faction, role and mastery artwork metadata for both profiles', async (t) => {
+  const { base } = await startServer(t);
+  const lotc = await (await fetch(base + '/api/characters')).json();
+  const ren = lotc.find((character) => character.id === 'ren');
+  assert.ok(ren.roles.includes('warrior'));
+  assert.ok(ren.factions.includes('dracona'));
+  assert.ok(ren.factions.includes('lightHarbinger'));
+  assert.ok(ren.masteries.includes('fire'));
+  for (const file of ['/assets/profiles/lotc/factions/dracona.webp', '/assets/profiles/lotc/factions/lightharbingers.webp', '/assets/profiles/lotc/roles/warrior.webp', '/assets/profiles/lotc/masteries/fire.webp']) {
+    assert.equal((await fetch(base + file)).status, 200, file + ' should be served');
+  }
+  const switchResponse = await fetch(base + '/api/profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'fod' }) });
+  assert.equal(switchResponse.status, 200);
+  const fod = await (await fetch(base + '/api/characters')).json();
+  const elishia = fod.find((character) => character.id === 'elishia');
+  assert.ok(elishia.roles.includes('field-medic'));
+  assert.ok(elishia.factions.includes('falcon'));
+  assert.ok(elishia.masteries.includes('nanotech'));
+  for (const file of ['/assets/profiles/fod/factions/falcon.webp', '/assets/profiles/fod/roles/field_medic.webp', '/assets/profiles/fod/masteries/nanotech.webp']) {
+    assert.equal((await fetch(base + file)).status, 200, file + ' should be served');
+  }
+});
+test('LOTC GUI roster remains available and active battle can be restored after reload', async (t) => {
   const port = await freePort();
   const root = path.resolve(__dirname, '..');
   const child = spawn(process.execPath, ['ui/web/server.js'], {
@@ -119,6 +141,12 @@ function getStatus(port, requestPath, headers) {
   assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
   assert.ok(app.includes('lineup-ability-art'), 'active skill artwork should appear as reference art in Lineup');
   assert.ok(app.includes('lineup-passive-art'), 'passive artwork should appear as reference art in Lineup');
+  assert.ok(app.includes('lineup-asset-rail'), 'Lineup should show faction, role and mastery iconography');
+  assert.match(app, /assetIconList/);
+  assert.match(app, /roleBadges/);
+  const roles = await (await fetch(base + '/modules/roleIcons.mjs')).text();
+  assert.doesNotMatch(roles, /<svg/);
+  assert.match(roles, /assetIconList/);
   assert.match(app, /function\s+renderSkillPreview\(/, 'selected skills should expose a persistent description preview');
   assert.match(app, /skill-art-wrap/, 'skill buttons should include artwork and a graceful fallback');
   assert.match(css, /\.skill-art-wrap/, 'skill artwork should have dedicated card styling');

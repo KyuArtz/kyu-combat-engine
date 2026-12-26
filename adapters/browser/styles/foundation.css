@@ -811,3 +811,31 @@ main {
   }
 }
 
+
+
+/* Profile-specific faction, role and mastery artwork in roster selection. */
+.hero-asset-rail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 19px;
+  margin: 5px 0 3px;
+}
+
+.hero-asset-rail .unit-role {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  font-size: 0;
+}
+
+.hero-asset-rail .asset-icon-badge {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+  border-color: #62758b;
+  background: #111a27e8;
+}

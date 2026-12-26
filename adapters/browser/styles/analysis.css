@@ -662,6 +662,26 @@
   white-space: nowrap;
 }
 
+.composition-option-assets {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.composition-option-assets .unit-role {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.composition-option-assets .asset-icon-badge {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+
 .composition-controls {
   display: flex;
   align-items: flex-end;

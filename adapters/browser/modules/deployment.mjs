@@ -1,3 +1,6 @@
+import { roleBadges } from "./roleIcons.mjs";
+import { assetIconList } from "./contentAssets.mjs";
+
 export function createDeployment(ctx) {
 function activeSlots() {
   return Number(ctx.$("active-slots").value || 3);
@@ -21,7 +24,11 @@ function renderRoster() {
       const statLine = [["HP", stats.HP], ["ATK", stats.ATK], ["MP", stats.MP], ["SPD", stats.SPD]]
         .filter(([, value]) => Number.isFinite(Number(value)))
         .map(([label, value]) => `<span><b>${label}</b> ${Math.round(Number(value))}</span>`).join("");
-      return `<button class="hero-card ${chosen ? "selected" : ""}" data-id="${ctx.esc(c.id)}" style="--tint:${tint};--glow:${glow}"><div class="hero-art"><img src="${ctx.portrait(c.id)}" alt="${ctx.esc(c.name)} portrait" loading="lazy"><span class="hero-index">${String(ctx.characters.indexOf(c) + 1).padStart(2, "0")}</span><div class="hero-info"><div class="hero-name">${ctx.esc(c.name)}</div><div class="hero-sub">${ctx.esc(c.codename || c.subtitle || c.faction)}</div><div class="hero-role">${ctx.esc(c.role || "Adventurer")}</div><div class="hero-ability" title="${ctx.esc(c.passiveDescription || "")}"><strong>${ctx.esc(c.passive || c.signatureAbility || "Combat kit")}</strong><small>${ctx.esc(c.passiveDescription || "")}</small></div><div class="hero-stats">${statLine || `<span>${ctx.esc(c.faction || "Combatant")}</span>`}</div></div></div><span class="selected-mark">✓</span></button>`;
+      const profileId = ctx.getProfileId?.() || "lotc";
+      const roleAssets = roleBadges(c.roles?.length ? c.roles : c.role, ctx.esc, profileId);
+      const factionAssets = assetIconList(c.factions?.length ? c.factions : [c.faction], "factions", profileId, ctx.esc, "hero-faction-icons");
+      const masteryAssets = assetIconList(c.masteries, "masteries", profileId, ctx.esc, "hero-mastery-icons");
+      return `<button class="hero-card ${chosen ? "selected" : ""}" data-id="${ctx.esc(c.id)}" style="--tint:${tint};--glow:${glow}"><div class="hero-art"><img src="${ctx.portrait(c.id)}" alt="${ctx.esc(c.name)} portrait" loading="lazy"><span class="hero-index">${String(ctx.characters.indexOf(c) + 1).padStart(2, "0")}</span><div class="hero-info"><div class="hero-name">${ctx.esc(c.name)}</div><div class="hero-sub">${ctx.esc(c.codename || c.subtitle || c.faction)}</div><div class="hero-asset-rail">${roleAssets}${factionAssets}${masteryAssets}</div><div class="hero-ability" title="${ctx.esc(c.passiveDescription || "")}"><strong>${ctx.esc(c.passive || c.signatureAbility || "Combat kit")}</strong><small>${ctx.esc(c.passiveDescription || "")}</small></div><div class="hero-stats">${statLine || `<span>${ctx.esc(c.faction || "Combatant")}</span>`}</div></div></div><span class="selected-mark">✓</span></button>`;
     })
     .join("");
   document

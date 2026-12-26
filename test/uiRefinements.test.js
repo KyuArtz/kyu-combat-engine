@@ -15,6 +15,19 @@ test("arena cards expose only HP and MP resource bars and values", () => {
   assert.match(ui, /roleBadges\(/);
 });
 
+test("role badges use profile artwork instead of generated inline SVG", () => {
+  const roles = read("adapters/browser/modules/roleIcons.mjs");
+  const assets = read("adapters/browser/modules/contentAssets.mjs");
+  const presentation = read("adapters/browser/modules/combatPresentation.mjs");
+  const deployment = read("adapters/browser/modules/deployment.mjs");
+  assert.doesNotMatch(roles, /<svg/);
+  assert.match(roles, /assetIconList/);
+  assert.match(assets, /factions/);
+  assert.match(assets, /masteries/);
+  assert.match(presentation, /unit-faction-icons/);
+  assert.match(presentation, /unit-mastery-icons/);
+  assert.match(deployment, /hero-asset-rail/);
+});
 test("lineup modal is wired beside the battle log and split by team", () => {
   const html = read("adapters/browser/index.html");
   const app = readUi();
