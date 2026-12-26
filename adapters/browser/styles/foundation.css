@@ -54,7 +54,7 @@ main {
   min-height: calc(100vh - 130px);
 }
 
-base hero container style.eyebrow {
+.eyebrow {
   font-size: 9px;
   letter-spacing: 2.5px;
   color: var(--gold);
@@ -80,7 +80,7 @@ base hero container style.eyebrow {
   margin: 0;
 }
 
-hero rule style.lobby-layout {
+.lobby-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;
   gap: 28px;
@@ -778,7 +778,7 @@ hero rule style.lobby-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-responsive hero container style  .combatants {
+  .combatants {
     grid-template-columns: 1fr 28px 1fr;
     gap: 5px;
   }
