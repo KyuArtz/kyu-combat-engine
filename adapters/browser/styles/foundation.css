@@ -54,12 +54,7 @@ main {
   min-height: calc(100vh - 130px);
 }
 
-.hero {
-  text-align: center;
-  padding: 62px 0 36px;
-}
-
-.eyebrow {
+base hero container style.eyebrow {
   font-size: 9px;
   letter-spacing: 2.5px;
   color: var(--gold);
@@ -85,28 +80,7 @@ main {
   margin: 0;
 }
 
-.hero-rule {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  color: #747d91;
-  font-size: 8px;
-  letter-spacing: 2.4px;
-  margin-top: 30px;
-}
-
-.hero-rule span {
-  height: 1px;
-  width: 54px;
-  background: linear-gradient(90deg, transparent, #3e8192);
-}
-
-.hero-rule span:last-child {
-  transform: scaleX(-1);
-}
-
-.lobby-layout {
+hero rule style.lobby-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;
   gap: 28px;
@@ -804,11 +778,7 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hero {
-    padding-top: 40px;
-  }
-
-  .combatants {
+responsive hero container style  .combatants {
     grid-template-columns: 1fr 28px 1fr;
     gap: 5px;
   }

@@ -113,6 +113,7 @@ function getStatus(port, requestPath, headers) {
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
   const app = await (await fetch(`${base}/app.mjs`)).text();
   const css = await fetchUiStyles(base);
+  assert.match(css, /\.workspace-tabs\s*\{[^}]*margin:\s*6px\s+0\s*;/, 'workspace tabs should use the compact 6px vertical margin');
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
   assert.match(app, /function\s+skillAssetUrl\(/, 'skill artwork URLs should use an explicit supported slot');
   assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
@@ -128,6 +129,7 @@ function getStatus(port, requestPath, headers) {
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
   assert.match(css, /\.bar\.mp\s*\{[^}]*margin-top:\s*0;[^}]*background:\s*linear-gradient\(\s*90deg,\s*#315fc0\s+0%,\s*#4d91ee\s+55%,\s*#8bc7ff\s+100%\s*\)/, 'MP fill should retain a visible blue fill');
   const html = await (await fetch(`${base}/`)).text();
+  assert.doesNotMatch(html, /<div class="hero">/, 'roster selection should not render the decorative hero container');
   assert.match(html, /<a class="brand" href="\/"><img class="brand-mark" src="\/assets\/shared\/brand\/combat-lab\.svg"/);
   assert.equal((html.match(/href="\/styles\/asset-overrides\.css"/g) || []).length, 1);
   assert.match(html, /id=\"effects-panel\"/, 'active effects should have a dedicated panel');
