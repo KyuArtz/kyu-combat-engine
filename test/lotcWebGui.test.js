@@ -108,6 +108,8 @@ function getStatus(port, requestPath, headers) {
   assert.match(css, /\.bar-wrap\.mp-wrap/, 'MP spacing should be on the wrapper');
   assert.match(css, /\.bar\.mp\s*\{[^}]*margin-top:\s*0;[^}]*background:\s*linear-gradient\(\s*90deg,\s*#315fc0\s+0%,\s*#4d91ee\s+55%,\s*#8bc7ff\s+100%\s*\)/, 'MP fill should retain a visible blue fill');
   const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /<a class="brand" href="\/"><img class="brand-mark" src="\/assets\/shared\/brand\/combat-lab\.svg"/);
+  assert.equal((html.match(/href="\/styles\/asset-overrides\.css"/g) || []).length, 1);
   assert.match(html, /id=\"effects-panel\"/, 'active effects should have a dedicated panel');
   assert.match(html, /class=\"battle-dock-layout\"/, 'command dock and effects panel should share a side-by-side layout');
   assert.match(html, /id=\"effects-toggle\"[^>]*aria-expanded=\"true\"[^>]*aria-controls=\"effects-list\"/, 'effects panel should expose an accessible collapse control');
