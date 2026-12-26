@@ -1,5 +1,4 @@
-module.exports = {
-  id: "basicOnly",
-  rules: [],
-  fallback: { type: "basic", target: "current" },
-};
+"use strict";
+
+// Historical path for the reusable shared-content fallback policy.
+module.exports = require("../../content/shared/enemyPolicies/basicOnly.js");

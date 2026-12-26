@@ -1,14 +1,6 @@
 "use strict";
-const { listProfiles, loadProfile } = require("../content/profiles");
-const { validateContentProfile } = require("../core/profileValidation");
-const results = listProfiles().map(({ id }) => validateContentProfile(loadProfile(id)));
-let hasErrors = false;
-for (const result of results) {
-  const errors = result.issues.filter((issue) => issue.severity === "error");
-  const warnings = result.issues.filter((issue) => issue.severity === "warning");
-  console.log(`${result.valid ? "PASS" : "FAIL"} ${result.profileId}: ${result.characterCount} characters, ${result.skillSetCount ?? "n/a"} skill sets, ${errors.length} errors, ${warnings.length} warnings`);
-  for (const issue of result.issues) console.log(`  ${issue.severity.toUpperCase()} ${issue.code} ${issue.path}: ${issue.message}`);
-  if (errors.length) hasErrors = true;
-}
-if (hasErrors) process.exitCode = 1;
-else console.log("All registered content profiles passed validation.");
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
+const target = path.resolve(__dirname, "../tooling/simulator/profileValidationCli.js");
+if (require.main === module) { const result = spawnSync(process.execPath, [target, ...process.argv.slice(2)], { stdio: "inherit" }); process.exit(result.status === null ? 1 : result.status); }
+module.exports = require(target);

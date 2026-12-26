@@ -1,25 +1,20 @@
 
 "use strict";
 
-const { makeActor } = require("../../characters/actorFactory");
-const skillData = require("../../characters/skillData");
-const { createSkills: createDefaultSkills } = require("../../characters/skills");
-const enemyContent = require("./enemies");
-const { registerFaction } = require("../../characters/roster");
-const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets");
-const {
-  createSharedEffectHandlers,
-  createSharedPassiveHandlers,
-  createSharedSummonHandlers,
-} = require("../shared/runtime");
+const { makeActor } = require("../../domain/actors/actorFactory.js");
+const enemyContent = require("./enemies/index.js");
+const { buildLotcSkillSets, source, ROSTER_KEY } = require("./skillSets.js");
+const { createCharacterPreview } = require("../shared/characterPreview.js");
 
 const skillSets = buildLotcSkillSets();
 const skillSetById = new Map(skillSets.map((entry) => [entry.id, entry]));
 const roster = source.rosters[ROSTER_KEY];
 
-for (const entry of skillSets) {
-  if (!skillData[entry.id]) skillData.register(entry.id, entry.definition);
-}
+// Canonical LOTC skill definitions remain profile-owned. The legacy global
+// character-skill registry is intentionally not mutated during profile import.
+const skillData = Object.freeze(Object.fromEntries(
+  skillSets.map((entry) => [entry.id, entry.definition]),
+));
 
 function splitRoles(id) {
   const entry = roster.find((character) => character.id === id);
@@ -85,58 +80,60 @@ function createLotcActor(id, side = "ally") {
   });
 }
 
-function registerLotcRoster() {
-  const { PLAYABLE_FACTIONS } = require("../../characters/roster");
+function createLotcPlayableRoster({ side = "ally" } = {}) {
+  if (!["ally", "enemy"].includes(side)) {
+    throw new TypeError('Roster side must be "ally" or "enemy".');
+  }
+  return skillSets.map(({ id }) => createLotcActor(id, side));
+}
+
+function createLotcPlayableFactions() {
   const groups = new Map();
   for (const { id, character } of skillSets) {
     const faction = factionId(character.faction);
-    if (!groups.has(faction)) groups.set(faction, { label: character.faction === "Unkown" ? "Unknown" : character.faction, ids: [] });
+    if (!groups.has(faction)) {
+      groups.set(faction, {
+        id: faction,
+        label: character.faction === "Unkown" ? "Unknown" : character.faction,
+        ids: [],
+      });
+    }
     groups.get(faction).ids.push(id);
   }
-  for (const [id, group] of groups) {
-    if (PLAYABLE_FACTIONS.some((entry) => entry.id === id)) continue;
-    registerFaction({
-      id,
-      label: group.label,
-      factory: ({ side = "ally" } = {}) => group.ids.map((characterId) => createLotcActor(characterId, side)),
-    });
+  return [...groups.values()].map(({ id, label, ids }) => Object.freeze({
+    id,
+    label,
+    factory: ({ side = "ally" } = {}) => {
+      if (!["ally", "enemy"].includes(side)) {
+        throw new TypeError('Roster side must be "ally" or "enemy".');
+      }
+      return ids.map((characterId) => createLotcActor(characterId, side));
+    },
+  }));
+}
+
+const playableFactions = Object.freeze(createLotcPlayableFactions());
+
+function getLotcCharacterPreview(actor) {
+  const data = skillData[actor?.skillSet || actor?.id];
+  const factionLabel = playableFactions.find((entry) => entry.id === actor?.faction)?.label
+    || actor?.loreFaction || actor?.faction || "Independent";
+  return createCharacterPreview(actor, data, factionLabel);
+}
+
+// Explicit legacy bridge for integrations still using characters/roster.js.
+// Profile composition no longer calls this or relies on its global state.
+function registerLotcRoster() {
+  const { registerFaction, PLAYABLE_FACTIONS } = require("../../characters/roster.js");
+  for (const faction of playableFactions) {
+    if (PLAYABLE_FACTIONS.some((entry) => entry.id === faction.id)) continue;
+    registerFaction(faction);
   }
   return skillSets.map(({ id }) => id);
 }
 
-function mergeFactory(baseFactory, extra) {
-  if (!extra) return baseFactory;
-  return (context) => ({
-    ...baseFactory(context),
-    ...(typeof extra === "function" ? extra(context) : extra),
-  });
-}
-
 function createLotcBattle(options = {}) {
-  registerLotcRoster();
-  const { createBattle } = require("../../core/battle");
-  const hasExplicitOpponentFactory = options.opponentFactory != null;
-  const selectedEncounter = options.encounter ?? (hasExplicitOpponentFactory ? null : "lotc_ashen_border");
-  return createBattle({
-    ...options,
-    maxActive: options.maxActive ?? 3,
-    enemyMaxActive: options.enemyMaxActive ?? 5,
-    encounter: selectedEncounter,
-    content: {
-      encounters: enemyContent.encounters,
-      validateEncounterData: enemyContent.validateEncounterData,
-      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
-      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
-      enemyPolicies: enemyContent.enemyPolicies,
-      createSkills: (context) => ({
-        ...createDefaultSkills(context, { enemySkillData: enemyContent.enemySkills }),
-      }),
-      ...(options.content || {}),
-    },
-    effectHandlers: mergeFactory(createSharedEffectHandlers, options.effectHandlers),
-    passiveHandlers: mergeFactory(createSharedPassiveHandlers, options.passiveHandlers),
-    summonHandlers: mergeFactory(createSharedSummonHandlers, options.summonHandlers),
-  });
+  return require("../../application/profiles/lotc.js").createLotcBattle(options);
 }
 
 module.exports = {
@@ -146,6 +143,10 @@ module.exports = {
   lotcCharacterIds: skillSets.map(({ id }) => id),
   ROSTER_KEY,
   skillSets,
+  skillData,
+  createPlayableRoster: createLotcPlayableRoster,
+  getCharacterPreview: getLotcCharacterPreview,
+  playableFactions,
   enemyContent,
   source,
 };

@@ -1,5 +1,99 @@
 # Changelog
 
+## 0.1.13 — architecture and Combat Lab UI/UX
+
+- Increased the default turn limit for browser battles and profile batches to 600.
+- Made the profile-specific browser launch commands cross-platform.
+- Refined roster, formation, analysis and comparison layouts, status feedback, and initiative previews.
+
+### Architecture / Phase G progress
+- Retired the interactive LOTC terminal battle interface: removed `npm run lotc`, `application/launchers/lotcTerminal.js` and the legacy `content/lotc/launch.js` process-forwarding entry point.
+- Made the browser Combat Lab the default application: `npm start` and direct `node index.js` now launch the browser server with the default LOTC profile.
+- Kept the generic terminal presentation adapter and its compatibility facades available for integrations; it is no longer advertised as a built-in gameplay interface.
+- Preserved the developer and analysis command-line tools, including stress simulation, replay, benchmark, experiment and profile validation workflows.
+- Updated the README, User Guide, Architecture, API Reference, Development Guide and Compatibility policy to describe the browser-first application entry point.
+- Configured serial execution with Node’s detailed reporter and added a clean-process verification runner. The syntax checker now parses CommonJS files in-process and checks browser ES modules separately, avoiding hundreds of child-process launches before regression tests.
+- Re-ran the complete regression suite (280/280), profile validation (LOTC 14/14 and FOD 20/20, zero warnings), and syntax checks (282 JavaScript files). A seeded Floribeth three-wave battle exercised 30 shield gains, 9 heals and 95 ally-targeted damage events without reproducing a persistent combat-state fault.
+- Ran seeded encounter analytics for 10 battles each across LOTC/FOD starter and veteran encounters (40 total, seeds 62000–62009); all completed without simulation failures. In this sample, veteran scenarios were materially easier than their starter counterparts, so veteran difficulty calibration remains a content-balancing follow-up rather than being changed as part of the interface retirement.
+- Smoke-tested the browser app HTTP entry page, LOTC profile endpoint, 14-character roster and profile validation. A visual browser review of card/animation timing remains a release sign-off item.
+
+### Breaking changes
+- `npm run lotc` and the old LOTC terminal launcher paths have been removed. Use `npm start` or `npm run combatlab:web` for interactive gameplay. The `stress`, `compare`, `replay`, `benchmark`, `benchmark:encounters`, `experiment` and `validate:profiles` commands remain available for development and analysis.
+- `npm start` and direct `node index.js` now launch the browser Combat Lab instead of terminal battle gameplay. Programmatic consumers of `require("kyu-combat-engine/legacy")` retain the diagnostic/simulation helper exports, but should use the package root for supported engine APIs.
+
+### Architecture / Phase F progress
+- Added the deliberately small CommonJS package API under `api/index.js`; package-root imports now expose profile battle creation, the lower-level battle factory, event-bus creation, the default RNG port and profile discovery.
+- Set the package `main`/root export to the public API while keeping `npm start` and the historical CLI/diagnostic module available through `index.js` and the `./legacy` subpath.
+- Moved canonical profile registration/discovery from `content/profiles/index.js` into `application/profiles/index.js`; retained the old content path as a tested compatibility facade.
+- Added a compatibility/deprecation inventory and explicit removal gates. Legacy core, systems, AI, simulator, scripts, UI, content and testkit paths remain available for the v0.1.13 compatibility cycle; no compatibility wrappers or copied browser assets were deleted in this milestone.
+- Documented current runtime portability, persistence/replay and plugin/extension guarantees. The engine does not yet provide a durable save-game schema, general plugin loader, sandbox or non-Node runtime distribution.
+- Added public API tests for package self-reference, profile discovery, profile-ID battle creation, compatibility registry identity and structured event recording.
+- Updated `npm run verify` to run syntax checks, the standard `npm test` command and profile validation as separate steps; the syntax scanner now includes the `api/` directory.
+- Removed the unused demo passive, its legacy alias and test, plus the unconsumed empty faction-affinity schema stub.
+
+### Breaking changes
+- Package-root programmatic imports now resolve to the documented public API rather than the former broad CLI/diagnostic export set. Existing callers of those historical exports can temporarily use `require("kyu-combat-engine/legacy")` or the direct `index.js` path. The then-current CLI command was retained at the time of the Phase F change; Phase G subsequently makes the browser Combat Lab the default `npm start` target.
+- Deep package subpath imports are not exposed by the package `exports` map; use the documented package-root API. In-repository relative legacy paths remain available during the compatibility cycle.
+
+### Architecture / Phase C progress
+- Consolidated canonical battle orchestration, reusable mechanics and enemy AI under `combat-core/core/`, `combat-core/systems/` and `combat-core/ai/`. Historical `core/`, `systems/` and `ai/` module paths remain compatibility facades.
+- Removed the default profile-content dependency from canonical Combat Core. New application composition supplies `contentPort`; the legacy `core/battle.js` facade preserves default content behavior for older direct callers.
+- Completed the presentation-port and application profile-composition boundaries, and updated architecture checks to enforce the canonical namespace and dependency direction.
+- Added canonical `tooling/simulator/` and `tooling/scripts/` implementations while retaining legacy launchers and existing npm command strings.
+- Added canonical terminal and browser implementations under `adapters/`; legacy `ui/` paths remain available during migration.
+- Centralized baseline stat keys and documented Physical versus mastery damage identities under `domain/stats/`.
+- Moved the read-only decision-view and incoming-pressure telemetry contracts into `runtime/`; AI and systems no longer import core compatibility paths.
+- Moved LOTC and FOD battle-factory assembly into `application/profiles/`, leaving profile data and actor factories under `content/`.
+- Updated browser and terminal entry points to use canonical adapter implementations; legacy UI launchers remain available.
+- Added regression coverage for the new domain and architecture boundaries.
+
+### Architecture / Phase E progress
+- Moved LOTC terminal startup into `application/launchers/lotcTerminal.js`; retained `content/lotc/launch.js` as a process-forwarding compatibility path.
+- Updated npm scripts to call canonical `tooling/simulator/` and `tooling/scripts/` entry points directly; legacy `simulator/` and `scripts/` launchers remain usable.
+- Moved reusable headless battle execution and synthetic actor builders into `tooling/simulator/`. The `testkit/` paths remain compatibility exports for tests, and production tooling no longer imports them.
+- Removed the terminal deployment selector's dependency on the process-wide legacy character registry. Profile-owned character previews are now supplied through the content port.
+- Added regression checks for the launcher, adapter dependency direction, tooling/testkit separation and profile-owned character previews.
+
+### Architecture / Phase D progress
+- Added `content/contracts/` to formalize declarative skill/effect definitions, shared-action operations, passive subscriptions, summon handler references and enemy AI policies.
+- Declared LOTC and FOD passive/summon handler names in their own content profiles; profile validation now rejects unsupported shared actions and undeclared handler references.
+- Added enemy-policy checks for registry IDs, enemy policy references and skill keys available to each enemy.
+- Enforced content contracts when profiles register and again at the application composition boundary, while exposing contract issues through the profile validation report.
+- Added regression coverage for valid LOTC/FOD contracts and invalid shared actions, summon handlers, passive handlers and enemy policies.
+- Moved the generic authored-content registry helper from Combat Core into `content/registries/`; retained the former Combat Core and root paths as compatibility facades.
+- Moved shared training actors and the `basicOnly` enemy policy into `content/shared/`, retaining their historical `data/` paths as facades.
+- Removed LOTC's import-time writes to global character-skill and faction registries. LOTC and FOD now inject their own skill dictionaries, playable-roster factories and faction lists into application composition.
+- Kept global `characters/` and `data/` registries as legacy extension points for direct historical callers; built-in profile composition no longer depends on them. Added regression checks for profile isolation, profile-owned roster injection and compatibility import identity.
+- Updated the terminal deployment selector to use faction labels supplied by the active profile, avoiding reliance on process-wide roster registration. No combat execution or balance behavior was intentionally changed.
+
+### Breaking changes
+- None. Existing skill definitions, handler execution, profile APIs and legacy import paths remain compatible; profiles that add new custom handlers must declare those handler names in `contractHandlers`.
+
+
+## 0.1.12 — Combat Core boundary work (continued)
+- Added validated RNG, event and content ports to battle composition. Custom adapters can be injected through `rngPort`, `eventPort` and `contentPort`; the legacy `events` and `content` options remain supported. The content contract covers encounters, wave/reinforcement creation, playable rosters, skills and enemy policies. The resolved ports are exposed on the battle instance for inspection.
+- Moved LOTC character-specific effect targeting, damage modifiers, healing bonuses, regeneration, elemental attunement and flashpoint behavior into profile-owned effect rules. Shared effect execution now uses optional profile rule hooks.
+
+- Split the mixed shared content runtime into focused effect, passive and summon handler modules. LOTC and FOD composition now imports only the handler families it uses.
+- Retained `content/shared/runtime.js` as a backwards-compatible facade for existing integrations and regression tests.
+- Added architecture regression coverage for the focused imports and compatibility exports. No combat calculations, skill data, encounter data or battle rules were intentionally changed.
+- Moved LOTC character passive event handlers into `content/lotc/passives.js`; FOD passives remain profile-owned in `content/fod/passives.js`. The legacy shared passive module now re-exports the LOTC factory for compatibility.
+- Extracted summon activation timing, owner-turn duration, expiry, owner-defeat dismissal and destruction reactions into `systems/summons/lifecycle.js`; passive runtime now delegates these operations.
+- Moved LOTC summon activation handlers into `content/lotc/summons.js`; retained `content/shared/summonHandlers.js` as a compatibility alias. Added architecture regression checks for both boundaries. No summon timing or gameplay behavior was intentionally changed.
+- Added a validated presentation port for prompts, menus, logs and status screens. `createBattle` accepts `presentationPort`; the historical `ui` and `output` options are adapted for compatibility. Extracted the headless presentation implementation under `adapters/presentation/` while retaining the old core import path.
+- Added `application/compositionRoot.js` and routed browser and batch-simulation battle creation through it. Profile-specific assembly remains in profile modules for a later extraction; terminal/browser adapter relocation and tooling relocation are still pending.
+
+### Breaking changes
+
+- None. Existing `ui` / `output` options and imports from `core/headlessUI.js` and `content/shared/runtime.js` remain supported.
+
+## 0.1.12 — architecture foundation (continued)
+
+- Extracted actor construction and faction-affinity validation/resolution into the new `domain/` layer.
+- Kept legacy actor-factory and faction-affinity module paths as compatibility facades while production imports move to canonical domain paths.
+- Added an automated dependency guard preventing domain modules from importing content, combat orchestration, adapters or tooling.
+- Updated the architecture map and migration roadmap to record the completed Phase B work and remaining domain extraction.
+
 ## 0.1.12 — Combat UI/UX overhaul and browser refactor (In progress)
 
 - Reorganized the browser workspace into four persistent tabs: Character roster, Multi-battle analysis, Formation & team composition, and Import & compare previous runs. Tab switching preserves panel state and entered results.
@@ -262,9 +356,9 @@
   - Faction list in `systems/factionAffinities.js` is empty.
   - Passive default status id `verraToxicResistance` renamed to `affinityResistance`.
 - Removed CLI simulation and experiment tools (they were built around the old roster).
-- Removed character-specific passive handlers (catalyst, tether, reinforcement, fracture,
-  recoil dampeners, resistance-on-heal), the `consumeTetherMarks` effect and its validation,
-  and old status labels. Added `data/placeholderPassive.js` and an empty `ROLE_PRIORITY` table.
+- Removed the prototype character-specific passive handlers (catalyst, tether, reinforcement,
+  fracture, recoil dampeners and resistance-on-heal), the `consumeTetherMarks` effect and its
+  validation, and old status labels.
 - Terminal I/O moved out of `core/`: `createBattle` takes an injected `ui` (silent headless
   default, `ui/terminal.js` for readline play). `battleLog` moved to `core/`. The `input`
   and `promptOutput` options moved to `createTerminalUI`.
@@ -273,3 +367,8 @@
 - Node engine requirement raised to 18.17 (recursive `readdir` used by the layering test).
 - Fresh tests: engine smoke, determinism, reserve deployment, empty-registry guards,
   registration, injected UI, layering guard and small parties.
+
+
+### Architecture follow-up — shared runtime contracts
+- Moved shared combat-event vocabulary/dispatch validation and skill-message formatting into canonical `runtime/` modules.
+- Kept `core/` compatibility facades for existing consumers while removing those core-path dependencies from systems and AI.

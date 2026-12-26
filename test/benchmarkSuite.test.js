@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { runBenchmarkSuite, compareBenchmarkSuites, wilsonInterval } = require('../simulator/benchmarkSuite');
-const { loadProfile } = require('../content/profiles');
+const { runBenchmarkSuite, compareBenchmarkSuites, wilsonInterval } = require('../simulator/benchmarkSuite.js');
+const { loadProfile } = require('../content/profiles/index.js');
 
 test('benchmark suite runs a reproducible profile scenario and stores metrics/configuration', async () => {
   const profile = loadProfile('fod');

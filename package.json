@@ -1,29 +1,32 @@
 {
   "name": "kyu-combat-engine",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "private": true,
   "description": "Profile-driven neutral turn-based combat engine and analysis lab with deterministic batch simulation, scenario building, composition and statistical analysis.",
-  "main": "index.js",
+  "main": "api/index.js",
   "type": "commonjs",
   "engines": {
     "node": ">=18.17.0"
   },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test",
-    "stress": "node simulator/cli.js",
-    "compare": "node simulator/compare.js",
-    "lotc": "node content/lotc/launch.js",
-    "combatlab:web": "node ui/web/server.js",
-    "lotc:web": "node ui/web/server.js",
-    "fod:web": "COMBATLAB_PROFILE=fod node ui/web/server.js",
-    "replay": "node simulator/replayCli.js",
-    "benchmark": "node simulator/benchmarkCli.js",
-    "benchmark:encounters": "node simulator/encounterBenchmark.js",
-    "validate:profiles": "node simulator/profileValidationCli.js",
-    "portraits": "node scripts/portraits.js",
-    "experiment": "node simulator/experimentCli.js",
-    "verify": "node scripts/verify.js",
-    "check:syntax": "node scripts/verify.js --syntax-only"
+    "start": "node adapters/browser/server.js",
+    "test": "node --test --test-reporter=spec",
+    "stress": "node tooling/simulator/cli.js",
+    "compare": "node tooling/simulator/compare.js",
+    "combatlab:web": "node adapters/browser/server.js",
+    "lotc:web": "node tooling/scripts/startBrowser.js lotc",
+    "fod:web": "node tooling/scripts/startBrowser.js fod",
+    "replay": "node tooling/simulator/replayCli.js",
+    "benchmark": "node tooling/simulator/benchmarkCli.js",
+    "benchmark:encounters": "node tooling/simulator/encounterBenchmark.js",
+    "validate:profiles": "node tooling/simulator/profileValidationCli.js",
+    "portraits": "node tooling/scripts/portraits.js",
+    "experiment": "node tooling/simulator/experimentCli.js",
+    "verify": "node tooling/scripts/runVerification.js",
+    "check:syntax": "node tooling/scripts/verify.js --syntax-only"
+  },
+  "exports": {
+    ".": "./api/index.js",
+    "./legacy": "./index.js"
   }
 }

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
-const { fetchUiStyles } = require('./helpers/uiStyles');
+const { fetchUiStyles } = require('./helpers/uiStyles.js');
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>probe.listen(0,'127.0.0.1',resolve).once('error',reject));const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
 async function waitForState(base){for(let i=0;i<60;i++){const state=await(await fetch(`${base}/api/state`)).json();if(state.player&&state.player.active)return state;await new Promise(resolve=>setTimeout(resolve,25));}throw new Error('Battle state did not become available.');}
 test('web deployment accepts configurable active and reserve slots up to five total',async(t)=>{

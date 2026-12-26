@@ -1,13 +1,15 @@
 "use strict";
 
-const { makeActor } = require("../../characters/actorFactory");
-const { createSkillInterpreter } = require("../../core/skillInterpreter");
-const { createBattle } = require("../../core/battle");
-const { createHeadlessUI } = require("../../core/headlessUI");
-const enemyContent = require("../fod/enemies");
-const { createSharedEffectHandlers } = require("../shared/runtime");
-const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets");
-const { createFodPassiveHandlers } = require("../fod/passives");
+const { makeActor } = require("../../domain/actors/actorFactory.js");
+const { createSkillInterpreter } = require("../../combat-core/core/skillInterpreter.js");
+const { createBattle } = require("../../combat-core/core/battle.js");
+const { createDefaultBattleContentPort } = require("../shared/defaultBattleContent.js");
+const { createHeadlessUI } = require("../../combat-core/core/headlessUI.js");
+const enemyContent = require("../fod/enemies/index.js");
+const { createSharedEffectHandlers } = require("../shared/effectHandlers.js");
+const { source, ROSTER_KEY, fodSkillSets } = require("../fod/skillSets.js");
+const { createFodPassiveHandlers } = require("../fod/passives.js");
+const { createCharacterPreview } = require("../shared/characterPreview.js");
 
 function createMeo9Handler(context) {
   return function fodMeo9(summon) {
@@ -53,6 +55,9 @@ function listCharacters() {
       name: character.name || entry.displayName,
       faction: character.faction || entry.faction,
       role: character.role || (entry.roles || []).join(" / "),
+      roles: entry.roles || [],
+      factions: String(entry.faction || character.faction || "").split(/[;,]/).map((value) => value.trim()).filter(Boolean),
+      masteries: (character.masterImages || []).map((image) => String(image).replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "")).filter(Boolean),
       codename: character.codename || entry.subtitle,
       stats: character.stats || {},
       passive: character.passiveSkill?.title || "",
@@ -83,24 +88,64 @@ function createFodActor(id, side = "ally") {
     capabilities: isSynthetic ? ["mechanical", "electronic-systems", "synthetic"] : ["organic", "biological-processes"],
   });
 }
-function createFodBattle(options = {}) {
-  return createBattle({
-    ...options,
-    ui: options.ui || createHeadlessUI(), output: options.output || { log() {} },
-    partyFactory: options.partyFactory || (() => ids.map((id) => createFodActor(id, "ally"))),
-    encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
-    maxActive: options.maxActive ?? 3, enemyMaxActive: options.enemyMaxActive ?? 5,
-    maxTurns: options.maxTurns ?? 180,
-    passiveHandlers: (context) => ({ ...createFodPassiveHandlers(context), ...(typeof options.passiveHandlers === "function" ? options.passiveHandlers(context) : options.passiveHandlers || {}) }),
-    content: {
-      encounters: enemyContent.encounters,
-      validateEncounterData: enemyContent.validateEncounterData,
-      createEncounterWaveEnemies: enemyContent.createEncounterWaveEnemies,
-      createEncounterReinforcements: enemyContent.createEncounterReinforcements,
-      enemyPolicies: enemyContent.enemyPolicies,
-      ...(options.content || {}),
-      createSkills: options.content?.createSkills || createFodSkills,
-    },
-  });
+function createFodPlayableRoster({ side = "ally" } = {}) {
+  if (!["ally", "enemy"].includes(side)) {
+    throw new TypeError('Roster side must be "ally" or "enemy".');
+  }
+  return ids.map((id) => createFodActor(id, side));
 }
-module.exports = { createMeo9Handler, id: "fod", name: "FOD", description: "Sci-fi character content profile", listCharacters, characterIds: ids, createActor: createFodActor, createBattle: createFodBattle, skillSets: Object.values(fodSkillSets), enemyContent, source };
+
+function createFodPlayableFactions() {
+  const groups = new Map();
+  for (const entry of roster) {
+    const character = charactersInfo[entry.id] || {};
+    const label = character.faction || entry.faction || "Unknown";
+    const id = String(label).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+    if (!groups.has(id)) groups.set(id, { id, label, ids: [] });
+    groups.get(id).ids.push(entry.id);
+  }
+  return Object.freeze([...groups.values()].map(({ id, label, ids: factionIds }) => Object.freeze({
+    id,
+    label,
+    factory: ({ side = "ally" } = {}) => {
+      if (!["ally", "enemy"].includes(side)) {
+        throw new TypeError('Roster side must be "ally" or "enemy".');
+      }
+      return factionIds.map((characterId) => createFodActor(characterId, side));
+    },
+  })));
+}
+const playableFactions = createFodPlayableFactions();
+
+function getFodCharacterPreview(actor) {
+  const data = fodSkillSets[actor?.skillSet || actor?.id];
+  const factionLabel = playableFactions.find((entry) => entry.id === actor?.faction)?.label
+    || actor?.loreFaction || actor?.faction || "Independent";
+  return createCharacterPreview(actor, data, factionLabel);
+}
+
+function createFodBattle(options = {}) {
+  return require("../../application/profiles/fod.js").createFodBattle(options);
+}
+
+module.exports = {
+  createMeo9Handler,
+  createFodSkills,
+  id: "fod",
+  name: "FOD",
+  description: "Sci-fi character content profile",
+  listCharacters,
+  characterIds: ids,
+  createActor: createFodActor,
+  createBattle: createFodBattle,
+  createPlayableRoster: createFodPlayableRoster,
+  getCharacterPreview: getFodCharacterPreview,
+  playableFactions,
+  skillSets: Object.values(fodSkillSets),
+  contractHandlers: {
+    passive: ["fodPassive"],
+    summon: ["fodMeo9"],
+  },
+  enemyContent,
+  source,
+};

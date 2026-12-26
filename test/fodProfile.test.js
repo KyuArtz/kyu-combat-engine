@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
-const registry = require('../content/profiles');
+const registry = require('../content/profiles/index.js');
 
 async function freePort() {
   const probe = net.createServer();

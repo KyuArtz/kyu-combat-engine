@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { runStressTest, validateBattleState, validateBattleEvents } = require("../simulator/stressTest");
-const { playHeadless } = require("../testkit/headless");
-const { createTestParty } = require("../testkit/testActors");
+const { runStressTest, validateBattleState, validateBattleEvents } = require("../simulator/stressTest.js");
+const { playHeadless } = require("../testkit/headless.js");
+const { createTestParty } = require("../testkit/testActors.js");
 
 const partyFactory = ({ side }) => createTestParty({ side, count: 2 });
 const opponentFactory = ({ side }) => createTestParty({ side, count: 2 });
@@ -12,7 +12,7 @@ test("stress runner completes seeded battles and returns balance metrics", async
     battles: 8, startSeed: 100, verifyEvery: 2,
     partyFactory, opponentFactory, maxActive: 2,
   });
-  assert.equal(report.version, "0.1.12");
+  assert.equal(report.version, require("../package.json").version);
   assert.equal(report.summary.requested, 8);
   assert.equal(report.summary.completed, 8);
   assert.equal(report.summary.failed, 0);

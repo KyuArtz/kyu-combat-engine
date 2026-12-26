@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createBattle } = require("../core/battle");
 const { createBasicAttackController } = require("../core/controllers");
-const { playHeadless } = require("../testkit/headless");
-const { createTestParty } = require("../testkit/testActors");
+const { playHeadless } = require("../testkit/headless.js");
+const { createTestParty } = require("../testkit/testActors.js");
 
 test("core/ has no terminal or ui/ dependencies", () => {
   const dir = path.join(__dirname, "..", "core");

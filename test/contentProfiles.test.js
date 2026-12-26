@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const registry = require("../content/profiles");
+const registry = require("../content/profiles/index.js");
 
 test("profile registry exposes the active adapter through neutral metadata", () => {
   const available = registry.listProfiles();

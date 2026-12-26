@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { makeActor } = require('../characters/actorFactory');
+const { makeActor } = require('../characters/actorFactory.js');
 const { addShield } = require('../systems/shields');
 const { applyDamage } = require('../systems/damageApplication');
 const { calculateMasteryDamage } = require('../systems/damage');
 const { addStatus, effectiveStat: calculateEffectiveStat, processTurnStartStatuses, tickStatuses } = require('../systems/statusEffects');
 const { tickCooldowns, ready } = require('../systems/cooldowns');
-const { createEnemyAI } = require('../ai/enemyAI');
+const { createEnemyAI } = require('../combat-core/ai/enemyAI.js');
 const { createDefaultEffectHandlers } = require('../systems/effects/defaultHandlers');
 
 function actor(id, side, stats = {}) {

@@ -1031,28 +1031,139 @@
   border-color: #ff5a6e;
 }
 
+/* Compact attack feedback borrows the wave banner's angular frame and lighting. */
 .fx-caption {
   position: absolute;
+  z-index: 62;
   top: 84px;
   left: 50%;
+  width: max-content;
+  max-width: min(690px, calc(100vw - 24px));
   transform: translateX(-50%);
-  padding: 7px 16px;
-  border: 1px solid;
-  border-radius: 999px;
-  background: rgba(16, 19, 28, 0.92);
-  font: 700 12px/1 "DM Sans", sans-serif;
-  letter-spacing: 0.06em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.fx-caption.is-visible {
+  opacity: 1;
+}
+
+.fx-caption-panel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 9px;
+  min-height: 30px;
+  padding: 6px 16px;
+  border-top: 1px solid #9de8ef;
+  border-bottom: 1px solid #9de8ef;
+  background: linear-gradient(90deg, transparent, #0b1524ed 10%, #12243af2 50%, #0b1524ed 90%, transparent);
+  box-shadow: 0 5px 18px #0007, inset 0 0 16px #70cddd12;
+  text-align: center;
+  clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
+}
+
+.fx-caption.is-visible .fx-caption-panel {
+  animation: wave-banner-in 0.32s cubic-bezier(0.18, 0.82, 0.22, 1) both;
+}
+
+.fx-caption-kicker {
+  flex: 0 0 auto;
+  color: #91c9d6;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   white-space: nowrap;
 }
 
-.fx-caption.ally {
-  color: #8fe3ff;
-  border-color: #5fd4ff;
+.fx-caption-title {
+  min-width: 0;
+  color: #f3fbff;
+  font: 700 12px/1.15 "Space Grotesk", sans-serif;
+  letter-spacing: 0.045em;
+  text-shadow: 0 0 12px #80dbea55;
+  white-space: nowrap;
 }
 
-.fx-caption.enemy {
-  color: #ff9aa8;
-  border-color: #ff5a6e;
+.fx-caption-detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #b8c9d9;
+  font: 700 9px/1.25 "DM Sans", sans-serif;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fx-caption.ally .fx-caption-panel {
+  border-color: #9de8ef;
+}
+
+.fx-caption.enemy .fx-caption-panel {
+  border-color: #ff7586;
+  background: linear-gradient(90deg, transparent, #21121bed 10%, #351b2af2 50%, #21121bed 90%, transparent);
+  box-shadow: 0 5px 18px #0008, inset 0 0 16px #ff647312;
+}
+
+.fx-caption.enemy .fx-caption-kicker,
+.fx-caption.enemy .fx-caption-detail {
+  color: #ffb1bb;
+}
+
+.fx-caption.enemy .fx-caption-title {
+  text-shadow: 0 0 12px #ff647355;
+}
+
+@media (max-width: 680px) {
+  .fx-caption {
+    top: 76px;
+    width: calc(100vw - 24px);
+  }
+
+  .fx-caption-panel {
+    gap: 6px;
+    min-height: 28px;
+    padding: 6px 12px;
+  }
+
+  .fx-caption-kicker {
+    font-size: 7px;
+    letter-spacing: 0.1em;
+  }
+
+  .fx-caption-title {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .fx-caption-detail {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 440px) {
+  .fx-caption-panel {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    padding: 5px 10px;
+  }
+
+  .fx-caption-detail {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-caption,
+  .fx-caption.is-visible .fx-caption-panel {
+    transition: none;
+    animation: none;
+  }
 }
 
 .unit-card.fx-attacker,

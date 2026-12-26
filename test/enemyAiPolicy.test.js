@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const {
   runProfileBatch,
   BATCH_POLICIES,
-} = require("../simulator/profileBatch");
-const { analyzeCompositions } = require("../simulator/compositionAnalysis");
-const { loadProfile } = require("../content/profiles");
+} = require("../simulator/profileBatch.js");
+const { analyzeCompositions } = require("../simulator/compositionAnalysis.js");
+const { loadProfile } = require("../content/profiles/index.js");
 const { createHeadlessUI } = require("../core/headlessUI");
 const { createEventBus } = require("../core/eventBus");
 const { createBasicAttackController } = require("../core/controllers");

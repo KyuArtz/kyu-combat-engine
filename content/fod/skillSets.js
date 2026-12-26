@@ -1,7 +1,7 @@
 "use strict";
 
 const source = require("./characterFodData.json");
-const { makePassive } = require("./passives");
+const { makePassive } = require("./passives.js");
 const ROSTER_KEY = "fod"; // key in the site-facing data file
 
 const D = (target, power, element, scalingStat, extra = {}) =>

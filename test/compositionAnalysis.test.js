@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { combinations, analyzeCompositions } = require('../simulator/compositionAnalysis');
-const { runProfileBatch } = require('../simulator/profileBatch');
-const { loadProfile } = require('../content/profiles');
+const { combinations, analyzeCompositions } = require('../simulator/compositionAnalysis.js');
+const { runProfileBatch } = require('../simulator/profileBatch.js');
+const { loadProfile } = require('../content/profiles/index.js');
 
 function samplingProfile(candidateCount) {
   const characterIds = Array.from({ length: candidateCount }, (_, index) => `candidate-${index}`);
@@ -90,7 +90,7 @@ test('composition analysis validates candidates, team size and policy', async ()
 test("composition results retain role coverage and omit speculative pair signals", async () => {
   const profile = loadProfile("fod");
   const report = await analyzeCompositions(profile, { characterIds: profile.characterIds.slice(0, 3), teamSize: 2, battlesPerTeam: 1, startSeed: 805, policy: "basic", maxCompositions: 3 });
-  const { analyzeRoleCoverage } = require("../simulator/roleCoverage");
+  const { analyzeRoleCoverage } = require("../simulator/roleCoverage.js");
   const roleCoverage = analyzeRoleCoverage(report.ranking, profile.listCharacters());
   assert.equal(roleCoverage.teamRoleCoverage.length, report.ranking.length);
   assert.ok(Array.isArray(roleCoverage.roleBuckets));

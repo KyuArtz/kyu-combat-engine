@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadProfile } = require("../content/profiles");
+const { loadProfile } = require("../content/profiles/index.js");
 const { createHeadlessUI } = require("../core/headlessUI");
 const { createEventBus } = require("../core/eventBus");
 

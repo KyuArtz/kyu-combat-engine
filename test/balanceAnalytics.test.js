@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeBattle, aggregateAnalytics, compareStressReports } = require('../simulator/balanceAnalytics');
+const { analyzeBattle, aggregateAnalytics, compareStressReports } = require('../simulator/balanceAnalytics.js');
 
 function fixtureBattle({ result = 'VICTORY', allyHp = 40 } = {}) {
   const actors = [

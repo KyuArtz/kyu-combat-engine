@@ -1,7 +1,8 @@
 "use strict";
 
-const lotc = require("../lotc");
+const lotc = require("../lotc/index.js");
 const source = lotc.source;
+const { createLotcBattle } = require("../../application/profiles/lotc.js");
 const roster = source.rosters[lotc.ROSTER_KEY];
 
 function listCharacters() {
@@ -12,6 +13,9 @@ function listCharacters() {
       name: character.name || entry.displayName,
       faction: character.faction || entry.faction,
       role: character.role || (entry.roles || []).join(" / "),
+      roles: entry.roles || [],
+      factions: String(entry.faction || character.faction || "").split(/[;,]/).map((value) => value.trim()).filter(Boolean),
+      masteries: (character.masterImages || []).map((image) => String(image).replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "")).filter(Boolean),
       codename: character.codename || entry.subtitle,
       stats: character.stats || {},
       passive: character.passiveSkill?.title || "",
@@ -32,8 +36,15 @@ module.exports = {
   listCharacters,
   characterIds: lotc.lotcCharacterIds,
   createActor: lotc.createLotcActor,
-  createBattle: lotc.createLotcBattle,
+  createBattle: createLotcBattle,
+  createPlayableRoster: lotc.createPlayableRoster,
+  playableFactions: lotc.playableFactions,
   skillSets: lotc.skillSets,
+  contractHandlers: {
+    passive: ["sharedPassive"],
+    summon: ["lotcBloomGolem", "lotcTreantStrike"],
+    special: ["cycleElement"],
+  },
   enemyContent: lotc.enemyContent,
   source,
 };

@@ -1,0 +1,484 @@
+/* Animation bindings and keyframes. Imported after component styles. */
+/* combat */
+.combat-log-panel.open {
+  animation: log-panel-in 0.16s ease-out both;
+}
+
+.float-number {
+  animation: float-pop 1.05s ease-out forwards;
+}
+
+.unit-portrait.impact {
+  animation: hit-shake 0.42s ease-out;
+}
+
+.unit-portrait.restore {
+  animation: heal-glow 0.75s ease-out;
+}
+
+@keyframes hit-shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+
+  20% {
+    transform: translateX(-5px);
+    filter: brightness(1.8);
+  }
+
+  45% {
+    transform: translateX(5px);
+  }
+
+  70% {
+    transform: translateX(-2px);
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes heal-glow {
+  0% {
+    box-shadow: 0 0 0 #8edba000;
+  }
+
+  45% {
+    box-shadow: 0 0 26px #8edba0aa;
+  }
+
+  100% {
+    box-shadow: 0 0 0 #8edba000;
+  }
+}
+
+@keyframes float-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.7);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -48px) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@keyframes log-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-log-panel.open {
+    animation: none;
+  }
+}
+
+/* Turn focus, status badges, and active shields. */
+.unit-card.active-attacker {
+  animation: attacker-hover 2.2s ease-in-out infinite;
+}
+
+.shield-aura {
+  animation: shield-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes attacker-hover {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.018);
+  }
+}
+
+@keyframes shield-pulse {
+
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .unit-card.active-attacker,
+  .shield-aura {
+    animation: none;
+  }
+}
+
+/* analysis */
+.fx-caption.is-visible .fx-caption-panel {
+  animation: wave-banner-in 0.32s cubic-bezier(0.18, 0.82, 0.22, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .fx-caption,
+  .fx-caption.is-visible .fx-caption-panel {
+    animation: none;
+  }
+}
+
+/* arena */
+.workspace-panel {
+  animation: panel-in .18s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: .6;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.summon-pill {
+  animation: summon-in .22s ease-out;
+}
+
+@keyframes summon-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.float-number {
+  animation: float-up 1.15s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(.75);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -3px) scale(1.12);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -38px) scale(1);
+  }
+}
+
+.status-feedback-ring {
+  animation: status-border-out .55s ease-out both;
+}
+
+.status-feedback-ring.debuff,
+.status-feedback-ring.control {
+  animation-name: status-border-in;
+}
+
+.status-feedback-ring.is-ending {
+  animation: status-border-end .45s ease-out both;
+}
+
+@keyframes status-border-out {
+  0% {
+    opacity: 0;
+    transform: scale(.94);
+    box-shadow: inset 0 0 8px currentColor;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+
+@keyframes status-border-in {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  35% {
+    opacity: 1;
+    box-shadow: inset 0 0 10px currentColor;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(.94);
+  }
+}
+
+@keyframes status-border-end {
+  from {
+    opacity: .8;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-feedback-ring {
+    animation: none;
+    opacity: .65;
+  }
+}
+
+.wave-banner.is-visible .wave-banner-panel {
+  animation: wave-banner-in .42s cubic-bezier(.18, .82, .22, 1) both;
+}
+
+@keyframes wave-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scaleX(.86);
+    filter: blur(5px)
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+    filter: blur(0)
+  }
+}
+
+.ultimate-cinematic.is-active .ultimate-cinematic-backdrop {
+  animation: ultimate-backdrop-in .28s ease both;
+}
+
+.ultimate-cinematic.is-active .ultimate-cinematic-cut {
+  animation: ultimate-cut-in .62s cubic-bezier(.12, .85, .18, 1) both;
+}
+
+.ultimate-cinematic.is-active .ultimate-art-wrap img {
+  animation: ultimate-art-push 2.7s ease-out both;
+}
+
+@keyframes ultimate-backdrop-in {
+  from {
+    opacity: 0
+  }
+
+  to {
+    opacity: 1
+  }
+}
+
+@keyframes ultimate-cut-in {
+  0% {
+    opacity: 0;
+    transform: translateX(16vw) skewX(-8deg) scaleX(1.16)
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateX(-1vw) skewX(-4deg) scaleX(1.02)
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(-5deg) scaleX(1)
+  }
+}
+
+@keyframes ultimate-art-push {
+  from {
+    transform: scale(1.22)
+  }
+
+  to {
+    transform: scale(1.04)
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  .wave-banner.is-visible .wave-banner-panel,
+  .ultimate-cinematic.is-active .ultimate-cinematic-cut,
+  .ultimate-cinematic.is-active .ultimate-art-wrap img {
+    animation-duration: .01ms !important;
+  }
+}
+
+.command-dock.is-resolving .command-prompt::after {
+  animation: turn-lock-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes turn-lock-pulse {
+  from {
+    opacity: .45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-dock.is-resolving .command-prompt::after {
+    animation: none;
+  }
+}
+
+.ultimate-cinematic.is-active .ultimate-art-wrap img {
+  animation: ultimate-art-push 2.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ultimate-cinematic.is-active .ultimate-cinematic-cut,
+  .ultimate-cinematic.is-active .ultimate-art-wrap img {
+    animation-duration: .01ms !important;
+  }
+}
+
+.ultimate-cinematic.is-active .ultimate-cinematic-cut {
+  animation: ultimate-fullscreen-enter .38s cubic-bezier(.2, .78, .22, 1) both;
+}
+
+.ultimate-cinematic.is-active .ultimate-art-wrap img {
+  animation: ultimate-fullscreen-art .62s cubic-bezier(.18, .76, .25, 1) both;
+}
+
+@keyframes ultimate-fullscreen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ultimate-fullscreen-art {
+  from {
+    opacity: .28;
+    transform: scale(1.025);
+  }
+
+  to {
+    opacity: .76;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ultimate-cinematic.is-active .ultimate-cinematic-cut,
+  .ultimate-cinematic.is-active .ultimate-art-wrap img {
+    animation-duration: .01ms !important;
+  }
+}
+
+.ultimate-cinematic .ultimate-cinematic-backdrop,
+.ultimate-cinematic.is-active .ultimate-cinematic-backdrop {
+  animation: none;
+}
+
+.ultimate-cinematic .ultimate-cinematic-cut,
+.ultimate-cinematic.is-active .ultimate-cinematic-cut {
+  animation: none;
+}
+
+.ultimate-cinematic .ultimate-art-wrap img,
+.ultimate-cinematic.is-active .ultimate-art-wrap img {
+  animation: none;
+}
+
+/* shared-ui */
+.float-number.floating {
+  animation: fx-rise 1.2s ease-out forwards;
+}
+
+.float-number.floating.crit {
+  animation-name: fx-crit;
+}
+
+@keyframes fx-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -40px);
+  }
+}
+
+@keyframes fx-crit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.6);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-number.floating {
+    animation-duration: .01s;
+    animation-fill-mode: none;
+  }
+}

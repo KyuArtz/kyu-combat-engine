@@ -1,9 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createEnemy, createEnemyFromDefinition } = require("../characters/enemies");
-const { createTestParty } = require("../testkit/testActors");
+const { createEnemy, createEnemyFromDefinition } = require("../characters/enemies.js");
+const { createTestParty } = require("../testkit/testActors.js");
 const { summarize } = require("../core/turnView");
-const { makeActor } = require("../characters/actorFactory");
+const { makeActor } = require("../characters/actorFactory.js");
 
 test("actors have no character-level mastery assignment", () => {
   const partyActor = createTestParty({ count: 1 })[0];

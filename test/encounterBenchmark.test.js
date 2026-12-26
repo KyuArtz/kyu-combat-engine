@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { ENCOUNTERS, runEncounterBenchmarks, main, DEFAULTS } = require('../simulator/encounterBenchmark');
-const { compareBenchmarkSuites } = require('../simulator/benchmarkSuite');
-const { loadProfile } = require('../content/profiles');
+const { ENCOUNTERS, runEncounterBenchmarks, main, DEFAULTS } = require('../simulator/encounterBenchmark.js');
+const { compareBenchmarkSuites } = require('../simulator/benchmarkSuite.js');
+const { loadProfile } = require('../content/profiles/index.js');
 
 const withoutTimestamp = (report) => ({ ...report, generatedAt: null });
 
@@ -21,9 +21,9 @@ test('encounter benchmark covers the starter and veteran encounter of each profi
   assert.deepEqual({ battles: DEFAULTS.battles, startSeed: DEFAULTS.startSeed, maxTurns: DEFAULTS.maxTurns, policy: DEFAULTS.policy, output: DEFAULTS.output }, { battles: 100, startSeed: 62000, maxTurns: 500, policy: 'ai-basic', output: 'benchmark-encounters.json' });
 });
 
-test('encounter benchmark report holds every scenario, its configuration and its metrics at engine version 0.1.12', async () => {
+test('encounter benchmark report holds every scenario, its configuration and its metrics at the current engine version', async () => {
   const report = await runEncounterBenchmarks({ battles: 2 });
-  assert.equal(report.labVersion, '0.1.12');
+  assert.equal(report.labVersion, require('../package.json').version);
   assert.equal(report.kind, 'combat-lab-benchmark');
   assert.deepEqual(report.runConfig, { battles: 2, startSeed: 62000, endSeed: 62001, maxTurns: 500, policy: 'ai-basic', party: 'first three playable characters of each profile' });
   assert.deepEqual(report.profiles.map((profile) => profile.id), ['lotc', 'fod']);
@@ -74,7 +74,7 @@ test('encounter benchmark command writes a JSON report and rejects bad arguments
   }
   try {
     const saved = JSON.parse(fs.readFileSync(output, 'utf8'));
-    assert.equal(saved.labVersion, '0.1.12');
+    assert.equal(saved.labVersion, require('../package.json').version);
     assert.equal(saved.scenarios.length, 4);
     assert.equal(saved.runConfig.battles, 2);
     assert.match(writes.join(''), /lotc-veteran\s+lotc_ashen_siege/);
@@ -88,6 +88,6 @@ test('encounter benchmark command writes a JSON report and rejects bad arguments
 
 test('package scripts expose the encounter benchmark and track the current release version', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.1.12');
-  assert.equal(pkg.scripts['benchmark:encounters'], 'node simulator/encounterBenchmark.js');
+  assert.equal(pkg.version, '0.1.13');
+  assert.equal(pkg.scripts['benchmark:encounters'], 'node tooling/simulator/encounterBenchmark.js');
 });

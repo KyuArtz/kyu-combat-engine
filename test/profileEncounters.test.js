@@ -2,12 +2,12 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadProfile } = require("../content/profiles");
+const { loadProfile } = require("../content/profiles/index.js");
 const { createHeadlessUI } = require("../core/headlessUI");
 const { createEventBus } = require("../core/eventBus");
 const { createBasicAttackController } = require("../core/controllers");
-const globalEnemies = require("../data/enemies");
-const globalEncounters = require("../data/encounters");
+const globalEnemies = require("../data/enemies/index.js");
+const globalEncounters = require("../data/encounters/index.js");
 
 const DEFAULT_ENCOUNTERS = [
   ["lotc", "lotc_ashen_border"],
@@ -21,7 +21,9 @@ for (const [profileId, encounterId] of DEFAULT_ENCOUNTERS) {
       assert.ok(enemy.roles?.length, `${enemyId} should declare its role`);
       assert.ok(enemy.stats.MP > 0, `${enemyId} should have MP`);
       assert.ok(enemy.passive?.name && enemy.passive?.description, `${enemyId} should define a passive`);
-      assert.equal(content.enemySkills[enemy.skillSet]?.skills.length, 1, `${enemyId} should have one active skill`);
+      const skills = content.enemySkills[enemy.skillSet]?.skills || [];
+      assert.equal(skills.filter((skill) => !skill.isUltimate).length, 1, `${enemyId} should retain one standard active skill`);
+      assert.ok(skills.filter((skill) => skill.isUltimate).length <= 1, `${enemyId} should have at most one boss ultimate`);
     }
 
     const waves = content.encounters[encounterId].waves;
@@ -32,15 +34,16 @@ for (const [profileId, encounterId] of DEFAULT_ENCOUNTERS) {
       assert.ok(roleSet.has("mage") || roleSet.has("assassin"), `${wave.id} should include a damage or disruption role`);
       for (const entry of wave.enemies) {
         const enemy = content.enemies[entry.enemy];
-        const skill = content.enemySkills[enemy.skillSet]?.skills?.[0];
-        assert.ok(skill, `${entry.enemy} should have one usable skill`);
+        const skills = content.enemySkills[enemy.skillSet]?.skills || [];
+        assert.ok(skills.length, `${entry.enemy} should have at least one usable skill`);
         const mp = entry.stats?.MP ?? enemy.stats.MP;
-        assert.ok(mp >= skill.cost, `${entry.enemy} should have enough MP for its skill`);
+        for (const skill of skills) assert.ok(mp >= skill.cost, `${entry.enemy} should have enough MP for ${skill.name}`);
       }
     }
     const finalBoss = waves[2].enemies.find((entry) =>
       content.enemies[entry.enemy].roles.includes("duelist"));
     assert.ok(finalBoss, "the final wave should include the profile's elite duelist");
+    assert.equal(finalBoss.boss, true, "the final duelist is explicitly marked as a boss");
     assert.ok(finalBoss.stats?.HP > content.enemies[finalBoss.enemy].stats.HP,
       "the final duelist should use encounter-specific boss durability");
     const healer = Object.values(content.enemies).find((enemy) => enemy.roles.includes("healer"));
@@ -95,6 +98,12 @@ for (const [profileId, encounterId] of DEFAULT_ENCOUNTERS) {
       const enemySkillEvents = history.filter((event) => event.type === "SkillUsed" &&
         [...enemyIds].some((id) => event.actorId === id || event.actorId.startsWith(`${id}-`)));
       assert.ok(enemySkillEvents.length > 0, "profile enemy AI should use its declarative skills");
+      const bossIds = new Set(profile.enemyContent.encounters[encounterId].waves[2].enemies
+        .filter((entry) => typeof entry === "object" && entry.boss)
+        .map((entry) => `${entry.enemy}-${entry.instanceId}`));
+      const bossUltimateEvents = history.filter((event) =>
+        event.type === "SkillUsed" && event.skillKey === "ultimate" && bossIds.has(event.actorId));
+      assert.ok(bossUltimateEvents.length > 0, "the final-wave boss should use its ultimate in battle");
       if (profileId === "fod") {
         assert.ok(history.some((event) => event.type === "ActorSummoned" && event.actorId === "evalete-catalyst-wing"));
         const playerIds = new Set(ids);
@@ -109,7 +118,7 @@ for (const [profileId, encounterId] of DEFAULT_ENCOUNTERS) {
 
 test("profile encounter remains overridable by an explicit opponentFactory", async () => {
   const profile = loadProfile("fod");
-  const { createTrainingOpponents } = require("../data/trainingOpponents");
+  const { createTrainingOpponents } = require("../data/trainingOpponents.js");
   const battle = profile.createBattle({
     ui: createHeadlessUI(), output: { log() {} }, seed: 5,
     partyFactory: () => [profile.createActor(profile.characterIds[0], "ally")],

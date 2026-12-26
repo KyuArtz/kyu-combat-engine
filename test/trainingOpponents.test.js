@@ -1,11 +1,11 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createTrainingOpponents } = require('../data/trainingOpponents');
-const { loadProfile, listProfiles } = require('../content/profiles');
-const { runProfileBatch } = require('../simulator/profileBatch');
-const { runBenchmarkSuite } = require('../simulator/benchmarkSuite');
-const { analyzeCompositions } = require('../simulator/compositionAnalysis');
+const { createTrainingOpponents } = require('../data/trainingOpponents.js');
+const { loadProfile, listProfiles } = require('../content/profiles/index.js');
+const { runProfileBatch } = require('../simulator/profileBatch.js');
+const { runBenchmarkSuite } = require('../simulator/benchmarkSuite.js');
+const { analyzeCompositions } = require('../simulator/compositionAnalysis.js');
 
 test('training opponents are fresh, side-aware actors on every call', () => {
   const first = createTrainingOpponents({ side: 'enemy' });

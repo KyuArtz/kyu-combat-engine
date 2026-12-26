@@ -236,8 +236,7 @@
         "profile": "assets/images/character-presets/character-icons/fod/lucaz_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/fod/phantom_hq.webp",
         "roleIcons": [
-          "assets/images/character-presets/role-icons/fod/juggernaut.webp",
-          "assets/images/character-presets/role-icons/fod/vanguard.webp"
+          "assets/images/character-presets/role-icons/fod/juggernaut.webp"
         ]
       },
       {
