@@ -744,25 +744,6 @@
   filter: grayscale(1);
 }
 
-/* Status/effect feedback uses a contained ripple pulse, distinct from the hit reaction. */
-.unit-portrait.status-pulse {
-  animation: status-ripple .72s ease-out;
-}
-
-@keyframes status-ripple {
-  0% {
-    box-shadow: inset 0 0 0 0 #9fd6ec00;
-  }
-
-  35% {
-    box-shadow: inset 0 0 0 3px #9fd6ecaa, 0 0 18px #9fd6ec77;
-  }
-
-  100% {
-    box-shadow: inset 0 0 0 16px #9fd6ec00, 0 0 0 #9fd6ec00;
-  }
-}
-
 /* The arena grows with its contents; only the document scrolls. The command surface floats at the viewport edge. */
 .battle-stage {
   overflow: visible;
@@ -1015,40 +996,6 @@
   font-size: 10px;
 }
 
-/* Status effects shimmer rather than pulse or shake. */
-.unit-portrait.status-pulse {
-  position: relative;
-  overflow: hidden;
-  animation: none !important;
-}
-
-.unit-portrait.status-pulse::after {
-  content: "";
-  position: absolute;
-  inset: -35% auto -35% -45%;
-  width: 38%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent, #c9f4ff88, #ffffffaa, transparent);
-  transform: skewX(-18deg);
-  animation: status-shimmer .9s ease-out forwards;
-}
-
-@keyframes status-shimmer {
-  from {
-    left: -45%;
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 1;
-  }
-
-  to {
-    left: 125%;
-    opacity: 0;
-  }
-}
-
 /* More readable microcopy across the combat surface. */
 .unit-values,
 .unit-role,
@@ -1287,4 +1234,78 @@
   border-width: 2px;
   border-color: #b4edff;
   box-shadow: inset 0 0 22px #5ac8ff66, 0 0 16px #5ac8ff99;
+}
+
+/* Refined status feedback: short, color-coded edge glow instead of a card-wide shimmer. */
+.unit-portrait.status-feedback {
+  animation: status-edge-glow 1.25s ease-out both;
+}
+
+.unit-portrait.status-feedback.buff {
+  --status-tone: #79d7a8;
+}
+
+.unit-portrait.status-feedback.debuff {
+  --status-tone: #df7b83;
+}
+
+.unit-portrait.status-feedback.status-burn {
+  --status-tone: #ffad68;
+}
+
+.unit-portrait.status-feedback.status-freeze {
+  --status-tone: #91dff4;
+}
+
+.unit-portrait.status-feedback.status-poison {
+  --status-tone: #91d27b;
+}
+
+.unit-portrait.status-feedback.status-regeneration {
+  --status-tone: #79d7a8;
+}
+
+.unit-portrait.status-feedback::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--status-tone, #79d7a8) 24%, transparent), transparent 68%);
+  animation: status-elemental-wash 1.25s ease-out both;
+}
+
+@keyframes status-edge-glow {
+  0%, 100% {
+    border-color: #596078;
+    box-shadow: none;
+  }
+  32% {
+    border-color: var(--status-tone, #79d7a8);
+    box-shadow: inset 0 0 16px color-mix(in srgb, var(--status-tone, #79d7a8) 24%, transparent), 0 0 12px color-mix(in srgb, var(--status-tone, #79d7a8) 38%, transparent);
+  }
+}
+
+@keyframes status-elemental-wash {
+  0% { opacity: 0; }
+  30% { opacity: .9; }
+  100% { opacity: 0; }
+}
+
+/* Active effect tags get a restrained breathing highlight, not a moving shine. */
+.effect-pill {
+  animation: effect-pill-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes effect-pill-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-portrait.status-feedback,
+  .unit-portrait.status-feedback::before,
+  .effect-pill {
+    animation: none !important;
+  }
 }
