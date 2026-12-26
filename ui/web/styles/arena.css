@@ -1292,6 +1292,66 @@
   100% { opacity: 0; }
 }
 
+/* Element-specific texture: brief ember drift, icy haze, toxic motes, or restorative motes. */
+.unit-portrait.status-feedback.status-burn::before {
+  background:
+    radial-gradient(circle at 18% 78%, #ffc078 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 68%, #ff9b58 0 1px, transparent 2px),
+    radial-gradient(circle at 48% 88%, #ffd18a 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 100%, #f28b4b44, transparent 70%);
+  animation: status-burn-drift 1.25s ease-out both;
+}
+
+.unit-portrait.status-feedback.status-freeze::before {
+  background:
+    linear-gradient(115deg, transparent 20%, #bcefff44 48%, transparent 72%),
+    radial-gradient(ellipse at 50% 90%, #8ddcf344, transparent 70%);
+  background-size: 180% 100%, 100% 100%;
+  animation: status-freeze-mist 1.35s ease-out both;
+}
+
+.unit-portrait.status-feedback.status-poison::before {
+  background:
+    radial-gradient(circle at 24% 24%, #a7e77b 0 1px, transparent 2px),
+    radial-gradient(circle at 68% 44%, #79c96c 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 46% 78%, #b6ed83 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 100%, #70bd5944, transparent 70%);
+  animation: status-poison-drift 1.35s ease-out both;
+}
+
+.unit-portrait.status-feedback.status-regeneration::before {
+  background:
+    radial-gradient(circle at 25% 78%, #b8f0a0 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 82%, #8fe0a6 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 64%, #c5f5a8 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 100%, #7bd79c44, transparent 70%);
+  animation: status-regeneration-motes 1.4s ease-out both;
+}
+
+@keyframes status-burn-drift {
+  0% { opacity: 0; transform: translateY(7px); }
+  30% { opacity: .95; }
+  100% { opacity: 0; transform: translateY(-13px); }
+}
+
+@keyframes status-freeze-mist {
+  0% { opacity: 0; background-position: 100% 0, 0 0; }
+  35% { opacity: .9; }
+  100% { opacity: 0; background-position: 0 0, 0 0; }
+}
+
+@keyframes status-poison-drift {
+  0% { opacity: 0; transform: translateY(-5px); }
+  35% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(9px); }
+}
+
+@keyframes status-regeneration-motes {
+  0% { opacity: 0; transform: translateY(8px); }
+  35% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+
 /* Active effect tags get a restrained breathing highlight, not a moving shine. */
 .effect-pill {
   animation: effect-pill-breathe 3.2s ease-in-out infinite;
