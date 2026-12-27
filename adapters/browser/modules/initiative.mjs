@@ -1,6 +1,6 @@
 // Initiative order bar with keyed icon reuse and FLIP movement between turns.
 import { unitIconUrl } from "./contentAssets.mjs";
-export function renderInitiative(order = [], esc) {
+export function renderInitiative(order = [], currentId = null) {
   const bar = document.getElementById("initiative-bar");
   if (!bar) return;
 
@@ -8,29 +8,35 @@ export function renderInitiative(order = [], esc) {
     [...bar.children].map((token) => [token, token.getBoundingClientRect()]),
   );
   const previous = new Map(
-    [...bar.children].map((token) => [token.dataset.unit, token]),
+    [...bar.children].map((token) => [token.dataset.turnKey, token]),
   );
   const nextTokens = [];
   const retained = new Set();
+  const occurrences = new Map();
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   for (const [index, unit] of order.entries()) {
     const id = String(unit.id);
-    let token = previous.get(id);
+    const occurrence = occurrences.get(id) || 0;
+    occurrences.set(id, occurrence + 1);
+    const turnKey = JSON.stringify([id, occurrence]);
+    let token = previous.get(turnKey);
     const isNew = !token;
     if (!token) {
       token = document.createElement("span");
       token.className = "turn-token";
       token.dataset.unit = id;
+      token.dataset.turnKey = turnKey;
       const image = document.createElement("img");
       image.alt = "";
       token.append(image);
     }
-    retained.add(id);
+    retained.add(turnKey);
     token.classList.toggle("enemy", unit.side === "enemy");
     token.classList.toggle("ally", unit.side !== "enemy");
-    token.classList.toggle("now", index === 0);
-    token.title = `${index === 0 ? "Now: " : ""}${unit.name || id}`;
+    const isCurrent = index === 0 && currentId != null && id === String(currentId);
+    token.classList.toggle("now", isCurrent);
+    token.title = `${isCurrent ? "Now: " : ""}${unit.name || id}`;
     token.setAttribute("aria-label", token.title);
     const image = token.querySelector("img");
     const source = unitIconUrl(id);
@@ -43,8 +49,8 @@ export function renderInitiative(order = [], esc) {
     nextTokens.push(token);
   }
 
-  for (const [id, token] of previous) {
-    if (!retained.has(id)) token.remove();
+  for (const [key, token] of previous) {
+    if (!retained.has(key)) token.remove();
   }
   // Appending existing nodes reorders them without throwing away loaded portraits.
   for (const token of nextTokens) bar.append(token);

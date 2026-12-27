@@ -166,8 +166,9 @@ function snapshot() {
   const waveIndex = state.encounter?.waveIndex ?? 0;
   const activeWave = waveDefinitions[waveIndex] || { id: `wave-${waveIndex + 1}`, name: `Wave ${waveIndex + 1}`, enemies: [] };
   const wave = { index: waveIndex + 1, count: waveDefinitions.length, id: activeWave.id || `wave-${waveIndex + 1}`, name: activeWave.name || `Wave ${waveIndex + 1}` };
-  const acting = session.pending && state.actors.find((actor) => actor.alive && actor.id === session.pending.actor.id);
-  const initiative = session.phase === "finished" ? [] : forecastTurns(state, (actor, stat) => effectiveStat(state, actor, stat), acting || null)
+  const acting = state.actors.find((actor) => actor.alive && actor._isTakingTurn)
+    || (session.pending && state.actors.find((actor) => actor.alive && actor.id === session.pending.actor.id));
+  const initiative = ["finished", "error"].includes(session.phase) ? [] : forecastTurns(state, (actor, stat) => effectiveStat(state, actor, stat), acting || null)
     .map((actor) => ({ id: actor.id, name: actor.name, side: actor.side }));
   const summons = state.actors.filter((actor) => actor.summon).map((actor) => actorView(actor));
   return {
@@ -181,6 +182,7 @@ function snapshot() {
     enemies,
     wave,
     initiative,
+    initiativeCurrentId: acting?.id || null,
     summons,
     pending: session.pending ? {
       actor: session.pending.actor, round: session.pending.round,

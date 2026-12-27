@@ -376,7 +376,7 @@ function renderBattle(data) {
   $("seed-display").textContent = `SEED ${data.seed ?? "—"}`;
   $("connection").textContent = "ENGINE ONLINE";
   queueAttackFx(data.events);
-  renderInitiative(data.initiative, esc);
+  renderInitiative(data.initiative, data.initiativeCurrentId);
   const signature = combatantSnapshot(data);
   if (signature !== lastCombatantSignature) {
     renderCombatants(data);
