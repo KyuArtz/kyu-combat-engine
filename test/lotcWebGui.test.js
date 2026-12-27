@@ -171,7 +171,7 @@ test('LOTC GUI roster remains available and active battle can be restored after 
   assert.match(html, /id=\"command-prompt\"/, 'targeting prompt should live in the command dock');
   assert.match(html, /id=\"skill-preview\"[^>]*aria-live=\"polite\"/, 'selected skill details should have a live description region');
   assert.doesNotMatch(html, /id=\"arena-prompt\"/, 'targeting prompt should no longer occupy the arena');
-  assert.ok(app.includes('class="effect-pill ${statusKind(x.key)}"'), 'effects tray should render typed buff/debuff pills');
+  assert.ok(app.includes('class="effect-pill ${statusKind(x.key, x.value)}"'), 'effects tray should render typed buff/debuff pills');
   assert.match(css, /\.effects-list\s*\{[^}]*overflow-y:\s*auto/, 'long effect lists should remain accessible by scrolling');
   assert.match(app, /function\s+renderEffects\(\s*data\s*\)/, 'effects should render in a dedicated status tray');
   assert.match(app, /renderEffects\(data\)/, 'effects tray should update with combat state');

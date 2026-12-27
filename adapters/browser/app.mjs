@@ -5,6 +5,7 @@ import { renderInitiative } from "./modules/initiative.mjs";
 import { createEventInspector } from "./modules/eventInspector.mjs";
 import { createReports } from "./modules/reports.mjs";
 import { toEffect } from "./modules/combatFx.mjs";
+import { statusVisual } from "./modules/statusVisuals.mjs";
 import { initWorkspaceTabs, initArenaFit, initArenaFullscreen } from "./modules/workspace.mjs";
 import { createCombatPresentation } from "./modules/combatPresentation.mjs";
 import { createAttackFx } from "./modules/attackFx.mjs";
@@ -137,15 +138,9 @@ function bar(value, max, kind = "") {
   const pct = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return `<div class="bar-wrap ${kind ? `${kind}-wrap` : ""}"><div class="bar ${kind}" style="width:${pct}%"></div></div>`;
 }
-function statusKind(key) {
-  const name = String(key || "").toLowerCase();
-  if (
-    /burn|poison|bleed|curse|slow|stun|weak|vulner|silence|blind|freeze|debuff|fragile|expose/.test(
-      name,
-    )
-  )
-    return "debuff";
-  return "buff";
+function statusKind(key, value) {
+  const kind = statusVisual(key, value).kind;
+  return kind === "control" ? "debuff" : kind;
 }
 
 function detectChanges(data) {
@@ -235,7 +230,7 @@ function renderEffects(data) {
         .filter((x) => x && x.key)
         .map(
           (x) =>
-            `<span class="effect-pill ${statusKind(x.key)}" title="${esc(x.key)} · ${x.turns ?? 0} turns"><span>${esc(String(x.key).replaceAll("_", " "))}</span><i>${x.turns ?? 0}T</i></span>`,
+            `<span class="effect-pill ${statusKind(x.key, x.value)}" title="${esc(x.key)} · ${x.turns ?? 0} turns"><span>${esc(String(x.key).replaceAll("_", " "))}</span><i>${x.turns ?? 0}T</i></span>`,
         )
         .join("");
       const shield =

@@ -939,22 +939,6 @@
   font-size: 10px;
 }
 
-/* Status effects shimmer rather than pulse or shake. */
-.unit-portrait.status-pulse {
-  position: relative;
-  overflow: hidden;
-}
-
-.unit-portrait.status-pulse::after {
-  content: "";
-  position: absolute;
-  inset: -35% auto -35% -45%;
-  width: 38%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent, #c9f4ff88, #ffffffaa, transparent);
-  transform: skewX(-18deg);
-}
-
 /* More readable microcopy across the combat surface. */
 .unit-values,
 .unit-role,
@@ -1493,6 +1477,92 @@
     font-size: 9px;
     letter-spacing: .12em
   }
+}
+
+/* Compact status indicators stay above the artwork. */
+.unit-status-markers {
+  position: absolute;
+  z-index: 6;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+  max-width: 85%;
+  pointer-events: none;
+}
+
+.unit-status-marker,
+.unit-status-more {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 3px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: #101925ed;
+  color: #8fdae9;
+  font: 700 10px/1.2 "DM Sans", sans-serif;
+}
+
+.unit-status-marker small {
+  font-size: 8px;
+}
+
+.unit-status-marker.debuff {
+  color: #ef9cb9;
+}
+
+.unit-status-marker.control {
+  color: #c4b2ff;
+}
+
+.unit-status-marker.shield {
+  color: #8dbdff;
+}
+
+.unit-status-more {
+  color: #c7d3df;
+}
+
+.reserve-card .unit-status-markers {
+  display: none;
+}
+
+.status-feedback-ring {
+  position: absolute;
+  z-index: 7;
+  inset: 1px;
+  border: 2px solid var(--status-color, #8fdae9);
+  border-radius: 6px;
+  pointer-events: none;
+  color: var(--status-color, #8fdae9);
+}
+
+.status-feedback-ring.buff {
+  --status-color: #8fdae9;
+}
+
+.status-feedback-ring.debuff {
+  --status-color: #ef83ae;
+}
+
+.status-feedback-ring.control {
+  --status-color: #c4b2ff;
+}
+
+.status-feedback-ring.shield {
+  --status-color: #79afff;
+}
+
+.status-feedback-ring.heal {
+  --status-color: #8ce1b0;
+}
+
+.float-number.status-ended {
+  color: #aebccc;
 }
 
 /* Character identity is part of the artwork: a soft top-to-bottom fade anchors

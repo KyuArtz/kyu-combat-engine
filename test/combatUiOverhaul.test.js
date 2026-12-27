@@ -74,7 +74,7 @@ test('combat presentation separates passive summons, active summons, reserves an
   assert.match(view, /Reserve/);
   assert.match(css, /\.arena-unit-state\.is-reserve/);
   assert.match(css, /#enemy-reserve\s*\{\s*display:\s*none/);
-  assert.match(css, /status-ripple/);
+  assert.match(read('adapters/browser/styles/animations.css'), /@keyframes status-border-out/);
   assert.match(css, /overflow:\s*visible\s*!important/);
 });
 

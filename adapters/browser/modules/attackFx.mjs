@@ -1,3 +1,5 @@
+import { statusVisual } from "./statusVisuals.mjs";
+
 export function formatAttackCaption(fx, sourceName, targetName, side) {
   const hasAmount = fx.type !== "effect" && fx.amount != null && Number.isFinite(Number(fx.amount));
   const amount = hasAmount ? Math.max(0, Math.round(Number(fx.amount))).toLocaleString() : "";
@@ -165,10 +167,21 @@ function applyImpact(fx) {
   ctx.lastUnits.set(raw.id, { hp: displayUnit(raw).hp });
   const portrait = card.querySelector(".unit-portrait");
   if (portrait) {
-    portrait.classList.add(fx.type === "heal" ? "restore" : fx.type === "damage" ? "impact" : "status-pulse");
+    if (fx.type === "heal" || fx.type === "damage")
+      portrait.classList.add(fx.type === "heal" ? "restore" : "impact");
+    if (["effect", "status-end", "shield", "heal"].includes(fx.type)) {
+      const key = fx.statusIds?.[0];
+      const value = raw.statuses?.find((entry) => entry.key === key)?.value;
+      const kind = fx.type === "heal" ? "heal" : fx.type === "shield" ? "shield" : statusVisual(key, value).kind;
+      const ring = document.createElement("span");
+      ring.className = `status-feedback-ring ${kind} ${fx.type === "status-end" ? "is-ending" : ""}`;
+      ring.setAttribute("aria-hidden", "true");
+      portrait.append(ring);
+      setTimeout(() => ring.remove(), 700);
+    }
     if (fx.absorbed > 0) portrait.classList.add("shield-hit");
-    const label = fx.type === "heal" ? `+${fx.amount} HP` : fx.type === "effect" ? fx.label : fx.type === "shield" ? `+${fx.amount} SHIELD` : `${fx.crit ? "CRIT " : ""}${hitText(fx)}`;
-    const kind = fx.type === "heal" ? "heal" : fx.type === "effect" || fx.type === "shield" ? "effect" : fx.crit ? "crit" : fx.amount > 0 ? "damage" : "absorb";
+    const label = fx.type === "heal" ? `+${fx.amount} HP` : ["effect", "status-end"].includes(fx.type) ? fx.label : fx.type === "shield" ? `+${fx.amount} SHIELD` : `${fx.crit ? "CRIT " : ""}${hitText(fx)}`;
+    const kind = fx.type === "heal" ? "heal" : fx.type === "status-end" ? "status-ended" : fx.type === "effect" || fx.type === "shield" ? "effect" : fx.crit ? "crit" : fx.amount > 0 ? "damage" : "absorb";
     const box = card.getBoundingClientRect(),
       float = document.createElement("span");
     float.className = `float-number floating ${kind}`;
@@ -188,7 +201,7 @@ async function playAttack(fx) {
   if (!from || !to) {
     applyImpact(fx);
     // Status labels are secondary, so they follow faster than hits and heals.
-    await wait(reducedMotion() ? 0 : fx.type === "effect" ? 160 : fx.crit ? 420 : 280);
+    await wait(reducedMotion() ? 0 : ["effect", "status-end"].includes(fx.type) ? 160 : fx.crit ? 420 : 280);
     return;
   }
   const side = from.dataset.side === "enemy" ? "enemy" : "ally",
