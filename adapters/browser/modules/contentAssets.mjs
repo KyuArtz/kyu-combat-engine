@@ -1,5 +1,6 @@
 const PROFILE_IDS = new Set(["lotc", "fod"]);
 const CATEGORIES = new Set(["factions", "roles", "masteries"]);
+export const FALLBACK_IMAGE_URL = "/assets/shared/placeholder.svg";
 const ASSET_ALIASES = {
   factions: {
     lightharbinger: "lightharbingers",
@@ -54,14 +55,13 @@ export function assetIconList(values, category, profileId, esc, wrapperClass = "
     entries.push({ key, label });
   }
   if (!entries.length) return "";
-  const categoryLabel = category.slice(0, -1);
+  const categoryLabel = { factions: "faction", roles: "role", masteries: "mastery" }[category];
   const badges = entries.map(({ key, label }) => {
-    const url = contentAssetUrl(profileId, category, key);
+    const url = contentAssetUrl(profileId, category, key) || FALLBACK_IMAGE_URL;
     const accessible = categoryLabel + " " + label;
     return '<span class="asset-icon-badge ' + esc(itemClass) + '" title="' + esc(accessible) +
       '" aria-label="' + esc(accessible) + '"><img src="' + esc(url) +
-      '" alt="" aria-hidden="true" loading="lazy" onerror="this.remove();this.parentNode.classList.add(\'image-missing\')">' +
-      '<b aria-hidden="true">' + esc(label.charAt(0).toUpperCase() || "?") + '</b></span>';
+      '" alt="" aria-hidden="true" loading="lazy"></span>';
   }).join("");
   return '<span class="asset-icon-list ' + esc(wrapperClass) + '" aria-label="' +
     esc(entries.map((entry) => categoryLabel + " " + entry.label).join(", ")) + '">' + badges + "</span>";
@@ -73,5 +73,5 @@ export function unitIconUrl(unitId) {
   const id = String(unitId ?? "").trim();
   return id
     ? "/assets/shared/units/icons/" + encodeURIComponent(id) + ".webp"
-    : "/assets/shared/characters/portraits/silhouette.webp";
+    : FALLBACK_IMAGE_URL;
 }

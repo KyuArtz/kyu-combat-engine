@@ -24,8 +24,6 @@ let source = profile.source || {};
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 4173);
-const CARD_PORTRAIT_DIR = path.join(ROOT, "assets", "shared", "characters", "portraits");
-const PORTRAIT_FALLBACK = path.join(CARD_PORTRAIT_DIR, "silhouette.webp");
 let roster = profile.listCharacters();
 let characterById = new Map(roster.map((entry) => [entry.id, entry]));
 function activateProfile(nextProfile) {
@@ -374,9 +372,9 @@ const server = http.createServer(async (req, res) => {
         const sharedPortraits = `assets${path.sep}shared${path.sep}characters${path.sep}portraits${path.sep}`;
         const sharedIcons = `assets${path.sep}shared${path.sep}units${path.sep}icons${path.sep}`;
         if ((relativeFile.startsWith(sharedPortraits) || relativeFile.startsWith(sharedIcons)) && path.extname(file) === ".webp") {
-          return fs.readFile(PORTRAIT_FALLBACK, (fallbackError, fallback) => {
+          return fs.readFile(path.join(ROOT, "assets", "shared", "placeholder.svg"), (fallbackError, fallback) => {
             if (fallbackError) return json(res, 404, { error: "Not found" });
-            res.writeHead(200, { "content-type": staticTypes[".webp"], "cache-control": "no-cache", "x-portrait-fallback": "1" });
+            res.writeHead(200, { "content-type": staticTypes[".svg"], "cache-control": "no-cache", "x-portrait-fallback": "1" });
             res.end(fallback);
           });
         }

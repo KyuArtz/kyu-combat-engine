@@ -493,7 +493,6 @@
 
 .combat-log-panel.open {
   display: block;
-  animation: log-panel-in 0.16s ease-out both;
 }
 
 .combat-log-panel h2 {
@@ -522,7 +521,6 @@
   font: 700 21px "Space Grotesk";
   pointer-events: none;
   text-shadow: 0 2px 5px #000;
-  animation: float-pop 1.05s ease-out forwards;
 }
 
 .float-number.damage {
@@ -543,14 +541,6 @@
   box-shadow: 0 0 0 2px #5fb8ff, 0 0 20px #5fb8ff;
 }
 
-.unit-portrait.impact {
-  animation: hit-shake 0.42s ease-out;
-}
-
-.unit-portrait.restore {
-  animation: heal-glow 0.75s ease-out;
-}
-
 .battle-result {
   width: 100%;
   text-align: center;
@@ -564,60 +554,6 @@
   padding: 10px;
   margin: 8px auto 0;
   display: block;
-}
-
-@keyframes hit-shake {
-
-  0%,
-  100% {
-    transform: translateX(0);
-    filter: brightness(1);
-  }
-
-  20% {
-    transform: translateX(-5px);
-    filter: brightness(1.8);
-  }
-
-  45% {
-    transform: translateX(5px);
-  }
-
-  70% {
-    transform: translateX(-2px);
-    filter: brightness(1.25);
-  }
-}
-
-@keyframes heal-glow {
-  0% {
-    box-shadow: 0 0 0 #8edba000;
-  }
-
-  45% {
-    box-shadow: 0 0 26px #8edba0aa;
-  }
-
-  100% {
-    box-shadow: 0 0 0 #8edba000;
-  }
-}
-
-@keyframes float-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 12px) scale(0.7);
-  }
-
-  15% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1.15);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -48px) scale(0.95);
-  }
 }
 
 @media (max-height: 760px) and (min-width: 761px) {
@@ -753,7 +689,6 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
@@ -805,22 +740,7 @@
   opacity: 1;
 }
 
-@keyframes log-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .combat-log-panel.open {
-    animation: none;
-  }
 
   .unit-card {
     transition: none;
@@ -842,7 +762,6 @@
 .unit-card.active-attacker {
   z-index: 2;
   filter: brightness(1.13);
-  animation: attacker-hover 2.2s ease-in-out infinite;
 }
 
 .unit-card.active-attacker .unit-portrait {
@@ -870,7 +789,6 @@
   border-radius: 5px;
   box-shadow: inset 0 0 18px #5ac8ff45, 0 0 12px #5ac8ff55;
   pointer-events: none;
-  animation: shield-pulse 2.6s ease-in-out infinite;
 }
 
 
@@ -910,38 +828,6 @@
   border-color: #d17d7b77;
   background: #5b3036;
   color: #ffc1bb;
-}
-
-@keyframes attacker-hover {
-
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-
-  50% {
-    transform: translateY(-4px) scale(1.018);
-  }
-}
-
-@keyframes shield-pulse {
-
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .unit-card.active-attacker,
-  .shield-aura {
-    animation: none;
-  }
 }
 
 /* Cleaner battle HUD: status effects have a dedicated tray; prompts stay with commands. */
@@ -1279,3 +1165,23 @@
   max-width: 320px;
 }
 
+/* Skill card typography */
+.skill-chip .skill-title-row {
+  flex-wrap: nowrap;
+}
+
+.skill-chip .skill-name {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.skill-chip .skill-card-body {
+  justify-content: space-between;
+}
+
+.skill-chip .skill-meta {
+  margin-top: auto;
+}

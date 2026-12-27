@@ -1,13 +1,23 @@
+import { visualGroups } from "./visualGroups.mjs";
+import { unitIconUrl } from "./contentAssets.mjs";
+
 export function createComposition(ctx) {
 function renderCompositionPool() {
   const pool = ctx.$("composition-pool");
   if (!pool) return;
   pool.innerHTML = ctx.characters
     .map((c) => {
-      const roles = (c.roles?.length ? c.roles : [c.role]).filter(Boolean).join(" / ") || "Unassigned";
-      const faction = (c.factions?.length ? c.factions : [c.faction]).filter(Boolean).join(", ") || "Independent";
-      const masteries = (c.masteries || []).filter(Boolean).join(", ");
-      return `<label class="composition-option"><input type="checkbox" value="${ctx.esc(c.id)}" ${ctx.compositionCandidates.has(c.id) ? "checked" : ""}><div class="composition-option-copy"><strong>${ctx.esc(c.name)}</strong><div class="composition-option-meta"><div class="composition-option-meta-line"><b>ROLE</b><span>${ctx.esc(roles)}</span></div><div class="composition-option-meta-line"><b>FACTION</b><span>${ctx.esc(faction)}</span></div>${masteries ? `<div class="composition-option-meta-line"><b>MASTERY</b><span>${ctx.esc(masteries)}</span></div>` : ""}</div></div></label>`;
+      const search = [c.name, c.codename, c.subtitle, c.role, c.faction,
+        ...[].concat(c.roles || [], c.factions || [], c.masteries || [])]
+        .filter(Boolean).join(" ").toLowerCase();
+      return `<label class="composition-option" data-search="${ctx.esc(search)}">
+        <span class="composition-option-head">
+          <span class="unit-icon-frame composition-unit-icon"><img src="${ctx.esc(unitIconUrl(c.id))}" alt="" loading="lazy"></span>
+          <span class="composition-option-copy"><strong>${ctx.esc(c.name)}</strong><small>${ctx.esc(c.codename || c.subtitle || "")}</small></span>
+          <input type="checkbox" value="${ctx.esc(c.id)}" aria-label="Select ${ctx.esc(c.name)}" ${ctx.compositionCandidates.has(c.id) ? "checked" : ""}>
+        </span>
+        ${visualGroups(c, ctx.getProfileId(), ctx.esc)}
+      </label>`;
     })
     .join("");
   pool.querySelectorAll("input[type=checkbox]").forEach((input) =>
@@ -23,7 +33,26 @@ function renderCompositionPool() {
       updateCompositionSelection();
     }),
   );
+  const search = ctx.$("composition-search");
+  if (search) search.oninput = () => filterCompositionPool();
+  const clear = ctx.$("composition-clear");
+  if (clear) clear.onclick = () => {
+    ctx.compositionCandidates.clear();
+    pool.querySelectorAll("input[type=checkbox]").forEach((input) => { input.checked = false; });
+    updateCompositionSelection();
+  };
+  filterCompositionPool();
   updateCompositionSelection();
+}
+function filterCompositionPool() {
+  const query = (ctx.$("composition-search")?.value || "").trim().toLowerCase();
+  let visible = 0;
+  ctx.$("composition-pool")?.querySelectorAll(".composition-option").forEach((card) => {
+    card.hidden = Boolean(query && !card.dataset.search.includes(query));
+    if (!card.hidden) visible++;
+  });
+  const empty = ctx.$("composition-empty");
+  if (empty) empty.hidden = visible > 0;
 }
 async function downloadExperiment(report, format, label = "") {
   const response = await fetch("/api/experiments/export", {
@@ -77,7 +106,9 @@ function updateImportCompareButton() {
 function updateCompositionSelection() {
   const count = ctx.compositionCandidates.size;
   const label = ctx.$("composition-selected-count");
-  if (label) label.textContent = `${count} selected`;
+  if (label) label.textContent = `${count} / 10 selected`;
+  const clear = ctx.$("composition-clear");
+  if (clear) clear.disabled = count === 0;
   const size = ctx.$("composition-team-size");
   if (size) {
     [...size.options].forEach((o) => (o.disabled = Number(o.value) > count));

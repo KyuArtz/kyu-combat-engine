@@ -141,9 +141,10 @@ test('LOTC GUI roster remains available and active battle can be restored after 
   assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
   assert.ok(app.includes('lineup-ability-art'), 'active skill artwork should appear as reference art in Lineup');
   assert.ok(app.includes('lineup-passive-art'), 'passive artwork should appear as reference art in Lineup');
-  assert.ok(app.includes('lineup-asset-rail'), 'Lineup should show faction, role and mastery iconography');
-  assert.match(app, /assetIconList/);
-  assert.match(app, /roleBadges/);
+  assert.match(app, /visualGroups\(unit/, 'Lineup should render categorized icon groups');
+  const groups = await (await fetch(base + '/modules/visualGroups.mjs')).text();
+  assert.match(groups, /assetIconList/);
+  assert.match(groups, /roleBadges/);
   const roles = await (await fetch(base + '/modules/roleIcons.mjs')).text();
   assert.doesNotMatch(roles, /<svg/);
   assert.match(roles, /assetIconList/);
@@ -178,7 +179,7 @@ test('LOTC GUI roster remains available and active battle can be restored after 
   assert.match(css, /\.command-prompt\s*\{\s*display:\s*flex/, 'targeting prompt should be styled in the command dock');
 });
 
-test('GUI serves portrait thumbnails and falls back to the silhouette for missing art', async (t) => {
+test('GUI serves portrait thumbnails and uses the shared placeholder for missing art', async (t) => {
   const fs = require('node:fs');
   const port = await freePort();
   const root = path.resolve(__dirname, '..');
@@ -215,6 +216,10 @@ test('GUI serves portrait thumbnails and falls back to the silhouette for missin
   const iconFallback = await fetch(`${base}/assets/shared/units/icons/no-such-unit.webp`);
   assert.equal(iconFallback.status, 200);
   assert.equal(iconFallback.headers.get('x-portrait-fallback'), '1');
+  assert.equal(iconFallback.headers.get('content-type'), 'image/svg+xml');
+  assert.match(await iconFallback.text(), /<svg/);
+  const placeholder = await fetch(`${base}/assets/shared/placeholder.svg`);
+  assert.equal(placeholder.status, 200);
   assert.equal((await fetch(`${base}/missing.webp`)).status, 404);
 });
 

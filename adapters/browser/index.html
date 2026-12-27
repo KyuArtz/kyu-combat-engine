@@ -48,7 +48,8 @@
                   <h2>Character roster <small id="roster-count">14</small></h2>
                 </div>
                 <div class="filter-wrap">
-                  <select id="faction-filter">
+                  <input id="roster-search" type="search" placeholder="Search characters" aria-label="Search characters" />
+                  <select id="faction-filter" aria-label="Filter by faction">
                     <option value="all">All factions</option>
                   </select>
                 </div>
@@ -113,6 +114,7 @@
               </div>
               <span class="batch-badge">HEADLESS</span>
             </div>
+            <div class="analysis-settings-head"><h3>Batch settings</h3><p>Choose the seed range and action policy for this run.</p></div>
             <div class="batch-controls">
               <label>BATTLES
                 <input id="batch-count" type="number" min="1" max="250" value="10" /></label><label>START SEED
@@ -126,7 +128,7 @@
                 RUN BATCH <span>→</span>
               </button>
             </div>
-            <div id="batch-status" class="batch-status">No batch run yet.</div>
+            <div id="batch-status" class="batch-status" role="status">No batch run yet.</div>
             <div id="batch-results" class="batch-results"></div>
           </section>
         </section>
@@ -144,11 +146,19 @@
               <span class="batch-badge">COMPARATIVE</span>
             </div>
             <div class="composition-pool-head">
-              <label>Candidate characters
-                <small>Select 3–10 to form the comparison pool</small></label><span id="composition-selected-count">0
-                selected</span>
+              <div>
+                <h3>Candidate characters</h3>
+                <p>Select 3–10 characters to form the comparison pool.</p>
+              </div>
+              <div class="composition-pool-tools">
+                <input id="composition-search" type="search" placeholder="Search candidates" aria-label="Search candidates" />
+                <span id="composition-selected-count" aria-live="polite">0 / 10 selected</span>
+                <button id="composition-clear" type="button" disabled>Clear</button>
+              </div>
             </div>
             <div id="composition-pool" class="composition-pool"></div>
+            <p id="composition-empty" class="composition-empty" hidden>No candidates match your search.</p>
+            <div class="composition-settings-head"><h3>Analysis settings</h3><p>Configure the shared test conditions.</p></div>
             <div class="composition-controls">
               <label>TEAM SIZE<select id="composition-team-size">
                   <option value="2">2 characters</option>
@@ -185,6 +195,7 @@
               </div>
               <span class="batch-badge">JSON</span>
             </div>
+            <div class="analysis-settings-head"><h3>Import experiment</h3><p>Choose an exported batch or composition JSON file.</p></div>
             <div class="experiment-import-controls">
               <label>EXPERIMENT FILE
                 <input id="experiment-import-file" type="file" accept="application/json,.json" /></label><button
@@ -192,10 +203,10 @@
                 COMPARE WITH LATEST <span>→</span>
               </button>
             </div>
-            <div id="experiment-import-status" class="batch-status">
+            <div id="experiment-import-status" class="batch-status" role="status">
               No experiment imported.
             </div>
-            <pre id="experiment-compare-results" class="experiment-compare-results"></pre>
+            <div id="experiment-compare-results" class="experiment-compare-results"></div>
           </section>
         </section>
       </section>
@@ -203,8 +214,10 @@
         <div id="battle-stage" class="battle-stage">
           <div class="arena compact-arena" id="combat-arena">
             <div class="arena-toolbar">
-              <span class="arena-round">ROUND <b id="round-number">1</b></span>
-              <span id="wave-status" class="wave-status">WAVE 1</span>
+              <div class="arena-progress">
+                <span class="arena-round">ROUND <b id="round-number">1</b></span>
+                <span id="wave-status" class="wave-status">WAVE 1</span>
+              </div>
               <div id="initiative-bar" class="initiative-bar" aria-label="Initiative order"></div>
               <button id="arena-fullscreen" class="mini-button fullscreen-icon-button" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false">⛶</button>
             </div>
@@ -386,6 +399,16 @@
   </div>
   <div id="toast" class="toast"></div>
   <script type="module" src="/app.mjs"></script>
+  <dialog id="character-info" class="character-info-dialog" aria-labelledby="character-info-title">
+    <header class="character-info-head">
+      <div>
+        <div class="eyebrow">CHARACTER REFERENCE</div>
+        <h2 id="character-info-title"></h2>
+      </div>
+      <button id="character-info-close" type="button" class="mini-button" aria-label="Close character info">CLOSE ×</button>
+    </header>
+    <div id="character-info-content" class="character-info-content"></div>
+  </dialog>
 </body>
 
 </html>

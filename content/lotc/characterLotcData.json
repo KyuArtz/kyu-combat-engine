@@ -908,7 +908,7 @@
       },
       "ultimate": {
         "icon": "assets/images/character-presets/skill-icons/lotc/hexxana_ultimate.webp",
-        "title": "Ultimate: Oblivion Form (We Are as One)",
+        "title": "Ultimate: Oblivion Form",
         "description": "Hexxana merges with her scythe, entering Oblivion Form for 4 turns. She gains +25% MPow and +10% SPD. While in this form, Collapsing Star no longer merely channels darkness—it shatters it. Skill 1 now fires two consecutive singularities at all enemies.",
         "type": "active",
         "mpCost": 55,

@@ -1,5 +1,6 @@
-import { roleBadges } from "./modules/roleIcons.mjs";
-import { assetIconList, unitIconUrl } from "./modules/contentAssets.mjs";
+import { FALLBACK_IMAGE_URL, unitIconUrl } from "./modules/contentAssets.mjs";
+import { visualGroups } from "./modules/visualGroups.mjs";
+import { colorFor } from "./modules/factionColors.mjs";
 import { renderInitiative } from "./modules/initiative.mjs";
 import { createEventInspector } from "./modules/eventInspector.mjs";
 import { createReports } from "./modules/reports.mjs";
@@ -9,6 +10,7 @@ import { createCombatPresentation } from "./modules/combatPresentation.mjs";
 import { createAttackFx } from "./modules/attackFx.mjs";
 import { createDeployment } from "./modules/deployment.mjs";
 import { createComposition } from "./modules/composition.mjs";
+import { groupBatchSections, renderExperimentComparison } from "./modules/experimentComparison.mjs";
 const { renderCompositionPool, exportControls, wireExportControls, updateImportCompareButton, renderCompositionResults } = createComposition({
   get $() { return $; },
   get characters() { return characters; },
@@ -30,6 +32,7 @@ const { activeSlots, reserveSlots, totalSlots, renderRoster } = createDeployment
   get esc() { return esc; },
   get toast() { return toast; },
   get getProfileId() { return activeProfileId; },
+  get openCharacterInfo() { return openCharacterInfo; },
 });
 const { allUnits, displayUnit, renderCombatants, queueAttackFx, runAttackFx } = createAttackFx({
   get toEffect() { return toEffect; },
@@ -62,14 +65,6 @@ const unitName = (id) => allUnits(current).find((u) => u.id === id)?.name || id;
 const $ = (id) => document.getElementById(id);
 const ultimateOverlayHome = $("ultimate-cinematic")?.parentNode || null;
 const ultimateOverlayHomeNextSibling = $("ultimate-cinematic")?.nextSibling || null;
-const factionColors = {
-  dracona: ["#553c42", "#d47d64"],
-  abyssal: ["#433c62", "#a68ed7"],
-  bloomforge: ["#354f48", "#8ac29b"],
-  forgesteel: ["#555047", "#c2a36b"],
-  neutral: ["#4b4d5b", "#a8a9bd"],
-  default: ["#4c4654", "#c2a2b8"],
-};
 let characters = [],
   selected = [],
   current = null,
@@ -86,24 +81,20 @@ let characters = [],
   lastActionSignature = "";
 const retainedDefeated = new Map();
 let lastUiEventSeq = 0, waveBannerQueue = [], waveBannerActive = false, ultimateHideTimer = null;
+let ultimateExitTimer = null, ultimateFrame = null;
 let lastDecisionAt = 0;
 const MIN_TURN_INPUT_LOCK_MS = 240;
-const colorFor = (faction) => {
-  const key = String(faction || "")
-    .toLowerCase()
-    .split(/[ ,]/)[0];
-  return factionColors[key] || factionColors.default;
-};
-const PORTRAIT_FALLBACK = "/assets/shared/characters/portraits/silhouette.webp";
+const PORTRAIT_FALLBACK = FALLBACK_IMAGE_URL;
 const activeProfileId = () => $("profile-select")?.value || current?.contentProfile?.id || "lotc";
 const portrait = (id) => `/assets/profiles/${encodeURIComponent(activeProfileId())}/characters/portraits/${encodeURIComponent(id)}.webp`;
-// Safety net if the server fallback is unreachable: swap any failed portrait for the silhouette once.
+// Use the shared placeholder for failed images after trying shared portrait art.
 document.addEventListener(
   "error",
   (event) => {
     const img = event.target;
+    if (!(img instanceof HTMLImageElement) || img.id === "ultimate-portrait") return;
+    event.stopImmediatePropagation();
     if (
-      img instanceof HTMLImageElement &&
       img.src.includes("/assets/profiles/") &&
       img.src.includes("/characters/portraits/") &&
       img.dataset.profileFallback !== "1"
@@ -111,14 +102,9 @@ document.addEventListener(
       img.dataset.profileFallback = "1";
       const filename = img.src.slice(img.src.lastIndexOf("/") + 1);
       img.src = `/assets/shared/characters/portraits/${filename}`;
-    } else if (
-      img instanceof HTMLImageElement &&
-      img.src.includes("/assets/shared/characters/portraits/") &&
-      !img.src.endsWith("/silhouette.webp") &&
-      img.dataset.fallback !== "1"
-    ) {
+    } else if (img.dataset.fallback !== "1" && !img.src.endsWith(FALLBACK_IMAGE_URL)) {
       img.dataset.fallback = "1";
-      img.src = PORTRAIT_FALLBACK;
+      img.src = FALLBACK_IMAGE_URL;
     }
   },
   true,
@@ -326,6 +312,8 @@ function showUltimateCinematic(actor, skill = null) {
   const fallbackSources = actor.side === "enemy"
     ? [`/assets/profiles/${encodeURIComponent(profileId)}/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/units/icons/${encodeURIComponent(artworkId)}.webp`, PORTRAIT_FALLBACK]
     : [`/assets/profiles/${encodeURIComponent(profileId)}/characters/portraits/${encodeURIComponent(artworkId)}.webp`, `/assets/shared/characters/portraits/${encodeURIComponent(artworkId)}.webp`, PORTRAIT_FALLBACK];
+  overlay.classList.remove("is-art-ready");
+  image.onload = () => overlay.classList.add("is-art-ready");
   image.onerror = () => {
     const nextSource = fallbackSources.shift();
     if (nextSource) image.src = nextSource;
@@ -340,12 +328,15 @@ function showUltimateCinematic(actor, skill = null) {
   overlay.setAttribute("aria-hidden", "false");
   overlay.setAttribute("aria-label", `${actor.name || "Combatant"} — ${skillName}`);
   overlay.classList.remove("is-active");
-  requestAnimationFrame(() => overlay.classList.add("is-active"));
   clearTimeout(ultimateHideTimer);
+  clearTimeout(ultimateExitTimer);
+  cancelAnimationFrame(ultimateFrame);
+  void overlay.offsetWidth;
+  ultimateFrame = requestAnimationFrame(() => overlay.classList.add("is-active"));
   ultimateHideTimer = setTimeout(() => {
     overlay.classList.remove("is-active");
     overlay.setAttribute("aria-hidden", "true");
-    setTimeout(() => { overlay.hidden = true; }, 360);
+    ultimateExitTimer = setTimeout(() => { overlay.hidden = true; }, 460);
   }, 2850);
 }
 function processPresentationEvents(data) {
@@ -583,7 +574,7 @@ function renderActions(data) {
       '" data-skill="' + esc(a.key) + '" aria-pressed="' +
       (selectedAction?.key === a.key ? "true" : "false") + '"' +
       (a.usable ? "" : " disabled") +
-      ' title="' + esc(description) + '" aria-label="' + esc(accessibleLabel) + '">' +
+      ' title="' + esc((a.name || "Skill") + " — " + description) + '" aria-label="' + esc(accessibleLabel) + '">' +
       '<span class="skill-art-wrap' + (iconUrl ? "" : " is-missing") + '" aria-hidden="true">' +
       (iconUrl ? '<img class="skill-art" src="' + esc(iconUrl) + '" alt="" loading="lazy">' : "") +
       '<span class="skill-art-fallback">' + (isUltimate ? "✦" : "◇") + '</span></span>' +
@@ -822,6 +813,9 @@ async function resetBattle() {
   waveBannerQueue = [];
   waveBannerActive = false;
   clearTimeout(ultimateHideTimer);
+  clearTimeout(ultimateExitTimer);
+  cancelAnimationFrame(ultimateFrame);
+  $("ultimate-cinematic").classList.remove("is-active");
   $("wave-banner").hidden = true;
   $("ultimate-cinematic").hidden = true;
   lastUiEventSeq = 0;
@@ -857,6 +851,7 @@ let latestBatchReport = null,
   importedExperiment = null;
 async function loadRosterForActiveProfile(profileData) {
   await populateProfile(profileData);
+  $("roster-search").value = "";
   characters = profileData.characters || (await api("/api/characters"));
   selected = [];
   compositionCandidates = new Set();
@@ -917,6 +912,31 @@ $("profile-select").addEventListener("change", async (e) => {
 });
 
 $("faction-filter").addEventListener("change", renderRoster);
+$("roster-search").addEventListener("input", renderRoster);
+let characterInfoTrigger = null;
+function openCharacterInfo(id, trigger) {
+  const character = characters.find((entry) => entry.id === id);
+  if (!character) return;
+  characterInfoTrigger = trigger;
+  $("character-info").style.setProperty("--character-accent", colorFor(character.faction)[1]);
+  $("character-info-title").textContent = character.name;
+  const stats = Object.entries(character.stats || {}).filter(([, value]) => Number.isFinite(Number(value)))
+    .map(([key, value]) => `<span><b>${esc(key)}</b> ${esc(Math.round(Number(value)))}</span>`).join("");
+  $("character-info-content").innerHTML = `<div class="character-info-intro" style="--character-accent:${colorFor(character.faction)[1]}"><span class="unit-icon-frame"><img src="${esc(unitIconUrl(id))}" alt=""></span><div><p>${esc(character.codename || character.subtitle || "")}</p>${visualGroups(character, activeProfileId(), esc)}</div></div><h3>Stats</h3><div class="lineup-stats">${stats}</div><h3>Passive</h3><div class="lineup-passive"><div><strong>${esc(character.passive || "Passive")}</strong><p>${esc(character.passiveDescription || "No description available.")}</p></div></div>`;
+  $("character-info").showModal();
+}
+$("character-info-close").addEventListener("click", () => $("character-info").close());
+$("character-info").addEventListener("click", (event) => {
+  const dialog = $("character-info");
+  if (event.target !== dialog) return;
+  const bounds = dialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+});
+$("character-info").addEventListener("close", () => {
+  characterInfoTrigger?.focus();
+  characterInfoTrigger = null;
+});
 $("active-slots").addEventListener("change", () => {
   if (activeSlots() + reserveSlots() > 5) {
     $("reserve-slots").value = String(Math.max(0, 5 - activeSlots()));
@@ -988,13 +1008,10 @@ function renderLineup() {
     const passiveMarkup = passiveName || passiveDescription
       ? `<div class="lineup-passive">${lineupArt("passive", "lineup-passive-art")}<div class="lineup-passive-copy">${passiveName ? `<strong>${esc(passiveName)}</strong>` : ""}<p>${esc(passiveDescription || "No detailed passive description is available.")}</p></div></div>`
       : '<p class="lineup-muted">No passive description is defined for this unit.</p>';
-    const profileId = activeProfileId();
-    const visualAssets = roleBadges(unit.roles?.length ? unit.roles : unit.role, esc, profileId)
-      + assetIconList(unit.factions?.length ? unit.factions : [unit.faction], "factions", profileId, esc, "lineup-faction-icons")
-      + assetIconList(unit.masteries, "masteries", profileId, esc, "lineup-mastery-icons");
-    return `${visualAssets ? `<div class="lineup-asset-rail">${visualAssets}</div>` : ""}<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><h5>Skills</h5>${skillMarkup}<h5>Passive</h5>${passiveMarkup}</div>`;
+    const groups = visualGroups(unit, activeProfileId(), esc);
+    return `${groups}<div class="lineup-stats">${statRows}</div><div class="lineup-abilities"><details class="lineup-details"><summary>Skills <span>${skillList.length}</span></summary>${skillMarkup}</details><details class="lineup-details"><summary>Passive</summary>${passiveMarkup}</details></div>`;
   };
-  const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit"><img src="${esc(unitIconUrl(unit.id))}" alt="" onerror="this.onerror=null;this.src='${PORTRAIT_FALLBACK}'"><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
+  const renderTeam = (title, units, side) => `<section class="lineup-team ${side}"><h3>${title}</h3>${units.map((unit) => `<article class="lineup-unit" style="--character-accent:${colorFor(unit.faction)[1]}"><span class="unit-icon-frame"><img src="${esc(unitIconUrl(unit.id))}" alt=""></span><div class="lineup-unit-body"><header><strong>${esc(unit.name || unit.id)}</strong><small>${esc(unit.role || (unit.summon ? "Summon" : "Combatant"))} · ${unit.reserve ? "Reserve" : unit.incapacitated || !unit.alive ? "Incapacitated" : "Active"}</small></header>${statsMarkup(unit)}</div></article>`).join("") || '<p class="lineup-muted">No units in this lineup.</p>'}</section>`;
   const allies = [...(current.player?.active || []), ...(current.player?.reserve || [])];
   const enemies = [...(current.enemies || []), ...(current.summons || []).filter((u) => u.side === "enemy")];
   $("lineup-content").innerHTML = renderTeam("Ally lineup", allies, "ally") + renderTeam("Enemy lineup", enemies, "enemy");
@@ -1132,7 +1149,7 @@ $("run-batch").addEventListener("click", async () => {
   try {
     const report = await api("/api/batch", { battles, startSeed, policy });
     latestBatchReport = report;
-    results.innerHTML = renderBatchReport(report) + exportControls(report);
+    results.innerHTML = groupBatchSections(renderBatchReport(report)) + exportControls(report);
     wireExportControls(results, report);
     updateImportCompareButton();
     status.textContent = `Batch complete · ${report.summary.completed} completed · ${report.summary.failed} failed · seeds ${report.config.startSeed}–${report.config.endSeed}`;
@@ -1195,7 +1212,7 @@ $("compare-imported").addEventListener("click", async () => {
       baseline: importedExperiment,
       candidate,
     });
-    output.textContent = JSON.stringify(comparison, null, 2);
+    output.innerHTML = renderExperimentComparison(comparison, esc);
     status.textContent =
       "Comparison complete. Review configuration and profile warnings before interpreting differences.";
   } catch (error) {

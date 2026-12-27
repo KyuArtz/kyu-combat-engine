@@ -52,7 +52,7 @@ test('combat presentation separates passive summons, active summons, reserves an
   const css = readUiStyles(root);
   const server = read('adapters/browser/server.js');
   assert.match(view, /passiveSummon\s*\|\|\s*unit\.untargetable/);
-  assert.match(readUi(), /hero-ability/);
+  assert.match(readUi(), /character-info-content/);
   assert.match(view, /summon-pills/);
   assert.match(view, /\.slice\(0,\s*2\)/);
   assert.match(view, /enemyActiveStates/);
@@ -118,7 +118,7 @@ test('GUI serves the new UI modules and snapshot includes explicit reserve/incap
   assert.equal(characterIcon.headers.get("x-portrait-fallback"), null);
   const iconResponse = await fetch(`${base}/assets/shared/units/icons/no-such-unit.webp`);
   assert.equal(iconResponse.status, 200);
-  assert.match(iconResponse.headers.get('content-type') || '', /image\/webp/);
+  assert.match(iconResponse.headers.get('content-type') || '', /image\/svg\+xml/);
   const roster = await (await fetch(`${base}/api/characters`)).json();
   const started = await fetch(`${base}/api/start`, {
     method: 'POST', headers: { 'content-type': 'application/json' },

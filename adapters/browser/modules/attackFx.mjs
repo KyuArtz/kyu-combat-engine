@@ -1,20 +1,12 @@
 export function formatAttackCaption(fx, sourceName, targetName, side) {
-  const amount = Math.max(0, Math.round(Number(fx.amount) || 0)).toLocaleString();
-  const absorbed = Math.max(0, Math.round(Number(fx.absorbed) || 0)).toLocaleString();
-  const details = [];
-
-  if (fx.type === "heal" && Number(fx.amount) > 0) details.push(`+${amount} HP`);
-  else if (fx.type === "shield" && Number(fx.amount) > 0) details.push(`+${amount} SHIELD`);
-  else if (fx.type === "effect") details.push(String(fx.label || "STATUS APPLIED").toUpperCase());
-  else if (Number(fx.amount) > 0) details.push(`−${amount} DMG`);
-
-  if (fx.type !== "effect" && Number(fx.absorbed) > 0) details.push(`${absorbed} BLOCKED`);
-  if (fx.why) details.push(`PRIORITY: ${String(fx.why).toUpperCase()}`);
+  const hasAmount = fx.type !== "effect" && fx.amount != null && Number.isFinite(Number(fx.amount));
+  const amount = hasAmount ? Math.max(0, Math.round(Number(fx.amount))).toLocaleString() : "";
+  const reason = String(fx.why || "").trim();
 
   return {
-    kicker: side === "enemy" ? "ENEMY ATTACK" : "ALLY ATTACK",
+    kicker: "",
     title: `${sourceName} ${side === "enemy" ? "◀" : "▶"} ${targetName}`,
-    detail: details.join(" · ") || "ACTION RESOLVED",
+    detail: [amount, reason].filter(Boolean).join(" · "),
   };
 }
 
@@ -226,16 +218,14 @@ async function playAttack(fx) {
   );
   const panel = document.createElement("div");
   panel.className = "fx-caption-panel";
-  const kicker = document.createElement("span");
-  kicker.className = "fx-caption-kicker";
-  kicker.textContent = captionCopy.kicker;
   const title = document.createElement("strong");
   title.className = "fx-caption-title";
   title.textContent = captionCopy.title;
   const detail = document.createElement("small");
   detail.className = "fx-caption-detail";
   detail.textContent = captionCopy.detail;
-  panel.append(kicker, title, detail);
+  detail.hidden = !captionCopy.detail;
+  panel.append(title, detail);
   caption.replaceChildren(panel);
   caption.className = `fx-caption ${side}`;
   caption.setAttribute("role", "status");

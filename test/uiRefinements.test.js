@@ -12,7 +12,7 @@ test("arena cards expose only HP and MP resource bars and values", () => {
   const ui = read("adapters/browser/modules/combatPresentation.mjs");
   assert.match(ui, /bar\(unit\.hp, unit\.maxHp\)[\s\S]*?\$\{bar\(unit\.mp, unit\.maxMp, "mp"\)\}/);
   assert.doesNotMatch(ui, /unit-statline/);
-  assert.match(ui, /roleBadges\(/);
+  assert.doesNotMatch(ui, /roleBadges\(|assetIconList\(/);
 });
 
 test("role badges use profile artwork instead of generated inline SVG", () => {
@@ -27,9 +27,35 @@ test("role badges use profile artwork instead of generated inline SVG", () => {
   assert.match(assets, /factions/);
   assert.match(assets, /masteries/);
   assert.doesNotMatch(presentation, /unit-faction-icons|factionArt/);
-  assert.match(presentation, /unit-mastery-icons/);
-  assert.match(read("adapters/browser/app.mjs"), /lineup-faction-icons/);
-  assert.match(deployment, /hero-asset-rail/);
+  assert.doesNotMatch(presentation, /unit-mastery-icons|unit-asset-rail/);
+  assert.match(read("adapters/browser/app.mjs"), /visualGroups\(unit/);
+  assert.match(deployment, /hero-info-button/);
+  assert.doesNotMatch(deployment, /hero-asset-rail|hero-ability|hero-stats/);
+});
+
+test("reference views group roles, factions and masteries", async () => {
+  const { visualGroups } = await import("../adapters/browser/modules/visualGroups.mjs");
+  const markup = visualGroups({ roles: ["mage"], factions: ["dracona"], masteries: ["fire"] }, "lotc", String);
+  for (const category of ["Roles", "Factions", "Masteries"]) assert.match(markup, new RegExp(category));
+  assert.match(markup, /roles\/mage/);
+  assert.match(markup, /factions\/dracona/);
+  assert.match(markup, /masteries\/fire/);
+  assert.doesNotMatch(markup, /<p>/);
+  assert.equal(visualGroups({}, "lotc", String), "");
+});
+
+test("unknown profiles use the shared image placeholder", async () => {
+  const { assetIconList, FALLBACK_IMAGE_URL, unitIconUrl } = await import("../adapters/browser/modules/contentAssets.mjs");
+  assert.ok(assetIconList(["mage"], "roles", "unknown", String).includes(FALLBACK_IMAGE_URL));
+  assert.equal(unitIconUrl(""), FALLBACK_IMAGE_URL);
+});
+
+test("character accents resolve full faction names and aliases", async () => {
+  const { colorFor } = await import("../adapters/browser/modules/factionColors.mjs");
+  assert.deepEqual(colorFor("Light Harbingers"), colorFor("lightHarbinger"));
+  assert.deepEqual(colorFor("Forgesteel Concord"), colorFor("forgesteel"));
+  assert.deepEqual(colorFor("Phantom Rebellion"), colorFor("phantom"));
+  assert.notDeepEqual(colorFor("Falcon Company"), colorFor("Unknown"));
 });
 
 
@@ -123,15 +149,16 @@ test("FOD faction labels resolve to the supplied Phantom, GAT and Serpent emblem
   assert.equal(contentAssetUrl("fod", "factions", "G.A.T"), "/assets/profiles/fod/factions/gat.webp");
 });
 
-test("formation composition uses readable role, faction and mastery labels instead of icon badges", () => {
+test("formation composition groups candidate icons and supports searching and clearing", () => {
   const composition = read("adapters/browser/modules/composition.mjs");
-  const css = read("adapters/browser/styles/analysis.css");
-  assert.match(composition, /composition-option-meta-line/);
-  assert.match(composition, /ROLE/);
-  assert.match(composition, /FACTION/);
-  assert.match(composition, /MASTERY/);
-  assert.doesNotMatch(composition, /roleBadges|assetIconList|composition-option-assets/);
-  assert.match(css, /\.composition-option-meta-line/);
+  const html = read("adapters/browser/index.html");
+  const groups = read("adapters/browser/modules/visualGroups.mjs");
+  assert.match(composition, /visualGroups\(c, ctx\.getProfileId\(\), ctx\.esc\)/);
+  assert.match(composition, /filterCompositionPool/);
+  assert.match(composition, /compositionCandidates\.clear\(\)/);
+  assert.match(html, /id="composition-search"/);
+  assert.match(html, /id="composition-clear"/);
+  for (const label of ["Roles", "Factions", "Masteries"]) assert.ok(groups.includes(label));
 });
 
 test("Lineup skill art resolves from key, category or skill order", () => {
@@ -170,7 +197,7 @@ test("defeated units are retained briefly for combat impact animation", () => {
 
 test("status effect feedback uses shimmer and summon cards have no outline border", () => {
   const css = readUiStyles(root);
-  assert.match(css, /@keyframes status-shimmer/);
+  assert.match(read("adapters/browser/styles/animations.css"), /@keyframes status-shimmer/);
   assert.match(css, /\.summon-card\s*\{[^}]*outline:\s*0\s*!important/s);
 });
 
@@ -222,16 +249,14 @@ test("profile selector has no redundant caption and fullscreen stays icon-only",
 
 test("ultimate cinematic keeps character artwork opaque while the backdrop remains translucent", () => {
   const css = read("adapters/browser/styles/arena.css");
-  const overrides = read("adapters/browser/styles/asset-overrides.css");
+  const transitions = read("adapters/browser/styles/arena.css");
   const app = read("adapters/browser/app.mjs");
   assert.match(css, /\.ultimate-cinematic\.is-active\s*\{[^}]*opacity:\s*1/s);
-  assert.match(overrides, /\.ultimate-art-wrap img\s*\{[^}]*opacity:\s*1/s);
-  assert.match(overrides, /\.ultimate-cinematic-backdrop\s*\{[^}]*opacity:\s*1/s);
-  assert.match(overrides, /rgba\(7, 12, 22, \.16\)/);
-  assert.match(overrides, /rgba\(7, 12, 22, \.30\)/);
-  assert.match(overrides, /@keyframes ultimate-fullscreen-enter\s*\{\s*from \{ transform:/);
-  assert.doesNotMatch(overrides, /@keyframes ultimate-fullscreen-enter[\s\S]*?opacity:/);
-  assert.match(overrides, /background:\s*none/);
+  assert.match(transitions, /\.ultimate-cinematic\.is-art-ready \.ultimate-art-wrap img\s*\{\s*opacity:\s*1/);
+  assert.match(transitions, /transition:\s*opacity \.42s ease/);
+  assert.match(transitions, /prefers-reduced-motion: reduce/);
+  assert.match(css, /rgba\(7, 12, 22, \.18\)/);
+  assert.match(css, /clip-path: none !important/);
   assert.match(app, /overlay\.classList\.add\("is-active"\)/);
 });
 
@@ -270,7 +295,7 @@ test("ultimate banner fills the viewport with a translucent fade and side-aware 
   assert.match(finalStyles, /width: 100vw/);
   assert.match(finalStyles, /height: 100dvh/);
   assert.match(finalStyles, /rgba\(7, 12, 22, \.18\)/);
-  assert.match(read("adapters/browser/styles/asset-overrides.css"), /opacity:\s*1\s*!important/);
+  assert.match(css, /\.ultimate-cinematic\.is-active\s*\{\s*opacity:\s*1/);
   assert.match(finalStyles, /\.ultimate-cinematic--enemy \.ultimate-copy/);
   assert.match(finalStyles, /clip-path: none !important/);
   assert.match(finalStyles, /overflow: visible !important/);
@@ -315,22 +340,25 @@ test("attacker feedback uses a wave-banner hierarchy with readable damage and pr
   const { formatAttackCaption: formatLegacy } = await import("../ui/web/modules/attackFx.mjs");
   const fx = { type: "damage", amount: 1234, absorbed: 50, why: "high threat, priority role" };
   const expected = {
-    kicker: "ALLY ATTACK",
+    kicker: "",
     title: "Ren ▶ Vanguard",
     detail: "−1,234 DMG · 50 BLOCKED · PRIORITY: HIGH THREAT, PRIORITY ROLE",
   };
-  assert.deepEqual(formatAdapter(fx, "Ren", "Vanguard", "ally"), expected);
-  assert.deepEqual(formatLegacy(fx, "Ren", "Vanguard", "ally"), expected);
+  assert.deepEqual(formatAdapter(fx, "Ren", "Vanguard", "ally"), { ...expected, detail: "1,234 · high threat, priority role" });
+  assert.deepEqual(formatLegacy(fx, "Ren", "Vanguard", "ally"), { ...expected, kicker: "ALLY ATTACK" });
   assert.deepEqual(formatAdapter({ type: "damage", amount: 900, absorbed: 0 }, "Warden", "Feya", "enemy"), {
-    kicker: "ENEMY ATTACK",
+    kicker: "",
     title: "Warden ◀ Feya",
-    detail: "−900 DMG",
+    detail: "900",
   });
   const adapterCss = read("adapters/browser/styles/analysis.css");
   const legacyCss = read("ui/web/styles/analysis.css");
   for (const css of [adapterCss, legacyCss]) {
     assert.match(css, /\.fx-caption-panel[\s\S]*?clip-path:\s*polygon\(/);
-    assert.match(css, /\.fx-caption\.is-visible \.fx-caption-panel[\s\S]*?wave-banner-in/);
+    const motion = css === adapterCss
+      ? read("adapters/browser/styles/animations.css")
+      : css;
+    assert.match(motion, /\.fx-caption\.is-visible \.fx-caption-panel[\s\S]*?wave-banner-in/);
     assert.match(css, /\.fx-caption\.enemy \.fx-caption-panel[\s\S]*?background:/);
     assert.match(css, /@media \(max-width: 680px\)[\s\S]*?\.fx-caption-title/);
   }
@@ -348,7 +376,8 @@ test("attacker banner restores directional Unicode arrows and keeps a compact wa
   const enemy = formatAttackCaption(fx, "Enemy", "Ally", "enemy");
   assert.equal(ally.title, "Ally ▶ Enemy");
   assert.equal(enemy.title, "Enemy ◀ Ally");
-  assert.equal(ally.detail, "−1,234 DMG · 50 BLOCKED · PRIORITY: HIGH THREAT");
+  assert.equal(ally.detail, "1,234 · HIGH THREAT");
+  assert.equal(enemy.detail, "1,234 · HIGH THREAT");
 
   for (const file of ["adapters/browser/styles/analysis.css", "ui/web/styles/analysis.css"]) {
     const css = read(file);
