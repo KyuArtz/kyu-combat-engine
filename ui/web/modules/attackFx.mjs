@@ -1,3 +1,23 @@
+export function formatAttackCaption(fx, sourceName, targetName, side) {
+  const amount = Math.max(0, Math.round(Number(fx.amount) || 0)).toLocaleString();
+  const absorbed = Math.max(0, Math.round(Number(fx.absorbed) || 0)).toLocaleString();
+  const details = [];
+
+  if (fx.type === "heal" && Number(fx.amount) > 0) details.push(`+${amount} HP`);
+  else if (fx.type === "shield" && Number(fx.amount) > 0) details.push(`+${amount} SHIELD`);
+  else if (fx.type === "effect") details.push(String(fx.label || "STATUS APPLIED").toUpperCase());
+  else if (Number(fx.amount) > 0) details.push(`−${amount} DMG`);
+
+  if (fx.type !== "effect" && Number(fx.absorbed) > 0) details.push(`${absorbed} BLOCKED`);
+  if (fx.why) details.push(`PRIORITY: ${String(fx.why).toUpperCase()}`);
+
+  return {
+    kicker: side === "enemy" ? "ENEMY ATTACK" : "ALLY ATTACK",
+    title: `${sourceName} ${side === "enemy" ? "◀" : "▶"} ${targetName}`,
+    detail: details.join(" · ") || "ACTION RESOLVED",
+  };
+}
+
 export function createAttackFx(ctx) {
 // --- Attack animation: shows who hits whom. Polling delivers events in batches, so they are queued. ---
 // HP bars are held back (fxPending) until each hit lands, so they never drop before the animation.
@@ -198,10 +218,38 @@ async function playAttack(fx) {
     caption = document.createElement("div");
     layer.append(caption);
   }
+  const captionCopy = formatAttackCaption(
+    fx,
+    ctx.unitName(fx.source),
+    ctx.unitName(fx.target),
+    side,
+  );
+  const panel = document.createElement("div");
+  panel.className = "fx-caption-panel";
+  const kicker = document.createElement("span");
+  kicker.className = "fx-caption-kicker";
+  kicker.textContent = captionCopy.kicker;
+  const title = document.createElement("strong");
+  title.className = "fx-caption-title";
+  title.textContent = captionCopy.title;
+  const detail = document.createElement("small");
+  detail.className = "fx-caption-detail";
+  detail.textContent = captionCopy.detail;
+  panel.append(kicker, title, detail);
+  caption.replaceChildren(panel);
   caption.className = `fx-caption ${side}`;
-  caption.textContent = `${ctx.unitName(fx.source)} ▶ ${ctx.unitName(fx.target)}  ${hitText(fx)}${fx.why ? ` · ${fx.why}` : ""}`;
+  caption.setAttribute("role", "status");
+  caption.setAttribute("aria-live", "polite");
+  caption.classList.remove("is-visible");
+  void caption.offsetWidth;
+  caption.classList.add("is-visible");
   clearTimeout(fxCaptionTimer);
-  fxCaptionTimer = setTimeout(() => caption.remove(), 2200);
+  fxCaptionTimer = setTimeout(() => {
+    caption.classList.remove("is-visible");
+    setTimeout(() => {
+      if (!caption.classList.contains("is-visible")) caption.remove();
+    }, 240);
+  }, 2200);
   const animated = !reducedMotion() && from.animate;
   if (animated) {
     const beam = document.createElement("div");
