@@ -26,6 +26,7 @@
 - [x] Document legacy path mappings, deprecation rules, and removal gates in `docs/COMPATIBILITY.md`.
 - [x] Review Node/browser portability, persistence and extension/plugin limits in `docs/INTEGRATION_CONTRACTS.md`.
 - [ ] Retire compatibility wrappers and the copied `ui/web/` static mirror after the v0.1.13 compatibility cycle and a clean consumer audit (earliest planned window: v0.2.0).
+  - Developer decision pending. Removal and its timing remain undecided.
 
 ## Phase G — Browser-first application and engine stabilization
 
@@ -37,7 +38,7 @@
 - [x] Re-verify combat health/shield and healing behavior, plus incapacitation, summon lifecycle and status-effect regressions. The regression suite is green, and a seeded Floribeth battle exercised shield, healing and damage events without reproducing a persistent engine-state fault.
 - [x] Validate LOTC/FOD three-wave starter and veteran encounters with 10 seeded simulations per scenario (40 battles total, seeds 62000–62009; 0 failed simulations).
 - [x] Smoke-check the browser app entry page, profile API, character roster and profile-validation endpoint.
-- [ ] Complete the remaining interactive combat-card and animation review for v0.1.13.
+- [x] Complete the remaining interactive combat-card and animation review for v0.1.13.
 
 ## Engine and content
 

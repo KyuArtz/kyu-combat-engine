@@ -101,6 +101,7 @@ Do not move the entire repository in one change. Each phase preserves behavior a
 - [x] Enforce that domain modules do not import higher-level application, content, adapter or tooling layers.
 - [x] Extract canonical stat definitions and damage-identity metadata; then assess status/effect value concepts for domain ownership.
 - [ ] Separate remaining profile-authored data from engine-owned domain rules.
+  - Developer decision pending. Revisit the remaining ownership questions before changing the boundaries.
 
 ### Phase C — Combat Core consolidation
 
@@ -150,6 +151,7 @@ Do not move the entire repository in one change. Each phase preserves behavior a
 - [x] Document the legacy path inventory, compatibility tests and deprecation/removal gates.
 - [x] Review runtime portability, persistence and plugin limits; record unsupported capabilities explicitly.
 - [ ] Remove compatibility wrappers and the copied `ui/web/` static mirror only after the v0.1.13 compatibility cycle and a fresh repository-wide consumer audit (earliest planned window: v0.2.0).
+  - Developer decision pending. Removal and its timing remain undecided.
 
 ### Phase G — Browser-first application and engine stabilization
 
