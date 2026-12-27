@@ -2,6 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runProfileBatch, validateEncounterId } = require('../simulator/profileBatch.js');
 const { loadProfile } = require('../content/profiles/index.js');
+const { DEFAULT_MAX_TURNS } = require('../application/profiles/battleLimits.js');
+
+test('default batch limit accommodates longer FOD encounters', async () => {
+  const profile = loadProfile('fod');
+  const options = { battles: 1, startSeed: 20261201, policy: 'ai' };
+  const report = await runProfileBatch(profile, options);
+  assert.equal(report.config.maxTurns, DEFAULT_MAX_TURNS);
+  assert.equal(report.summary.completed, 1);
+  const limited = await runProfileBatch(profile, { ...options, maxTurns: 180 });
+  assert.equal(limited.failures[0].code, 'BATTLE_TURN_LIMIT');
+});
 
 test('profile batch runner completes seeded profile battles and aggregates analytics', async () => {
   const report = await runProfileBatch(loadProfile('fod'), { battles: 1, startSeed: 31415, maxTurns: 300, policy: 'basic' });

@@ -37,7 +37,7 @@
 - [x] Re-verify combat health/shield and healing behavior, plus incapacitation, summon lifecycle and status-effect regressions. The regression suite is green, and a seeded Floribeth battle exercised shield, healing and damage events without reproducing a persistent engine-state fault.
 - [x] Validate LOTC/FOD three-wave starter and veteran encounters with 10 seeded simulations per scenario (40 battles total, seeds 62000–62009; 0 failed simulations).
 - [x] Smoke-check the browser app entry page, profile API, character roster and profile-validation endpoint.
-- [ ] Complete a visual browser review of combat cards/animations and final release sign-off before bumping the package to v0.1.13.
+- [ ] Complete the remaining interactive combat-card and animation review for v0.1.13.
 
 ## Engine and content
 
@@ -61,4 +61,4 @@
 
 - Keep the project in JavaScript; no TypeScript migration is planned.
 - Tactical Mark and Retaliation were removed from the old roster only. Do not interpret that as a request to delete their engine mechanics globally.
-- The Phase B–G architecture/stabilization milestone is tracked for v0.1.13; keep the package at 0.1.12 during development until the milestone is ready for release.
+- The package version is 0.1.13 for the architecture and Combat Lab UI/UX milestone.

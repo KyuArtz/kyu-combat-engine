@@ -7,6 +7,11 @@ const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const { readUiStyles } = require('./helpers/uiStyles.js');
 
+test("Combat Lab displays the package release version", () => {
+  const version = require("../package.json").version;
+  assert.ok(read("adapters/browser/index.html").includes(`<b>${version}</b>`));
+});
+
 const readUi = () => [ 'adapters/browser/app.mjs', ...require('node:fs').readdirSync('adapters/browser/modules').map((n) => 'adapters/browser/modules/' + n) ].map((p) => require('node:fs').readFileSync(p, 'utf8')).join('\n').replace(/ctx\./g, '');
 test("arena cards expose only HP and MP resource bars and values", () => {
   const ui = read("adapters/browser/modules/combatPresentation.mjs");

@@ -4,14 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function getUiStylePaths(root) {
-  const entry = fs.readFileSync(path.join(root, 'ui', 'web', 'style.css'), 'utf8');
+  const entry = fs.readFileSync(path.join(root, 'adapters', 'browser', 'style.css'), 'utf8');
   return [...entry.matchAll(/^@import url\("(\/styles\/[^"]+\.css)"\);$/gm)].map((match) => match[1]);
 }
 
 function readUiStyles(root) {
   const paths = getUiStylePaths(root);
   if (paths.length === 0) throw new Error('No local UI stylesheets are imported.');
-  return paths.map((stylePath) => fs.readFileSync(path.join(root, 'ui', 'web', ...stylePath.slice(1).split('/')), 'utf8')).join('\n');
+  return paths.map((stylePath) => fs.readFileSync(path.join(root, 'adapters', 'browser', ...stylePath.slice(1).split('/')), 'utf8')).join('\n');
 }
 
 async function fetchUiStyles(base) {

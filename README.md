@@ -1,4 +1,4 @@
-# Kyu Combat Engine 0.1.12
+# Kyu Combat Engine 0.1.13
 
 A profile-driven, turn-based combat engine and combat-testing laboratory. The engine provides deterministic battles, declarative skills, status/effect systems, enemy AI, encounter waves, structured events and simulation tools. LOTC and FOD are separate content profiles.
 
@@ -25,4 +25,4 @@ Open `http://127.0.0.1:4173` in your browser. `npm start` opens the browser Comb
 - [Changelog](docs/CHANGELOG.md) — version history and breaking changes.
 - [Roadmap](docs/ROADMAP.md) — planned work and architecture migration phases.
 
-The npm package is private and is not published to npm. The current project version is **0.1.12**.
+The npm package is private and is not published to npm. The current project version is **0.1.13**.

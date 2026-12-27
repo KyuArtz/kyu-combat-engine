@@ -15,6 +15,7 @@ const { runProfileBatch, BATCH_POLICIES } = require("../../tooling/simulator/pro
 const { analyzeCompositions } = require("../../tooling/simulator/compositionAnalysis.js");
 const { analyzeRoleCoverage } = require("../../tooling/simulator/roleCoverage.js");
 const { loadProfile, listProfiles } = require("../../application/profiles/index.js");
+const { DEFAULT_MAX_TURNS } = require("../../application/profiles/battleLimits.js");
 const { validateContentProfile } = require("../../content/contracts/profileValidation.js");
 const { createExperiment, validateExperiment, toCSV, compareExperiments } = require("../../tooling/simulator/experimentIO.js");
 let profile = loadProfile(process.env.COMBATLAB_PROFILE || "lotc");
@@ -232,7 +233,7 @@ async function startBattle(body) {
     ui: createHeadlessUI(), output: { log() {} }, events,
     partyFactory: () => selected.map((id) => profile.createActor(id, "ally")),
     partyOrder: selected,
-    maxActive: activeCount, enemyMaxActive: 4, maxTurns: 180,
+    maxActive: activeCount, enemyMaxActive: 4, maxTurns: DEFAULT_MAX_TURNS,
     seed: Number.isFinite(Number(body.seed)) ? Number(body.seed) : undefined,
     controllers: { player: playerController },
   });
@@ -332,7 +333,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const report = await runProfileBatch(profile, {
         battles: Number(body.battles ?? 10), startSeed: Number(body.startSeed ?? 1),
-        maxTurns: Number(body.maxTurns ?? 180), policy: requestPolicy(body),
+        maxTurns: Number(body.maxTurns ?? DEFAULT_MAX_TURNS), policy: requestPolicy(body),
       });
       return json(res, 200, report);
     }

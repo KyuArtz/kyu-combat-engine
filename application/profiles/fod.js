@@ -8,6 +8,7 @@ const { createBattle } = require("../../combat-core/core/battle.js");
 const { createDefaultBattleContentPort } = require("../../content/shared/defaultBattleContent.js");
 const { createHeadlessUI } = require("../../combat-core/core/headlessUI.js");
 const { createFodPassiveHandlers } = require("../../content/fod/passives.js");
+const { DEFAULT_MAX_TURNS } = require("./battleLimits.js");
 
 function createFodBattle(options = {}) {
   if (options.content !== undefined && options.contentPort !== undefined && options.content !== options.contentPort) {
@@ -22,7 +23,7 @@ function createFodBattle(options = {}) {
     encounter: options.encounter ?? (options.opponentFactory ? null : "fod_salvage_intercept"),
     maxActive: options.maxActive ?? 3,
     enemyMaxActive: options.enemyMaxActive ?? 5,
-    maxTurns: options.maxTurns ?? 180,
+    maxTurns: options.maxTurns ?? DEFAULT_MAX_TURNS,
     passiveHandlers: (context) => ({
       ...createFodPassiveHandlers(context),
       ...(typeof options.passiveHandlers === "function" ? options.passiveHandlers(context) : options.passiveHandlers || {}),

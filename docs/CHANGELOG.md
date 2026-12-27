@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — v0.1.13 architecture milestone
+## 0.1.13 — architecture and Combat Lab UI/UX
+
+- Increased the default turn limit for browser battles and profile batches to 600.
+- Made the profile-specific browser launch commands cross-platform.
+- Refined roster, formation, analysis and comparison layouts, status feedback, and initiative previews.
 
 ### Architecture / Phase G progress
 - Retired the interactive LOTC terminal battle interface: removed `npm run lotc`, `application/launchers/lotcTerminal.js` and the legacy `content/lotc/launch.js` process-forwarding entry point.

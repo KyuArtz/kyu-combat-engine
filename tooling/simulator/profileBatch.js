@@ -4,6 +4,7 @@ const { createHeadlessUI } = require("../../combat-core/core/headlessUI.js");
 const { createEventBus } = require("../../combat-core/core/eventBus.js");
 const { analyzeBattle, aggregateAnalytics } = require("./balanceAnalytics.js");
 const { createProfileBattle } = require("../../application/compositionRoot.js");
+const { DEFAULT_MAX_TURNS } = require("../../application/profiles/battleLimits.js");
 
 // Policy = who controls each side. "random" and "basic" keep the original behaviour (the enemy side is
 // driven by the same kind of controller as the player). "ai" and "ai-basic" leave the enemy side to the
@@ -23,7 +24,7 @@ function validateEncounterId(profile, encounterId) {
   return encounterId;
 }
 
-async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = 300, policy = "random", partyIds = null, encounterId = null } = {}) {
+async function runProfileBatch(profile, { battles = 10, startSeed = 1, maxTurns = DEFAULT_MAX_TURNS, policy = "random", partyIds = null, encounterId = null } = {}) {
   if (!profile || typeof profile.createBattle !== "function" || !Array.isArray(profile.characterIds)) throw new TypeError("A valid content profile is required.");
   if (!Number.isInteger(battles) || battles < 1 || battles > 250) throw new RangeError("battles must be an integer between 1 and 250.");
   if (!Number.isInteger(startSeed)) throw new TypeError("startSeed must be an integer.");
