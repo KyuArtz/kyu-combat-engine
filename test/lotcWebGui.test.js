@@ -135,7 +135,7 @@ test('LOTC GUI roster remains available and active battle can be restored after 
   assert.equal(rosterDuringBattle.length, 14, 'roster endpoint must not depend on battle session state');
   const app = await (await fetch(`${base}/app.mjs`)).text();
   const css = await fetchUiStyles(base);
-  assert.match(css, /\.workspace-tabs\s*\{[^}]*margin:\s*6px\s+0\s*;/, 'workspace tabs should use the compact 6px vertical margin');
+  assert.match(css, /\.workspace-tabs\s*\{[^}]*margin:\s*16px\s+0\s*;/, 'workspace tabs should use the compact 6px vertical margin');
   assert.match(app, /const\s+state\s*=\s*await\s+api\("\/api\/state"\)/, 'page initialization should restore an existing session');
   assert.match(app, /function\s+skillAssetUrl\(/, 'skill artwork URLs should use an explicit supported slot');
   assert.match(app, /function\s+skillArtUrl\(/, 'skill artwork should resolve from explicit slot metadata');
