@@ -32,6 +32,47 @@ test("role badges use profile artwork instead of generated inline SVG", () => {
   assert.match(deployment, /hero-asset-rail/);
 });
 
+
+test("role badges split comma- and slash-separated roles into distinct icons", async () => {
+  const { roleBadges } = await import("../adapters/browser/modules/roleIcons.mjs");
+  const markup = roleBadges(["versatile, mage"], (value) => value, "lotc");
+  assert.match(markup, /assets\/profiles\/lotc\/roles\/versatile\.webp/);
+  assert.match(markup, /assets\/profiles\/lotc\/roles\/mage\.webp/);
+  assert.equal((markup.match(/class="asset-icon-badge role-badge"/g) || []).length, 2);
+  assert.doesNotMatch(markup, /versatilemage/);
+});
+
+test("character role icons match their declared roles and all role artwork exists", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { contentAssetUrl } = await import("../adapters/browser/modules/contentAssets.mjs");
+  const lotc = JSON.parse(read("content/lotc/characterLotcData.json"));
+  const fod = JSON.parse(read("content/fod/characterFodData.json"));
+  const byId = (data, profile, id) => data.rosters[profile].find((entry) => entry.id === id);
+  const iconNames = (entry) => entry.roleIcons.map((value) => path.basename(value).replace(/\.webp$/i, ""));
+
+  const zenyxia = byId(lotc, "lotc", "zenyxia");
+  assert.deepEqual(zenyxia.roles, ["versatile", "mage"]);
+  assert.deepEqual(iconNames(zenyxia), ["versatile", "mage"]);
+  assert.equal(lotc.charactersInfo.zenyxia.role, "Versatile / Mage");
+
+  const blessica = byId(lotc, "lotc", "blessica");
+  assert.deepEqual(iconNames(blessica), ["guardian", "healer"]);
+
+  const lucaz = byId(fod, "fod", "lucaz");
+  assert.deepEqual(iconNames(lucaz), ["juggernaut"]);
+
+  for (const [profile, data] of [["lotc", lotc], ["fod", fod]]) {
+    for (const character of data.rosters[profile]) {
+      const declaredRoles = (character.roles || []).flatMap((role) => String(role).split(/[,/]/).map((part) => part.trim()).filter(Boolean));
+      for (const role of declaredRoles) {
+        const assetPath = path.join(root, "adapters/browser", contentAssetUrl(profile, "roles", role).replace(/^\//, ""));
+        assert.ok(fs.existsSync(assetPath), `${profile}/${character.id} is missing role artwork for ${role}`);
+      }
+    }
+  }
+});
+
 test("Lineup and arena status share the same character icon asset path", () => {
   const assets = read("adapters/browser/modules/contentAssets.mjs");
   const presentation = read("adapters/browser/modules/combatPresentation.mjs");
@@ -265,5 +306,55 @@ test("both profiles have the complete organized UI asset category layout", () =>
     ]) {
       assert.ok(fs.existsSync(path.join(root, profile, folder)), `${profile}/${folder} should exist`);
     }
+  }
+});
+
+
+test("attacker feedback uses a wave-banner hierarchy with readable damage and priority", async () => {
+  const { formatAttackCaption: formatAdapter } = await import("../adapters/browser/modules/attackFx.mjs");
+  const { formatAttackCaption: formatLegacy } = await import("../ui/web/modules/attackFx.mjs");
+  const fx = { type: "damage", amount: 1234, absorbed: 50, why: "high threat, priority role" };
+  const expected = {
+    kicker: "ALLY ATTACK",
+    title: "Ren ▶ Vanguard",
+    detail: "−1,234 DMG · 50 BLOCKED · PRIORITY: HIGH THREAT, PRIORITY ROLE",
+  };
+  assert.deepEqual(formatAdapter(fx, "Ren", "Vanguard", "ally"), expected);
+  assert.deepEqual(formatLegacy(fx, "Ren", "Vanguard", "ally"), expected);
+  assert.deepEqual(formatAdapter({ type: "damage", amount: 900, absorbed: 0 }, "Warden", "Feya", "enemy"), {
+    kicker: "ENEMY ATTACK",
+    title: "Warden ◀ Feya",
+    detail: "−900 DMG",
+  });
+  const adapterCss = read("adapters/browser/styles/analysis.css");
+  const legacyCss = read("ui/web/styles/analysis.css");
+  for (const css of [adapterCss, legacyCss]) {
+    assert.match(css, /\.fx-caption-panel[\s\S]*?clip-path:\s*polygon\(/);
+    assert.match(css, /\.fx-caption\.is-visible \.fx-caption-panel[\s\S]*?wave-banner-in/);
+    assert.match(css, /\.fx-caption\.enemy \.fx-caption-panel[\s\S]*?background:/);
+    assert.match(css, /@media \(max-width: 680px\)[\s\S]*?\.fx-caption-title/);
+  }
+  const attackFx = read("adapters/browser/modules/attackFx.mjs");
+  assert.match(attackFx, /caption\.replaceChildren\(panel\)/);
+  assert.match(attackFx, /captionCopy\.title/);
+  assert.match(attackFx, /captionCopy\.detail/);
+});
+
+
+test("attacker banner restores directional Unicode arrows and keeps a compact wave-banner layout", async () => {
+  const { formatAttackCaption } = await import("../adapters/browser/modules/attackFx.mjs");
+  const fx = { type: "damage", amount: 1234, absorbed: 50, why: "HIGH THREAT" };
+  const ally = formatAttackCaption(fx, "Ally", "Enemy", "ally");
+  const enemy = formatAttackCaption(fx, "Enemy", "Ally", "enemy");
+  assert.equal(ally.title, "Ally ▶ Enemy");
+  assert.equal(enemy.title, "Enemy ◀ Ally");
+  assert.equal(ally.detail, "−1,234 DMG · 50 BLOCKED · PRIORITY: HIGH THREAT");
+
+  for (const file of ["adapters/browser/styles/analysis.css", "ui/web/styles/analysis.css"]) {
+    const css = read(file);
+    assert.match(css, /\.fx-caption-panel\s*\{[^}]*flex-direction:\s*row/s);
+    assert.match(css, /\.fx-caption-panel\s*\{[^}]*min-height:\s*30px/s);
+    assert.match(css, /\.fx-caption-panel\s*\{[^}]*clip-path:\s*polygon/s);
+    assert.doesNotMatch(css, /\.fx-caption-panel\s*\{[^}]*padding:\s*13px 24px 15px/s);
   }
 });

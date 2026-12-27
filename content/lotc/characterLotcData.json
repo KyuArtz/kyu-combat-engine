@@ -227,7 +227,8 @@
         "profile": "assets/images/character-presets/character-icons/lotc/blessica_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/lotc/solaraenian_realm.webp",
         "roleIcons": [
-          "assets/images/character-presets/role-icons/lotc/versatile.webp"
+          "assets/images/character-presets/role-icons/lotc/guardian.webp",
+          "assets/images/character-presets/role-icons/lotc/healer.webp"
         ]
       },
       {
@@ -254,13 +255,15 @@
         "subtitle": "PRISMATIC SORCERESS",
         "faction": "lightHarbinger,magellion",
         "roles": [
-          "versatile, mage"
+          "versatile",
+          "mage"
         ],
         "gender": "female",
         "accent": "#accfe6",
         "profile": "assets/images/character-presets/character-icons/lotc/zenyxia_icon.webp",
         "homelandSplash": "assets/images/character-presets/sceneries/lotc/magellion_empire.webp",
         "roleIcons": [
+          "assets/images/character-presets/role-icons/lotc/versatile.webp",
           "assets/images/character-presets/role-icons/lotc/mage.webp"
         ]
       },
@@ -1521,7 +1524,7 @@
       "height": "4'11\" ft (150.0 cm)",
       "homeland": "Magellion Empire",
       "faction": "Light Harbingers",
-      "role": "Mage",
+      "role": "Versatile / Mage",
       "occupation": "Archivist",
       "voiceover": "assets/audio/voiceovers/zenyxia_voiceover.m4a",
       "relationshipData": [
